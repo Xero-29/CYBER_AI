@@ -98,7 +98,7 @@ class AutonomousSkillLabTests(unittest.TestCase):
             lab.validate_generated_files(files)
 
         files = self.valid_files()
-        files["Cargo.toml"] = '[package\nname = "broken"\n'
+        files["Cargo.toml"] = '[package]\nname = "broken"\nversion =\n'
         with self.assertRaisesRegex(lab.LabError, "TOML válido"):
             lab.validate_generated_files(files)
 
