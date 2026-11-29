@@ -48,50 +48,69 @@ def _json_object(text):
     return value
 
 
-def ollama_chat(model, messages, *, base_url=None, timeout=180):
-    """Llama a Ollama local sin herramientas, function-calling ni acceso a shell."""
+def ollama_chat(model, messages, *, base_url=None, timeout=180, think=None):
+    """Llama a Ollama local por NDJSON; nunca expone el canal privado de thinking."""
     base = (base_url or os.environ.get("CYBER_AI_OLLAMA_URL", "http://127.0.0.1:11434")).rstrip("/")
     if not re.fullmatch(r"http://(?:127\.0\.0\.1|localhost|\[::1\])(?::\d{1,5})?", base):
         raise LabError("Por seguridad, Ollama debe estar en loopback HTTP.")
-    payload = json.dumps({
-        "model": model,
-        "messages": messages,
-        "stream": False,
-        "keep_alive": 0,
-        "format": "json",
-        "options": {"temperature": 0.1, "num_predict": 2048},
-    }).encode("utf-8")
-    request = urllib.request.Request(
-        base + "/api/chat", data=payload,
-        headers={"Content-Type": "application/json"}, method="POST",
-    )
-    _log(f"Ollama {model}: solicitud iniciada; keep_alive=0 solicita descargar el modelo al terminar.")
+    payload = {"model": model, "messages": messages, "stream": True, "keep_alive": 0,
+               "format": "json", "options": {"temperature": 0.1, "num_predict": -1}}
+    if think is not None:
+        payload["think"] = bool(think)
+    request = urllib.request.Request(base + "/api/chat", data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"}, method="POST")
+    _log(f"Ollama {model}: solicitud iniciada; streaming activo; keep_alive=0 solicita descargar el modelo al terminar.")
     started = time.monotonic()
     stop_heartbeat = threading.Event()
-
     def heartbeat():
         while not stop_heartbeat.wait(10):
             _log(f"Ollama {model}: sigue procesando ({time.monotonic() - started:.0f}s).")
-
     heartbeat_thread = threading.Thread(target=heartbeat, daemon=True)
     heartbeat_thread.start()
+    chunks, done = [], False
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            result = json.loads(response.read().decode("utf-8"))
-    except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
+            for raw_line in response:
+                if not raw_line.strip():
+                    continue
+                try:
+                    event = json.loads(raw_line.decode("utf-8") if isinstance(raw_line, bytes) else raw_line)
+                except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                    raise LabError("Ollama devolvió un evento NDJSON inválido.") from exc
+                if not isinstance(event, dict):
+                    raise LabError("Ollama devolvió un evento de streaming inválido.")
+                if event.get("error"):
+                    raise LabError("Ollama: " + str(event["error"])[:500])
+                message = event.get("message") or {}
+                if isinstance(message, dict):
+                    content = message.get("content")
+                    if isinstance(content, str) and content:
+                        chunks.append(content)
+                        sys.stderr.write(content)
+                        sys.stderr.flush()
+                if event.get("done") is True:
+                    done = True
+                    break
+    except urllib.error.HTTPError as exc:
+        try:
+            detail = exc.read().decode("utf-8", errors="replace")[:500]
+        except OSError:
+            detail = ""
+        _log(f"Ollama {model}: HTTP {exc.code} tras {time.monotonic() - started:.1f}s.")
+        raise LabError(f"Ollama HTTP {exc.code}: {detail}") from exc
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
         _log(f"Ollama {model}: error tras {time.monotonic() - started:.1f}s.")
         raise LabError("No se pudo completar la llamada local a Ollama: " + str(exc)[:500]) from exc
     finally:
         stop_heartbeat.set()
         heartbeat_thread.join(timeout=1)
-    if not isinstance(result, dict):
-        raise LabError("Ollama devolvió una respuesta JSON que no es un objeto.")
-    _log(f"Ollama {model}: respuesta recibida en {time.monotonic() - started:.1f}s; descarga solicitada.")
-    message = result.get("message") or {}
-    if not isinstance(message, dict):
-        raise LabError("Ollama devolvió un campo message inválido.")
-    return message.get("content", "")
-
+        sys.stderr.write("\n")
+        sys.stderr.flush()
+    if not done:
+        raise LabError("Ollama cerró el stream sin evento done=true.")
+    content = "".join(chunks)
+    _log(f"Ollama {model}: respuesta completa en {time.monotonic() - started:.1f}s; {len(content)} caracteres; descarga solicitada.")
+    return content
 
 def validate_generated_files(files):
     if not isinstance(files, dict) or not files:
@@ -253,11 +272,11 @@ def run_rust_lab(files, *, image=DEFAULT_IMAGE, timeout=180, docker_bin="docker"
             "network": "disabled",
         }
 
-def _ask_json(model, system, user, *, base_url=None, timeout=180):
+def _ask_json(model, system, user, *, base_url=None, timeout=180, think=None):
     raw = ollama_chat(
         model,
         [{"role": "system", "content": system}, {"role": "user", "content": user}],
-        base_url=base_url, timeout=timeout,
+        base_url=base_url, timeout=timeout, think=think,
     )
     try:
         return _json_object(raw)
@@ -344,7 +363,7 @@ def run_learning_cycle(task, *, planner_model="qwen3.5:9b",
         "Devuelve JSON con objective, hypothesis, acceptance_criteria y safety_notes. "
         "No incluyas comandos ejecutables. Si el índice es usize, nunca propongas un índice "
         "negativo: usa usize::MAX para probar un índice fuera de rango.",
-        task, base_url=base_url, timeout=timeout,
+        task, base_url=base_url, timeout=timeout, think=True,
     )
     for round_number in range(1, max_rounds + 1):
         _log(f"Fase 2: generación de artefactos, ronda {round_number}/{max_rounds}, modelo {executor_model}.")
@@ -398,7 +417,7 @@ def run_learning_cycle(task, *, planner_model="qwen3.5:9b",
                 "sin inventar evidencia y revisa la hipótesis o el diseño. Devuelve el mismo esquema "
                 "JSON. No propongas comandos ejecutables.",
                 json.dumps({"task": task, "previous_plan": plan, "attempts": history}, ensure_ascii=False),
-                base_url=base_url, timeout=timeout,
+                base_url=base_url, timeout=timeout, think=True,
             )
 
     passed = bool(history and history[-1]["evidence"].get("status") == "passed")
