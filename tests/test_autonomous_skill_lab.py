@@ -91,6 +91,44 @@ class AutonomousSkillLabTests(unittest.TestCase):
         self.assertEqual(len(result["attempts"]), 2)
         self.assertEqual(result["skill_candidate"]["status"], "candidate_only")
 
+    def test_rejects_nested_dependency_tables_and_invalid_toml(self):
+        files = self.valid_files()
+        files["Cargo.toml"] += "\n[target.'cfg(unix)'.dependencies]\nserde = \"1\"\n"
+        with self.assertRaisesRegex(lab.LabError, "dependencias"):
+            lab.validate_generated_files(files)
+
+        files = self.valid_files()
+        files["Cargo.toml"] = '[package\nname = "broken"\n'
+        with self.assertRaisesRegex(lab.LabError, "TOML válido"):
+            lab.validate_generated_files(files)
+
+    def test_requires_complete_package_manifest(self):
+        files = self.valid_files()
+        files["Cargo.toml"] = '[workspace]\nmembers = []\n'
+        with self.assertRaisesRegex(lab.LabError, "sección \\[package\\]"):
+            lab.validate_generated_files(files)
+
+    def test_docker_command_uses_configured_binary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            command = lab.build_docker_command(tmp, docker_bin="/usr/bin/podman")
+        self.assertEqual(command[0], "/usr/bin/podman")
+
+    def test_ollama_chat_requests_json_and_model_unload(self):
+        payload = {"message": {"content": "{}"}}
+        with patch.object(lab.urllib.request, "urlopen") as open_url:
+            open_url.return_value.__enter__.return_value.read.return_value = json.dumps(payload).encode()
+            self.assertEqual(lab.ollama_chat("test-model", []), "{}")
+        request = open_url.call_args.args[0]
+        body = json.loads(request.data.decode())
+        self.assertEqual(body["keep_alive"], 0)
+        self.assertEqual(body["format"], "json")
+        self.assertFalse(body["stream"])
+
+    def test_ask_json_error_identifies_model_and_response(self):
+        with patch.object(lab, "ollama_chat", return_value="not-json"):
+            with self.assertRaisesRegex(lab.LabError, "test-model.*not-json"):
+                lab._ask_json("test-model", "system", "user")
+
     def test_skill_candidate_memory_is_persisted_and_retrieved_as_untrusted_reference(self):
         with tempfile.TemporaryDirectory() as tmp:
             memory = Path(tmp) / "skills.jsonl"
