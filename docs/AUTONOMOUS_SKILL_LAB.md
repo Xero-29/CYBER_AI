@@ -9,7 +9,7 @@ Probar un ciclo local con Ollama: el modelo principal formula una hipótesis, el
 1. Planner (por defecto `qwen3.5:9b`) devuelve una especificación JSON sin comandos.
 2. Executor/aprendiz (por defecto `qwen2.5-coder:7b-instruct-q6_K`) prepara archivos Rust y documenta el procedimiento.
 3. El ejecutor debe devolver los contenidos completos como cadenas dentro de `files`; el validador comprueba TOML, `[package]`, `name` y `version`, y rechaza tablas de dependencias y claves de build.
-4. Docker ejecuta `cargo test --offline` con red deshabilitada, filesystem raíz read-only, usuario no privilegiado, capacidades eliminadas y límites de recursos. Su salida se transmite a la terminal en tiempo real.
+4. Docker ejecuta `cargo test --offline` con red deshabilitada, filesystem raíz read-only, usuario no privilegiado, capacidades eliminadas y límites de recursos. El `tmpfs` de `/tmp` habilita `exec` porque Cargo necesita ejecutar los binarios de prueba compilados allí; el permiso queda confinado al contenedor aislado. Su salida se transmite a la terminal en tiempo real.
 5. Si falla, el planificador recibe el resultado acotado y puede revisar la hipótesis. Máximo tres rondas.
 6. Se genera un informe JSON. Una ejecución exitosa guarda la metodología en una memoria JSONL local como candidata no verificada; tareas parecidas pueden recuperarla como referencia, nunca ejecutarla como comando ni tratarla como aprobada.
 
