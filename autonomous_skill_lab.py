@@ -319,36 +319,53 @@ def run_learning_cycle(task, *, planner_model="qwen3.5:9b",
     history = []
     memory_path = Path(memory_path) if memory_path else ROOT / "data" / "autonomous_skill_lab" / "skill_candidates.jsonl"
     remembered = load_skill_memory(task, memory_path)
+    _log(f"Inicio del ciclo; planificador={planner_model}; ejecutor={executor_model}; rondas={max_rounds}.")
+    _log(f"Memoria: {len(remembered)} candidatos recuperados como referencias no confiables.")
+    _log(f"Fase 1: planificación con {planner_model}.")
     plan = _ask_json(
         planner_model,
         "Eres el planificador técnico de CYBER_AI. Diseña una demostración educativa y defensiva "
         "en Rust. No solicites explotación real, robo de secretos ni objetivos externos. "
         "Devuelve JSON con objective, hypothesis, acceptance_criteria y safety_notes. "
-        "No incluyas comandos ejecutables.",
+        "No incluyas comandos ejecutables. Si el índice es usize, nunca propongas un índice "
+        "negativo: usa usize::MAX para probar un índice fuera de rango.",
         task, base_url=base_url, timeout=timeout,
     )
     for round_number in range(1, max_rounds + 1):
+        _log(f"Fase 2: generación de artefactos, ronda {round_number}/{max_rounds}, modelo {executor_model}.")
         execution = _ask_json(
             executor_model,
             "Eres el agente ejecutor y aprendiz de CYBER_AI. Convierte la especificación en un "
-            "proyecto Rust mínimo que demuestre la hipótesis de forma segura. Devuelve JSON "
-            "con files, procedure y expected_result. files solo puede contener Cargo.toml, "
-            "src/main.rs y/o src/lib.rs. No incluyas dependencias, build.rs, comandos shell, "
-            "acceso a red, secretos ni rutas adicionales. Incluye pruebas unitarias relevantes.",
+            "proyecto Rust mínimo que demuestre la hipótesis de forma segura. Devuelve exclusivamente "
+            "un objeto JSON con files, procedure y expected_result. files debe ser un objeto: cada "
+            "clave es una ruta permitida y cada valor es una cadena con el contenido COMPLETO del "
+            "archivo; nunca uses null, resúmenes ni cadenas vacías. Cargo.toml debe incluir [package], "
+            "name = \"safe_lab\", version = \"0.1.0\" y edition = \"2021\"; no incluyas "
+            "ninguna tabla de dependencias ni clave build. Rutas admitidas: Cargo.toml, src/main.rs, "
+            "src/lib.rs. No incluyas build.rs, comandos shell, acceso a red, secretos ni otras rutas. "
+            "Incluye pruebas unitarias relevantes. Para índices usize usa usize::MAX como índice "
+            "fuera de rango; nunca un índice negativo. procedure debe ser una lista de pasos textuales "
+            "y expected_result una cadena.",
             json.dumps({"task": task, "plan": plan, "previous_attempts": history, "relevant_skill_candidates": remembered}, ensure_ascii=False),
             base_url=base_url, timeout=timeout,
         )
         try:
+            if not isinstance(execution, dict):
+                raise LabError("La salida del ejecutor debe ser un objeto JSON.")
             files = validate_generated_files(execution.get("files"))
         except LabError as exc:
+            _log(f"Validación de artefactos: FAIL — {exc}")
             evidence = {"status": "failed", "error": str(exc), "phase": "artifact_validation"}
         else:
+            _log("Validación de artefactos: PASS; se inicia Cargo test dentro de Docker.")
             try:
                 evidence = run_rust_lab(
                     files, image=image, timeout=min(timeout, 600), docker_bin=docker_bin,
                 )
             except LabError as exc:
+                _log(f"Sandbox: INCONCLUSIVE — {exc}")
                 evidence = {"status": "inconclusive", "error": str(exc), "phase": "sandbox_execution"}
+        _log(f"Ronda {round_number}: evidencia {evidence.get('status', 'unknown')}.")
         attempt = {
             "round": round_number,
             "procedure": execution.get("procedure"),
@@ -359,6 +376,7 @@ def run_learning_cycle(task, *, planner_model="qwen3.5:9b",
         if evidence.get("status") == "passed":
             break
         if round_number < max_rounds:
+            _log(f"Fase 3: revisión de evidencia con {planner_model}; el ejecutor ya terminó.")
             plan = _ask_json(
                 planner_model,
                 "Eres el planificador de CYBER_AI. Analiza el fallo observado, identifica la causa "
@@ -370,6 +388,7 @@ def run_learning_cycle(task, *, planner_model="qwen3.5:9b",
 
     passed = bool(history and history[-1]["evidence"].get("status") == "passed")
     candidate_hash = persist_skill_candidate(task, history[-1].get("procedure"), planner_model, executor_model, memory_path) if passed else None
+    _log("Ciclo finalizado: " + ("PASS; candidato guardado sin promoción automática." if passed else "sin candidato elegible."))
     return {
         "schema_version": "1.0",
         "status": "passed" if passed else (
