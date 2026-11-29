@@ -9,5 +9,5 @@ if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
 fi
 exec python3 autonomous_skill_lab.py \
   --planner-model "${CYBER_AI_PLANNER_MODEL:-qwen3.5:9b}" \
-  --executor-model "${CYBER_AI_EXECUTOR_MODEL:-qwen3.5:2b-q4_K_M}" \
+  --executor-model "${CYBER_AI_EXECUTOR_MODEL:-qwen2.5-coder:7b-instruct-q6_K}" \
   --image "$IMAGE" "$@"
