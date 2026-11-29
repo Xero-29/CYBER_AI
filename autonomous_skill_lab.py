@@ -8,10 +8,13 @@ import argparse
 import hashlib
 import json
 import os
+import queue
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
+import threading
 import time
 from datetime import datetime, timezone
 import urllib.error
@@ -27,6 +30,10 @@ MAX_ROUNDS = 3
 
 class LabError(RuntimeError):
     pass
+
+
+def _log(message):
+    print(f"[skill-lab] {message}", file=sys.stderr, flush=True)
 
 
 def _json_object(text):
@@ -50,6 +57,7 @@ def ollama_chat(model, messages, *, base_url=None, timeout=180):
         "model": model,
         "messages": messages,
         "stream": False,
+        "keep_alive": 0,
         "format": "json",
         "options": {"temperature": 0.1, "num_predict": 2048},
     }).encode("utf-8")
@@ -57,38 +65,71 @@ def ollama_chat(model, messages, *, base_url=None, timeout=180):
         base + "/api/chat", data=payload,
         headers={"Content-Type": "application/json"}, method="POST",
     )
+    _log(f"Ollama {model}: solicitud iniciada; keep_alive=0 solicita descargar el modelo al terminar.")
+    started = time.monotonic()
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             result = json.loads(response.read().decode("utf-8"))
     except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
+        _log(f"Ollama {model}: error tras {time.monotonic() - started:.1f}s.")
         raise LabError("No se pudo completar la llamada local a Ollama: " + str(exc)[:500]) from exc
+    _log(f"Ollama {model}: respuesta recibida en {time.monotonic() - started:.1f}s; descarga solicitada.")
     message = result.get("message") or {}
     return message.get("content", "")
 
 
 def validate_generated_files(files):
     if not isinstance(files, dict) or not files:
-        raise LabError("El agente ejecutor no entregó archivos.")
+        raise LabError("El agente ejecutor no entregó un objeto files con archivos.")
     normalized = {}
     for name, content in files.items():
-        if name not in ALLOWED_FILES:
+        if not isinstance(name, str) or name not in ALLOWED_FILES:
             raise LabError("Ruta generada fuera de la allowlist: " + str(name))
         if not isinstance(content, str) or not content.strip():
-            raise LabError("Contenido vacío o inválido: " + name)
+            raise LabError(f"Contenido vacío o inválido: {name}; cada valor de files debe ser el contenido textual completo del archivo.")
         if len(content.encode("utf-8")) > MAX_FILE_BYTES:
             raise LabError("Archivo demasiado grande: " + name)
         normalized[name] = content
     if "Cargo.toml" not in normalized or not ({"src/main.rs", "src/lib.rs"} & set(normalized)):
-        raise LabError("El proyecto requiere Cargo.toml y main.rs o lib.rs.")
+        raise LabError("El proyecto requiere Cargo.toml y al menos uno de src/main.rs o src/lib.rs.")
+
     manifest = normalized["Cargo.toml"]
-    if re.search(r"(?im)^\s*\[(?:dependencies|dev-dependencies|build-dependencies)\]\s*$", manifest):
-        raise LabError("No se permiten dependencias ni scripts de build en este perfil offline.")
-    if re.search(r"(?im)^\s*build\s*=", manifest):
+    if not re.search(r"(?im)^\\s*\\[package\\]\\s*$", manifest):
+        raise LabError("Cargo.toml debe contener una sección [package].")
+    if re.search(r"(?im)^\\s*\\[[^\\]\\n]*(?:^|\\.)\\s*(?:dependencies|dev-dependencies|build-dependencies)\\s*\\]\\s*$", manifest):
+        raise LabError("No se permiten tablas de dependencias en este perfil offline.")
+    if re.search(r"(?im)^\\s*build\\s*=", manifest):
         raise LabError("No se permiten build scripts.")
+
+    try:
+        import tomllib
+    except ImportError:  # Python 3.10: validación estructural conservadora por regex.
+        tomllib = None
+    if tomllib is not None:
+        try:
+            parsed = tomllib.loads(manifest)
+        except tomllib.TOMLDecodeError as exc:
+            raise LabError(f"Cargo.toml no es TOML válido: {exc}") from exc
+        package = parsed.get("package")
+        if not isinstance(package, dict) or not package.get("name") or not package.get("version"):
+            raise LabError("Cargo.toml requiere package.name y package.version.")
+        forbidden = {"dependencies", "dev-dependencies", "build-dependencies", "build"}
+        def reject_forbidden_tables(value, path="Cargo.toml"):
+            if not isinstance(value, dict):
+                return
+            for key, nested in value.items():
+                if key in forbidden:
+                    raise LabError(f"No se permite {path}.{key} en el perfil offline.")
+                reject_forbidden_tables(nested, f"{path}.{key}")
+        reject_forbidden_tables(parsed)
+    else:
+        for key in ("name", "version"):
+            if not re.search(rf'(?im)^\\s*{key}\\s*=\\s*["\\'][^"\\']+["\\']\\s*$', manifest):
+                raise LabError(f"Cargo.toml requiere package.{key}.")
     return normalized
 
 
-def build_docker_command(workspace, *, image=DEFAULT_IMAGE, timeout=180):
+def build_docker_command(workspace, *, image=DEFAULT_IMAGE, timeout=180, docker_bin="docker"):
     if not isinstance(image, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/@-]{0,254}", image):
         raise LabError("Nombre de imagen Docker inválido.")
     if isinstance(timeout, bool) or not isinstance(timeout, int) or not 10 <= timeout <= 600:
@@ -97,7 +138,7 @@ def build_docker_command(workspace, *, image=DEFAULT_IMAGE, timeout=180):
     if not path.is_dir() or path.is_symlink():
         raise LabError("Workspace inválido.")
     return [
-        "docker", "run", "--rm",
+        docker_bin, "run", "--rm",
         "--name", "cyber-ai-rust-lab-" + os.urandom(8).hex(),
         "--network=none", "--read-only", "--cap-drop=ALL",
         "--security-opt=no-new-privileges:true",
@@ -160,7 +201,14 @@ def _ask_json(model, system, user, *, base_url=None, timeout=180):
         [{"role": "system", "content": system}, {"role": "user", "content": user}],
         base_url=base_url, timeout=timeout,
     )
-    return _json_object(raw)
+    try:
+        return _json_object(raw)
+    except LabError as exc:
+        preview = raw[:1200].replace("\\n", " ")
+        raise LabError(
+            f"El modelo {model} no devolvió un objeto JSON válido. "
+            f"Error: {exc}. Respuesta recibida: {preview}"
+        ) from exc
 
 
 def _memory_tokens(value):
@@ -218,7 +266,7 @@ def persist_skill_candidate(task, procedure, planner_model, executor_model, path
     return record["candidate_sha256"]
 
 def run_learning_cycle(task, *, planner_model="qwen3.5:9b",
-                       executor_model="qwen3.5:2b-q4_K_M",
+                       executor_model="qwen2.5-coder:7b-instruct-q6_K",
                        image=DEFAULT_IMAGE, max_rounds=2, base_url=None,
                        timeout=180, docker_bin="docker", memory_path=None):
     if not isinstance(task, str) or not task.strip() or len(task) > 4000:
@@ -311,7 +359,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--task", required=True)
     parser.add_argument("--planner-model", default=os.environ.get("CYBER_AI_PLANNER_MODEL", "qwen3.5:9b"))
-    parser.add_argument("--executor-model", default=os.environ.get("CYBER_AI_EXECUTOR_MODEL", "qwen3.5:2b-q4_K_M"))
+    parser.add_argument("--executor-model", default=os.environ.get("CYBER_AI_EXECUTOR_MODEL", "qwen2.5-coder:7b-instruct-q6_K"))
     parser.add_argument("--image", default=os.environ.get("CYBER_AI_RUST_LAB_IMAGE", DEFAULT_IMAGE))
     parser.add_argument("--max-rounds", type=int, default=2)
     parser.add_argument("--timeout", type=int, default=180)
