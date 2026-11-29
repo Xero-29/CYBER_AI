@@ -178,7 +178,7 @@ def build_docker_command(workspace, *, image=DEFAULT_IMAGE, timeout=180, docker_
         "--security-opt=no-new-privileges:true",
         "--pids-limit=96", "--memory=1g", "--cpus=2",
         f"--user={os.getuid()}:{os.getgid()}",
-        "--tmpfs", "/tmp:rw,nosuid,nodev,size=512m",
+        "--tmpfs", "/tmp:rw,nosuid,nodev,exec,size=512m",
         "--mount", f"type=bind,src={path},dst=/workspace",
         "--workdir=/workspace",
         "--env", "HOME=/tmp",
