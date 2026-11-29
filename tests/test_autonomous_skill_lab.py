@@ -113,16 +113,38 @@ class AutonomousSkillLabTests(unittest.TestCase):
             command = lab.build_docker_command(tmp, docker_bin="/usr/bin/podman")
         self.assertEqual(command[0], "/usr/bin/podman")
 
-    def test_ollama_chat_requests_json_and_model_unload(self):
-        payload = {"message": {"content": "{}"}}
+    def test_ollama_chat_streams_json_and_requests_model_unload(self):
+        events = [
+            {"message": {"content": "{\"ok\":"}, "done": False},
+            {"message": {"content": "true}"}, "done": False},
+            {"done": True, "done_reason": "stop"},
+        ]
+        stream = [json.dumps(event).encode() + b"\n" for event in events]
         with patch.object(lab.urllib.request, "urlopen") as open_url:
-            open_url.return_value.__enter__.return_value.read.return_value = json.dumps(payload).encode()
-            self.assertEqual(lab.ollama_chat("test-model", []), "{}")
-        request = open_url.call_args.args[0]
-        body = json.loads(request.data.decode())
+            open_url.return_value.__enter__.return_value.__iter__.return_value = iter(stream)
+            self.assertEqual(lab.ollama_chat("test-model", []), '{"ok":true}')
+        body = json.loads(open_url.call_args.args[0].data.decode())
         self.assertEqual(body["keep_alive"], 0)
         self.assertEqual(body["format"], "json")
-        self.assertFalse(body["stream"])
+        self.assertTrue(body["stream"])
+        self.assertEqual(body["options"]["num_predict"], -1)
+        self.assertNotIn("think", body)
+
+    def test_ollama_chat_sets_think_only_when_requested(self):
+        events = [json.dumps({"message": {"content": "{}"}, "done": False}).encode() + b"\n",
+                  json.dumps({"done": True}).encode() + b"\n"]
+        with patch.object(lab.urllib.request, "urlopen") as open_url:
+            open_url.return_value.__enter__.return_value.__iter__.return_value = iter(events)
+            self.assertEqual(lab.ollama_chat("planner", [], think=True), "{}")
+        body = json.loads(open_url.call_args.args[0].data.decode())
+        self.assertIs(body["think"], True)
+
+    def test_ollama_chat_reports_http_error_body(self):
+        error = lab.urllib.error.HTTPError("http://127.0.0.1:11434/api/chat", 400, "Bad Request", {}, None)
+        error.read = lambda: b'{"error":"think is not supported"}'
+        with patch.object(lab.urllib.request, "urlopen", side_effect=error):
+            with self.assertRaisesRegex(lab.LabError, "think is not supported"):
+                lab.ollama_chat("executor", [], think=True)
 
     def test_ask_json_error_identifies_model_and_response(self):
         with patch.object(lab, "ollama_chat", return_value="not-json"):
