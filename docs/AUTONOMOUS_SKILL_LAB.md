@@ -41,8 +41,9 @@ El endpoint Ollama se puede cambiar con `CYBER_AI_OLLAMA_URL`, pero este prototi
 
 ## Observabilidad y memoria de modelos
 
-- Los eventos operativos se imprimen en `stderr` para no contaminar el JSON final de `stdout`: fase, modelo, inicio/fin de llamadas, validación, salida del contenedor, duración y resultado.
-- Cada petición Ollama usa `keep_alive: 0` para solicitar la descarga del modelo al terminar. El ciclo es secuencial: planificador 9B, ejecutor 7B y, si hay fallo, revisión 9B. No se desactiva `think`.
+- Los eventos operativos se imprimen en `stderr` para no contaminar el JSON final de `stdout`: fase, modelo, inicio/fin de llamadas, validación, salida del contenedor, duración y resultado. El contenido de respuesta se transmite progresivamente; el canal privado `thinking` no se imprime ni se usa como contenido JSON.
+- Ollama usa NDJSON (`stream: true`) y `num_predict: -1`, sin el límite artificial de 2048 tokens. `keep_alive: 0` solicita la descarga del modelo al terminar cada petición. El ciclo es secuencial: planificador 9B, ejecutor 7B y, si hay fallo, revisión 9B.
+- El parámetro `think` se envía solo al planificador/revisor cuando se solicita razonamiento; se omite para el ejecutor para no enviar opciones incompatibles a modelos que no exponen esa capacidad. Los errores HTTP incluyen una muestra acotada del cuerpo de error.
 - `keep_alive: 0` solicita la descarga al servidor; no constituye por sí solo una medición independiente de RAM liberada.
 
 ## Evidencia y estados
