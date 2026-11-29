@@ -94,11 +94,11 @@ def validate_generated_files(files):
         raise LabError("El proyecto requiere Cargo.toml y al menos uno de src/main.rs o src/lib.rs.")
 
     manifest = normalized["Cargo.toml"]
-    if not re.search(r"(?im)^\\s*\\[package\\]\\s*$", manifest):
+    if not re.search(r"(?im)^\s*\[package\]\s*$", manifest):
         raise LabError("Cargo.toml debe contener una sección [package].")
-    if re.search(r"(?im)^\\s*\\[[^\\]\\n]*(?:^|\\.)\\s*(?:dependencies|dev-dependencies|build-dependencies)\\s*\\]\\s*$", manifest):
+    if re.search(r"(?im)^\s*\[[^\]\n]*(?:^|\.)\s*(?:dependencies|dev-dependencies|build-dependencies)\s*\]\s*$", manifest):
         raise LabError("No se permiten tablas de dependencias en este perfil offline.")
-    if re.search(r"(?im)^\\s*build\\s*=", manifest):
+    if re.search(r"(?im)^\s*build\s*=", manifest):
         raise LabError("No se permiten build scripts.")
 
     try:
@@ -124,7 +124,7 @@ def validate_generated_files(files):
         reject_forbidden_tables(parsed)
     else:
         for key in ("name", "version"):
-            if not re.search(rf'(?im)^\\s*{key}\\s*=\\s*["\\'][^"\\']+["\\']\\s*$', manifest):
+            if not re.search(rf'(?im)^\s*{key}\s*=\s*["\'][^"\']+["\']\s*$', manifest):
                 raise LabError(f"Cargo.toml requiere package.{key}.")
     return normalized
 
@@ -165,14 +165,54 @@ def run_rust_lab(files, *, image=DEFAULT_IMAGE, timeout=180, docker_bin="docker"
             destination = workspace / name
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_text(content, encoding="utf-8")
-        command = build_docker_command(workspace, image=image, timeout=timeout)
+        command = build_docker_command(
+            workspace, image=image, timeout=timeout, docker_bin=docker_bin,
+        )
+        container_name = command[command.index("--name") + 1]
+        _log(f"Sandbox: iniciando contenedor aislado para {', '.join(sorted(safe_files))}.")
         started = time.monotonic()
+        output_lines = []
         try:
-            result = subprocess.run(
-                command, capture_output=True, text=True, check=False, timeout=timeout + 30,
+            process = subprocess.Popen(
+                command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                errors="replace", bufsize=1,
             )
+            events = queue.Queue()
+
+            def forward_output():
+                try:
+                    for line in process.stdout:
+                        events.put(line)
+                finally:
+                    events.put(None)
+
+            reader = threading.Thread(target=forward_output, daemon=True)
+            reader.start()
+            stream_closed = False
+            deadline = started + timeout + 30
+            while not stream_closed:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise subprocess.TimeoutExpired(command, timeout + 30)
+                try:
+                    item = events.get(timeout=min(1.0, remaining))
+                except queue.Empty:
+                    if process.poll() is not None and not reader.is_alive():
+                        break
+                    continue
+                if item is None:
+                    stream_closed = True
+                    continue
+                _log("docker | " + item.rstrip())
+                output_lines.append(item)
+                if len(output_lines) > 500:
+                    output_lines.pop(0)
+            return_code = process.wait(timeout=5)
         except subprocess.TimeoutExpired as exc:
-            container_name = command[command.index("--name") + 1]
+            if "process" in locals() and process.poll() is None:
+                process.kill()
+                process.wait()
             for cleanup in (
                 [docker_bin, "kill", container_name],
                 [docker_bin, "rm", "--force", container_name],
@@ -182,18 +222,21 @@ def run_rust_lab(files, *, image=DEFAULT_IMAGE, timeout=180, docker_bin="docker"
                 except (OSError, subprocess.TimeoutExpired):
                     pass
             raise LabError("El sandbox superó el timeout; se solicitó eliminar el contenedor.") from exc
+        except OSError as exc:
+            raise LabError("No se pudo iniciar Docker: " + str(exc)[:400]) from exc
         elapsed = round(time.monotonic() - started, 3)
+        _log(f"Sandbox: finalizó con código {return_code} en {elapsed:.1f}s.")
+        output = "".join(output_lines)
         return {
-            "status": "passed" if result.returncode == 0 else "failed",
-            "return_code": result.returncode,
+            "status": "passed" if return_code == 0 else "failed",
+            "return_code": return_code,
             "duration_seconds": elapsed,
-            "stdout": result.stdout[-12000:],
-            "stderr": result.stderr[-6000:],
+            "stdout": output[-12000:],
+            "stderr": "",
             "files": sorted(safe_files),
             "validator": "docker_cargo_test_offline",
             "network": "disabled",
         }
-
 
 def _ask_json(model, system, user, *, base_url=None, timeout=180):
     raw = ollama_chat(
