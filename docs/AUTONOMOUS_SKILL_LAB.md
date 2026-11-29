@@ -7,9 +7,9 @@ Probar un ciclo local con Ollama: el modelo principal formula una hipótesis, el
 ## Flujo
 
 1. Planner (por defecto `qwen3.5:9b`) devuelve una especificación JSON sin comandos.
-2. Executor/aprendiz (por defecto `qwen3.5:2b-q4_K_M`) prepara archivos Rust y documenta el procedimiento.
-3. El validador solo acepta `Cargo.toml`, `src/main.rs` y `src/lib.rs`; no admite dependencias ni build scripts.
-4. Docker ejecuta `cargo test --offline` con red deshabilitada, filesystem raíz read-only, usuario no privilegiado, capacidades eliminadas y límites de recursos.
+2. Executor/aprendiz (por defecto `qwen2.5-coder:7b-instruct-q6_K`) prepara archivos Rust y documenta el procedimiento.
+3. El ejecutor debe devolver los contenidos completos como cadenas dentro de `files`; el validador comprueba TOML, `[package]`, `name` y `version`, y rechaza tablas de dependencias y claves de build.
+4. Docker ejecuta `cargo test --offline` con red deshabilitada, filesystem raíz read-only, usuario no privilegiado, capacidades eliminadas y límites de recursos. Su salida se transmite a la terminal en tiempo real.
 5. Si falla, el planificador recibe el resultado acotado y puede revisar la hipótesis. Máximo tres rondas.
 6. Se genera un informe JSON. Una ejecución exitosa guarda la metodología en una memoria JSONL local como candidata no verificada; tareas parecidas pueden recuperarla como referencia, nunca ejecutarla como comando ni tratarla como aprobada.
 
@@ -19,7 +19,7 @@ Requisitos: Linux, Docker Engine operativo, Python 3.10+, Ollama local y los dos
 
 ```bash
 ollama pull qwen3.5:9b
-ollama pull qwen3.5:2b-q4_K_M
+ollama pull qwen2.5-coder:7b-instruct-q6_K
 sh ./build-rust-skill-lab.sh
 ```
 
@@ -38,6 +38,12 @@ sh ./run-skill-lab.sh --task "..."
 ```
 
 El endpoint Ollama se puede cambiar con `CYBER_AI_OLLAMA_URL`, pero este prototipo solo acepta HTTP loopback.
+
+## Observabilidad y memoria de modelos
+
+- Los eventos operativos se imprimen en `stderr` para no contaminar el JSON final de `stdout`: fase, modelo, inicio/fin de llamadas, validación, salida del contenedor, duración y resultado.
+- Cada petición Ollama usa `keep_alive: 0` para solicitar la descarga del modelo al terminar. El ciclo es secuencial: planificador 9B, ejecutor 7B y, si hay fallo, revisión 9B. No se desactiva `think`.
+- `keep_alive: 0` solicita la descarga al servidor; no constituye por sí solo una medición independiente de RAM liberada.
 
 ## Evidencia y estados
 
