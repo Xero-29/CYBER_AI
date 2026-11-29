@@ -67,14 +67,29 @@ def ollama_chat(model, messages, *, base_url=None, timeout=180):
     )
     _log(f"Ollama {model}: solicitud iniciada; keep_alive=0 solicita descargar el modelo al terminar.")
     started = time.monotonic()
+    stop_heartbeat = threading.Event()
+
+    def heartbeat():
+        while not stop_heartbeat.wait(10):
+            _log(f"Ollama {model}: sigue procesando ({time.monotonic() - started:.0f}s).")
+
+    heartbeat_thread = threading.Thread(target=heartbeat, daemon=True)
+    heartbeat_thread.start()
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             result = json.loads(response.read().decode("utf-8"))
     except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
         _log(f"Ollama {model}: error tras {time.monotonic() - started:.1f}s.")
         raise LabError("No se pudo completar la llamada local a Ollama: " + str(exc)[:500]) from exc
+    finally:
+        stop_heartbeat.set()
+        heartbeat_thread.join(timeout=1)
+    if not isinstance(result, dict):
+        raise LabError("Ollama devolvió una respuesta JSON que no es un objeto.")
     _log(f"Ollama {model}: respuesta recibida en {time.monotonic() - started:.1f}s; descarga solicitada.")
     message = result.get("message") or {}
+    if not isinstance(message, dict):
+        raise LabError("Ollama devolvió un campo message inválido.")
     return message.get("content", "")
 
 
@@ -247,7 +262,7 @@ def _ask_json(model, system, user, *, base_url=None, timeout=180):
     try:
         return _json_object(raw)
     except LabError as exc:
-        preview = raw[:1200].replace("\\n", " ")
+        preview = raw[:1200].replace("\\n", " ") if isinstance(raw, str) else repr(raw)[:1200]
         raise LabError(
             f"El modelo {model} no devolvió un objeto JSON válido. "
             f"Error: {exc}. Respuesta recibida: {preview}"
