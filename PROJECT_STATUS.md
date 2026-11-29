@@ -1,3 +1,10 @@
+# Estado vigente — 2026-11-29 (corrección del bloque de creación de backup)
+
+- Revisión del commit `f0129833d4be694888bf31841628f39a320a9ac9` detectó una indentación sobrante en el cuerpo del bucle `create_backup()` tras sustituir `os.walk` por `_iter_tree_entries()`. Se corrige antes de aceptar cualquier resultado de CI; el SHA anterior no debe considerarse validado.
+- No cambia el diseño del recorrido incremental ni sus límites. El nuevo HEAD requiere checks completos y pruebas de creación/verificación/restauración.
+
+---
+
 # Estado vigente — 2026-11-29 (enumeración incremental de backups y cobertura de redacción)
 
 - Hallazgo de seguridad: cuatro recorridos de `data_backup.py` usaban `os.walk`, que materializa los nombres de cada directorio antes de que el límite de 100.000 entradas pudiera aplicarse. Un directorio individual muy ancho podía consumir memoria de forma desproporcionada.

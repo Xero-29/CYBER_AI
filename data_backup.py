@@ -863,53 +863,53 @@ def create_backup(data_dir=DEFAULT_DATA, destination=None, *, confirm_quiesced=F
             if kind != "file":
                 continue
             relative_source = source.relative_to(data_dir)
-                if not _is_regular_file_info(source_info):
-                    reparse_flag = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)
-                    if stat.S_ISLNK(source_info.st_mode) or getattr(source_info, "st_file_attributes", 0) & reparse_flag:
-                        raise BackupError(f"No se permiten symlinks ni puntos de reanálisis: {relative_source}")
-                    raise BackupError(
-                        f"Solo se respaldan archivos regulares: {relative_source}"
-                    )
-                if source.suffix in LOCK_SUFFIXES or source.name.endswith(("-wal", "-shm")):
-                    continue
-                if len(entries) >= MAX_BACKUP_FILES:
-                    raise BackupError("El directorio de datos supera el límite de archivos del backup.")
-                relative = source.relative_to(data_dir).as_posix()
-                _safe_relative(relative)
-                if relative == "manifest.json":
-                    raise BackupError("data/manifest.json está reservado para el manifiesto del backup.")
-                target = staging / relative
-                target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-                source_parent_chain = _validate_directory_path(source.parent)
-                remaining_bytes = MAX_TOTAL_BACKUP_BYTES - total_bytes
-                if source.suffix.lower() in {".sqlite", ".sqlite3", ".db"}:
-                    target_parent_chain = _validate_directory_path(target.parent)
-                    _sqlite_snapshot(source, target, max_bytes=remaining_bytes)
-                    if not _same_directory_chain(
-                        target_parent_chain, _validate_directory_path(target.parent)
-                    ):
-                        raise BackupError("La ruta del snapshot SQLite cambió durante la copia.")
-                    kind = "sqlite_snapshot"
-                else:
-                    _copy_regular_file(source, target, max_bytes=remaining_bytes)
-                    kind = "file_copy_quiesced"
-                source_after = source.lstat()
-                if (
-                    not _is_regular_file_info(source_after)
-                    or _file_state(source_info) != _file_state(source_after)
-                    or not _same_directory_chain(
-                        source_parent_chain, _validate_directory_path(source.parent)
-                    )
+            if not _is_regular_file_info(source_info):
+                reparse_flag = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)
+                if stat.S_ISLNK(source_info.st_mode) or getattr(source_info, "st_file_attributes", 0) & reparse_flag:
+                    raise BackupError(f"No se permiten symlinks ni puntos de reanálisis: {relative_source}")
+                raise BackupError(
+                    f"Solo se respaldan archivos regulares: {relative_source}"
+                )
+            if source.suffix in LOCK_SUFFIXES or source.name.endswith(("-wal", "-shm")):
+                continue
+            if len(entries) >= MAX_BACKUP_FILES:
+                raise BackupError("El directorio de datos supera el límite de archivos del backup.")
+            relative = source.relative_to(data_dir).as_posix()
+            _safe_relative(relative)
+            if relative == "manifest.json":
+                raise BackupError("data/manifest.json está reservado para el manifiesto del backup.")
+            target = staging / relative
+            target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            source_parent_chain = _validate_directory_path(source.parent)
+            remaining_bytes = MAX_TOTAL_BACKUP_BYTES - total_bytes
+            if source.suffix.lower() in {".sqlite", ".sqlite3", ".db"}:
+                target_parent_chain = _validate_directory_path(target.parent)
+                _sqlite_snapshot(source, target, max_bytes=remaining_bytes)
+                if not _same_directory_chain(
+                    target_parent_chain, _validate_directory_path(target.parent)
                 ):
-                    raise BackupError(f"El origen cambió durante el backup: {relative_source}")
-                target_size = target.stat().st_size
-                if target_size > remaining_bytes:
-                    raise BackupError("El backup supera el límite total de bytes permitido.")
-                total_bytes += target_size
-                entries.append({
-                    "path": relative, "kind": kind, "size": target_size,
-                    "sha256": _sha256(target),
-                })
+                    raise BackupError("La ruta del snapshot SQLite cambió durante la copia.")
+                kind = "sqlite_snapshot"
+            else:
+                _copy_regular_file(source, target, max_bytes=remaining_bytes)
+                kind = "file_copy_quiesced"
+            source_after = source.lstat()
+            if (
+                not _is_regular_file_info(source_after)
+                or _file_state(source_info) != _file_state(source_after)
+                or not _same_directory_chain(
+                    source_parent_chain, _validate_directory_path(source.parent)
+                )
+            ):
+                raise BackupError(f"El origen cambió durante el backup: {relative_source}")
+            target_size = target.stat().st_size
+            if target_size > remaining_bytes:
+                raise BackupError("El backup supera el límite total de bytes permitido.")
+            total_bytes += target_size
+            entries.append({
+                "path": relative, "kind": kind, "size": target_size,
+                "sha256": _sha256(target),
+            })
         _validate_portable_file_paths(entry["path"] for entry in entries)
         manifest = {
             "schema": SCHEMA,
