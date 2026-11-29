@@ -56,6 +56,7 @@ class AutonomousSkillLabTests(unittest.TestCase):
                      "--memory=1g", "--cpus=2"):
             self.assertIn(flag, command)
         self.assertIn("CARGO_NET_OFFLINE=true", command)
+        self.assertIn("/tmp:rw,nosuid,nodev,exec,size=512m", command)
         user_flag = next(item for item in command if item.startswith("--user="))
         self.assertNotEqual(user_flag, "--user=0:0")
         self.assertEqual(command[-4:], ["test", "--offline", "--manifest-path", "/workspace/Cargo.toml"])
