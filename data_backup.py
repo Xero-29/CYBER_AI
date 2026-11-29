@@ -40,10 +40,6 @@ class BackupError(ValueError):
     pass
 
 
-def _raise_walk_error(error):
-    raise BackupError("No se pudo enumerar el árbol de datos/backup de forma segura.") from error
-
-
 def _unique_object(pairs):
     result = {}
     for key, value in pairs:
@@ -149,44 +145,96 @@ def _validate_directory_path(path):
     return chain
 
 
+def _iter_tree_entries(root, *, max_entries=None, limit_message=None):
+    """Yield a private tree incrementally; never materialize a directory listing."""
+    if max_entries is None:
+        max_entries = MAX_BACKUP_ENTRIES
+    if type(max_entries) is not int or max_entries < 0:
+        raise BackupError("El límite de entradas del árbol debe ser un entero no negativo.")
+    root = Path(os.path.abspath(os.fspath(root)))
+    try:
+        root_info = root.lstat()
+    except OSError as error:
+        raise BackupError("No se pudo inspeccionar la raíz del árbol de datos/backup.") from error
+    if not _is_directory_info(root_info):
+        raise BackupError("La raíz del árbol de datos/backup debe ser un directorio real.")
+
+    pending = [(root, root_info, True)]
+    entry_count = 0
+    while pending:
+        current, expected, is_root = pending.pop()
+        try:
+            current_info = current.lstat()
+            if (
+                not _is_directory_info(current_info)
+                or _file_state(current_info) != _file_state(expected)
+            ):
+                raise BackupError("Un directorio cambió durante la enumeración del backup.")
+            if is_root:
+                yield "directory", current, current_info
+            try:
+                with os.scandir(current) as entries:
+                    for entry in entries:
+                        entry_count += 1
+                        if entry_count > max_entries:
+                            raise BackupError(
+                                limit_message
+                                or "El árbol de datos/backup supera el límite de entradas."
+                            )
+                        path = Path(entry.path)
+                        info = entry.stat(follow_symlinks=False)
+                        if _is_directory_info(info):
+                            pending.append((path, info, False))
+                            yield "directory", path, info
+                        elif _is_regular_file_info(info):
+                            if os.name == "posix" and info.st_nlink != 1:
+                                raise BackupError(
+                                    "No se permiten enlaces duros en archivos de datos/backup."
+                                )
+                            yield "file", path, info
+                        else:
+                            raise BackupError(
+                                "No se permiten symlinks, puntos de reanálisis ni archivos especiales en datos/backup."
+                            )
+            except BackupError:
+                raise
+            except OSError as error:
+                raise BackupError(
+                    "No se pudo enumerar el árbol de datos/backup de forma segura."
+                ) from error
+            final_info = current.lstat()
+            if (
+                not _is_directory_info(final_info)
+                or _file_state(final_info) != _file_state(current_info)
+            ):
+                raise BackupError("Un directorio cambió durante la enumeración del backup.")
+        except BackupError:
+            raise
+        except OSError as error:
+            raise BackupError(
+                "No se pudo enumerar el árbol de datos/backup de forma segura."
+            ) from error
+
+
 def _validate_private_data_tree(root):
     """Require owner-only POSIX permissions for every source/snapshot entry."""
     root = Path(root)
     _validate_directory_path(root)
-    directories = []
-    files = []
-    entry_count = 0
-    for current, dirs, names in os.walk(
-        root, followlinks=False, onerror=_raise_walk_error
-    ):
-        entry_count += len(dirs) + len(names)
-        if entry_count > MAX_BACKUP_ENTRIES:
-            raise BackupError("El árbol de datos/backup supera el límite de entradas.")
-        current_path = Path(current)
-        directories.append(current_path)
-        directories.extend(current_path / name for name in dirs)
-        files.extend(current_path / name for name in names)
-
-    if os.name == "posix":
-        for directory in directories:
-            info = directory.lstat()
+    for kind, path, info in _iter_tree_entries(root):
+        if os.name != "posix":
+            continue
+        if kind == "directory":
             if (
-                not _is_directory_info(info)
-                or info.st_uid != os.geteuid()
+                info.st_uid != os.geteuid()
                 or stat.S_IMODE(info.st_mode) & 0o077
                 or stat.S_IMODE(info.st_mode) & 0o500 != 0o500
             ):
                 raise BackupError(
                     "Los directorios de datos/backup deben ser privados y accesibles por el usuario (0700)."
                 )
-        for path in files:
-            info = path.lstat()
-            if not _is_regular_file_info(info):
-                raise BackupError("Solo se permiten archivos regulares en datos/backup.")
+        else:
             if info.st_uid != os.geteuid():
                 raise BackupError("Los archivos de datos/backup deben pertenecer al usuario.")
-            if info.st_nlink != 1:
-                raise BackupError("No se permiten enlaces duros en archivos de datos/backup.")
             if (
                 stat.S_IMODE(info.st_mode) & 0o077
                 or not stat.S_IMODE(info.st_mode) & 0o400
@@ -194,13 +242,6 @@ def _validate_private_data_tree(root):
                 raise BackupError(
                     "Los archivos de datos/backup deben ser privados y legibles por el usuario (0600)."
                 )
-    else:
-        for directory in directories:
-            if not _is_directory_info(directory.lstat()):
-                raise BackupError("No se permiten directorios enlazados en datos/backup.")
-        for path in files:
-            if not _is_regular_file_info(path.lstat()):
-                raise BackupError("Solo se permiten archivos regulares en datos/backup.")
 
 
 def _same_directory_chain(before, after):
@@ -511,21 +552,10 @@ def _fsync_directory_tree(root):
     """Validate a private staging tree and flush its directories bottom-up."""
     root = Path(os.path.abspath(os.fspath(root)))
     _validate_private_data_tree(root)
-    directories = []
-    try:
-        for current, dirs, _files in os.walk(
-            root, followlinks=False, onerror=_raise_walk_error
-        ):
-            current_path = Path(current)
-            directories.append(current_path)
-            for name in dirs:
-                child = current_path / name
-                if not _is_directory_info(child.lstat()):
-                    raise BackupError("El árbol de staging contiene un directorio no seguro.")
-    except BackupError:
-        raise
-    except OSError as error:
-        raise BackupError("No se pudo inspeccionar el árbol de staging.") from error
+    directories = [
+        path for kind, path, _info in _iter_tree_entries(root)
+        if kind == "directory"
+    ]
     for directory in reversed(directories):
         _fsync_directory(directory)
     return os.name == "posix"
@@ -689,35 +719,17 @@ def _validate_manifest(snapshot, manifest, *, require_signature=False):
 
     _validate_portable_file_paths(seen)
     actual = set()
-    actual_entry_count = 0
     actual_file_count = 0
-    for current, dirs, names in os.walk(
-        snapshot, followlinks=False, onerror=_raise_walk_error
+    for kind, path, _info in _iter_tree_entries(
+        snapshot,
+        limit_message="El snapshot supera el límite de entradas verificables.",
     ):
-        actual_entry_count += len(dirs) + len(names)
-        actual_file_count += len(names)
-        if (
-            actual_entry_count > MAX_BACKUP_ENTRIES
-            or actual_file_count > MAX_BACKUP_FILES + 1
-        ):
-            raise BackupError("El snapshot supera el límite de entradas verificables.")
-        current_path = Path(current)
-        for name in dirs:
-            try:
-                info = (current_path / name).lstat()
-            except OSError as error:
-                raise BackupError("No se pudo inspeccionar un directorio del backup.") from error
-            if not _is_directory_info(info):
-                raise BackupError("No se permiten symlinks ni puntos de reanálisis en el backup.")
-        for name in names:
-            path = current_path / name
-            try:
-                info = path.lstat()
-            except OSError as error:
-                raise BackupError("No se pudo inspeccionar un archivo del backup.") from error
-            if not _is_regular_file_info(info):
-                raise BackupError("El backup solo puede contener archivos regulares.")
-            actual.add(path.relative_to(snapshot).as_posix())
+        if kind == "directory":
+            continue
+        actual_file_count += 1
+        if actual_file_count > MAX_BACKUP_FILES + 1:
+            raise BackupError("El snapshot supera el límite de archivos verificables.")
+        actual.add(path.relative_to(snapshot).as_posix())
     if actual != expected:
         raise BackupError("El contenido del backup no coincide con el manifiesto.")
 
@@ -847,19 +859,10 @@ def create_backup(data_dir=DEFAULT_DATA, destination=None, *, confirm_quiesced=F
     entries = []
     total_bytes = 0
     try:
-        for current, dirs, files in os.walk(
-            data_dir, followlinks=False, onerror=_raise_walk_error
-        ):
-            current_path = Path(current)
-            for name in list(dirs):
-                child = current_path / name
-                child_info = child.lstat()
-                if not _is_directory_info(child_info):
-                    raise BackupError(f"No se permiten symlinks ni puntos de reanálisis: {child.relative_to(data_dir)}")
-            for name in sorted(files):
-                source = current_path / name
-                source_info = source.lstat()
-                relative_source = source.relative_to(data_dir)
+        for kind, source, source_info in _iter_tree_entries(data_dir):
+            if kind != "file":
+                continue
+            relative_source = source.relative_to(data_dir)
                 if not _is_regular_file_info(source_info):
                     reparse_flag = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)
                     if stat.S_ISLNK(source_info.st_mode) or getattr(source_info, "st_file_attributes", 0) & reparse_flag:

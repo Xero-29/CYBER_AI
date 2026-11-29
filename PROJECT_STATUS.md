@@ -1,3 +1,16 @@
+# Estado vigente — 2026-11-29 (enumeración incremental de backups y cobertura de redacción)
+
+- Hallazgo de seguridad: cuatro recorridos de `data_backup.py` usaban `os.walk`, que materializa los nombres de cada directorio antes de que el límite de 100.000 entradas pudiera aplicarse. Un directorio individual muy ancho podía consumir memoria de forma desproporcionada.
+- Corrección: se centralizó `_iter_tree_entries()` con `os.scandir` incremental, límite aplicado por entrada, rechazo de symlinks/reparse points/archivos especiales/hardlinks y comprobación de identidad de directorios antes y después de recorrerlos. Se usa en validación de permisos, verificación de snapshots, creación y sincronización de directorios del backup.
+- Regresión: un directorio sintético ancho demuestra que la enumeración se detiene exactamente al observar la primera entrada por encima del límite; los errores de `scandir` fallan cerrados. Se actualizaron las pruebas que antes simulaban errores de `os.walk`.
+- Se añadió cobertura para el alias corto `sig` en asignaciones de texto y JSON; la expresión de producción ya usaba el límite de palabra correcto y no necesitó modificación.
+- Documentación actualizada en `docs/BACKUP_RESTORE_SECURITY.md`.
+- Base de esta actualización: HEAD `7b176ecc767c3eb5121d5a366735e691a8b0450e`; `main` `658a565acd0a5568bb56a1a7482f44260cd9efd1`. Comparación actual: **536 commits exclusivos de la rama y 576 exclusivos de main**, ancestro común `cae816d6037b56f017c2fbdbb3e98ef00df58c1d`. No se hace merge, rebase ni cherry-pick.
+- PR #2 continúa cerrada y fusionada (`478c6ddc676221e4c07b8c5780f127bc5a9e749e`); no existe PR abierta para esta rama. La rama sigue sin protección.
+- Los checks del SHA base se están reintentando, pero no validan este nuevo commit. Se deben revisar los checks del HEAD resultante; no se declara CI verde aquí. No hay checkout local disponible para ejecutar la suite en este entorno.
+
+---
+
 # Estado vigente — 2026-11-28 (ledger y recuperación de backups)
 
 - La inspección del ledger encontró dos defectos concretos: `_clean()` materializaba todos los pares de un diccionario antes de truncar a 500; además mantenía una lista local de campos secretos que omitía `signature`/`sig` frente al registro compartido de redacción.

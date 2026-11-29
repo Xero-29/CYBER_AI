@@ -303,15 +303,14 @@ class DataBackupTests(unittest.TestCase):
             os.chmod(nested, 0o700)
 
     def test_private_tree_enumeration_errors_fail_closed(self):
-        real_walk = os.walk
+        real_scandir = os.scandir
 
-        def fail_data_walk(root, *args, **kwargs):
+        def fail_data_scandir(root):
             if Path(root) == self.data:
-                kwargs["onerror"](PermissionError("simulated enumeration failure"))
-                return iter(())
-            return real_walk(root, *args, **kwargs)
+                raise PermissionError("simulated enumeration failure")
+            return real_scandir(root)
 
-        with patch("data_backup.os.walk", side_effect=fail_data_walk):
+        with patch("data_backup.os.scandir", side_effect=fail_data_scandir):
             with self.assertRaisesRegex(BackupError, "No se pudo enumerar"):
                 self.create_unsigned_backup(self.root / "unreadable-tree-backup")
         self.assertFalse((self.root / "unreadable-tree-backup").exists())
@@ -321,6 +320,49 @@ class DataBackupTests(unittest.TestCase):
             with self.assertRaisesRegex(BackupError, "límite de entradas"):
                 self.create_unsigned_backup(self.root / "too-many-entries")
         self.assertFalse((self.root / "too-many-entries").exists())
+
+    def test_private_tree_scandir_stops_incrementally_at_entry_limit(self):
+        wide = self.data / "wide"
+        wide.mkdir(mode=0o700)
+        for index in range(40):
+            path = wide / f"{index:03}.txt"
+            path.write_text("x", encoding="utf-8")
+            if os.name == "posix":
+                os.chmod(path, 0o600)
+        if os.name == "posix":
+            os.chmod(wide, 0o700)
+
+        real_scandir = os.scandir
+        observed = {"entries": 0}
+
+        class CountingScandir:
+            def __init__(self, iterator):
+                self.iterator = iterator
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, exc_type, exc, traceback):
+                self.iterator.close()
+
+            def __iter__(self):
+                return self
+
+            def __next__(self):
+                observed["entries"] += 1
+                return next(self.iterator)
+
+        def tracked_scandir(path):
+            iterator = real_scandir(path)
+            if Path(path) == wide:
+                return CountingScandir(iterator)
+            return iterator
+
+        with patch("data_backup.os.scandir", side_effect=tracked_scandir):
+            with patch("data_backup.MAX_BACKUP_ENTRIES", 1):
+                with self.assertRaisesRegex(BackupError, "límite de entradas"):
+                    data_backup._validate_private_data_tree(wide)
+        self.assertEqual(observed["entries"], 2)
 
     @unittest.skipUnless(os.name == "posix", "POSIX file permissions required")
     def test_backup_refuses_group_or_world_readable_source_files(self):

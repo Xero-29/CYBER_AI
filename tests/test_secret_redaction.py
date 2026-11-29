@@ -5,6 +5,14 @@ from secret_redaction import redact_sensitive_data, redact_text
 
 
 class SecretRedactionTests(unittest.TestCase):
+    def test_redacts_short_sig_assignments_in_plain_text_and_json(self):
+        raw = 'sig=plain-signature-secret {"sig":"json-signature-secret"}'
+        cleaned = redact_text(raw)
+        self.assertNotIn("plain-signature-secret", cleaned)
+        self.assertNotIn("json-signature-secret", cleaned)
+        self.assertIn("sig=[REDACTED]", cleaned)
+        self.assertIn('"sig":"[REDACTED]"', cleaned)
+
     def test_redacts_json_fields_assignments_and_bearer_tokens(self):
         raw = (
             '{"api_key":"json-secret","Authorization":"Bearer bearer-secret",'
