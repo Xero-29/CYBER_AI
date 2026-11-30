@@ -25,7 +25,7 @@ class RecoveryCheckpointRestoreTests(unittest.TestCase):
         self.addCleanup(self.db_patch.stop)
         self.addCleanup(self.root_patch.stop)
 
-    def write_checkpoint(self, session_id):
+    def write_checkpoint(self, session_id, raw_pending=False):
         payload = {
             "task_id": "restore-123",
             "objective": "Resume the original objective.",
@@ -49,6 +49,10 @@ class RecoveryCheckpointRestoreTests(unittest.TestCase):
                 "response": "Persisted partial output",
                 "response_this_run": "Persisted partial output",
                 "usage": {"eval_count": 42},
+                "last_raw_response": {
+                    "message": {"content": "raw fragment not yet normalized"}
+                },
+                "raw_response_pending": raw_pending,
             },
             "pending": ["Run regression tests"],
             "metadata": {
@@ -82,6 +86,17 @@ class RecoveryCheckpointRestoreTests(unittest.TestCase):
         )
         self.assertEqual(
             restored["next_action"], "Run regression tests"
+        )
+
+    def test_unprocessed_raw_response_is_recovered_without_loss(self):
+        session_id = evidence_graph.create_session("original session")
+        self.write_checkpoint(session_id, raw_pending=True)
+
+        restored = agent_runner.restore_recovery_checkpoint_to_graph("restore-123")
+
+        self.assertEqual(
+            restored["partial_output"],
+            "Persisted partial outputraw fragment not yet normalized",
         )
 
     def test_checkpoint_from_another_session_is_rejected(self):
