@@ -96,6 +96,14 @@ def _validate_verified_reports(evidence_refs):
             raise LearningJournalError("El informe no acredita una ejecución aprobada.")
 
 
+def read_verified_report(evidence_ref):
+    """Lee un informe aprobado tras validar ruta, tipo, tamaño y contenido."""
+    ref = _required(evidence_ref, "evidence_ref", 500)
+    _evidence_digests([ref])
+    _validate_verified_reports([ref])
+    return json.loads((PROJECT.resolve() / ref).read_text(encoding="utf-8"))
+
+
 def _evidence_still_valid(event):
     refs = event.get("evidence_refs")
     expected = event.get("evidence_sha256")
