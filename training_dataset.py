@@ -40,7 +40,8 @@ def load_dataset(path=DEFAULT_DATASET):
                 raise ValueError(f"Dominio inválido en línea {line_number}.")
             if not isinstance(item["task_type"], str) or not item["task_type"].strip():
                 raise ValueError(f"task_type inválido en línea {line_number}.")
-            if item["quality_status"] not in {"draft", "approved", "rejected"}:
+            if (not isinstance(item["quality_status"], str)
+                    or item["quality_status"] not in {"draft", "approved", "rejected"}):
                 raise ValueError(f"quality_status inválido en línea {line_number}.")
             messages = item["messages"]
             if not isinstance(messages, list) or len(messages) < 2:
@@ -48,6 +49,7 @@ def load_dataset(path=DEFAULT_DATASET):
             roles = []
             for message in messages:
                 if (not isinstance(message, dict) or set(message) != {"role", "content"}
+                        or not isinstance(message["role"], str)
                         or message["role"] not in ROLES
                         or not isinstance(message["content"], str)
                         or not message["content"].strip()):
