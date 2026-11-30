@@ -128,8 +128,8 @@ class ToolAdapterTests(unittest.TestCase):
         ):
             with self.assertRaisesRegex(ToolExecutionError, "configuración local"):
                 run_local_tool("semgrep", "sample.py")
-        # Only the bounded version probe runs; the scanner itself never starts.
-        runner.assert_called_once()
+        # Local config validation runs before any subprocess is launched.
+        runner.assert_not_called()
 
     def test_pip_audit_is_denied_without_network_policy(self):
         with patch.object(tool_adapters.shutil, "which", return_value="/usr/bin/pip-audit"):
@@ -314,7 +314,7 @@ class ToolAdapterTests(unittest.TestCase):
             self.assertRaisesRegex(ToolExecutionError, "no se inició el escaneo"),
         ):
             run_local_tool("grype", ".")
-        self.assertEqual(runner.call_count, 1)
+        runner.assert_not_called()
 
     def test_osv_execution_records_offline_configuration(self):
         provenance = {"resolved_path": "/usr/bin/osv-scanner", "sha256": "a" * 64}
