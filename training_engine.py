@@ -231,6 +231,8 @@ def _train_impl(*, model_path, output_dir=None, config_path=CONFIG_PATH, dataset
         target_modules=target_modules,
         bias="none",
     ))
+    if hasattr(model, "enable_input_require_grads"):
+        model.enable_input_require_grads()
     model.print_trainable_parameters()
 
     class CausalCollator:
