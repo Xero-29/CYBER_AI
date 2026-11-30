@@ -204,6 +204,7 @@ def run_isolated_tool(
         "analysis_image": image,
         "analysis_image_sha256": image_id,
         "tool_allowlist": {
+            "enforced": True,
             "docker": docker_allowlist,
             "analysis_image": image_allowlist,
         },
@@ -216,6 +217,7 @@ def run_isolated_tool(
         "duration_ms": min(int(elapsed * 1000), (1 << 63) - 1),
         "status": status,
         "return_code": None if capture["timed_out"] else capture["returncode"],
+        "accepted_exit_codes": [0],
         "tool_reported_success": (
             status == "completed"
             and capture["returncode"] == 0
