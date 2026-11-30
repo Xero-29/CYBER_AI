@@ -353,6 +353,7 @@ def checkpoint_before_unload(
     directory = _root_path(root)
     entries = _read_registry(directory)
     verified = []
+    reconciled_registry = False
     for model in active_models:
         if not isinstance(model, str) or not model or model == target_model:
             continue
@@ -363,15 +364,28 @@ def checkpoint_before_unload(
                 "Guarda o cierra esa sesión manualmente antes de continuar."
             )
         saved = load_recovery_checkpoint(entry["task_id"], root=directory)
+        hashes_match = hmac.compare_digest(saved["sha256"], entry["sha256"])
         if entry.get("dirty", False):
+            # Si el hash cambió, el checkpoint fue escrito y verificado después
+            # de marcar la generación como pendiente, pero el proceso pudo caer
+            # antes de limpiar el registro. Si no cambió, la respuesta no quedó
+            # confirmada en SSD y la descarga debe seguir bloqueada.
+            if hashes_match:
+                raise RecoveryCheckpointError(
+                    f"No se descargará {model}: existe una generación sin checkpoint confirmado."
+                )
+            entry["sha256"] = saved["sha256"]
+            entry["dirty"] = False
+            reconciled_registry = True
+        elif not hashes_match:
             raise RecoveryCheckpointError(
-                f"No se descargará {model}: existe una generación sin checkpoint confirmado."
+                f"No se descargará {model}: su checkpoint no coincide con el registro."
             )
-        if not hmac.compare_digest(saved["sha256"], entry["sha256"]):
-            raise RecoveryCheckpointError(f"No se descargará {model}: su checkpoint no coincide con el registro.")
         if saved["payload"]["metadata"].get("model") != model:
             raise RecoveryCheckpointError(f"No se descargará {model}: el checkpoint pertenece a otro modelo.")
         verified.append({"model": model, "task_id": entry["task_id"], "sha256": saved["sha256"]})
+    if reconciled_registry:
+        _write_registry(directory, entries)
     return verified
 
 
