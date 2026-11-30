@@ -84,7 +84,7 @@ def latest_record_after(offset):
     return None
 
 
-def build_prompt(task, objective, history, max_chars, agent=None):
+def build_prompt(task, objective, history, max_chars, agent=None, capability="general"):
     """Entrega objetivo, historial y experiencias evidenciadas del agente."""
     base = (
         f"TAREA PRINCIPAL:\n{task}\n\n"
@@ -1077,7 +1077,7 @@ def execute_workflow(
 
     for number, step in enumerate(steps, start=1):
         agent = step["agent"]
-        prompt = build_prompt(task, step["objective"], history, max_chars, agent=agent)
+        prompt = build_prompt(\n            task, step["objective"], history, max_chars, agent=agent,\n            capability=step.get("capability", "general"),\n        )
 
         print(f"\n=== ETAPA {number}/{len(steps)}: {agent} ===", flush=True)
         offset = TASK_LOG.stat().st_size if TASK_LOG.exists() else 0
