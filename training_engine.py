@@ -54,6 +54,18 @@ def _resolve_local_model(model_path):
     path = path.resolve()
     if not (path / "config.json").is_file() or (path / "config.json").is_symlink():
         raise ValueError("No se encuentra config.json del modelo local.")
+    weight_files = (
+        "model.safetensors", "pytorch_model.bin",
+        "model.safetensors.index.json", "pytorch_model.bin.index.json",
+    )
+    if not any((path / name).is_file() and not (path / name).is_symlink()
+               for name in weight_files):
+        raise ValueError("No se encuentran pesos locales del modelo (safetensors o PyTorch).")
+    tokenizer_files = ("tokenizer.json", "tokenizer_config.json", "tokenizer.model",
+                       "spiece.model", "vocab.json")
+    if not any((path / name).is_file() and not (path / name).is_symlink()
+               for name in tokenizer_files):
+        raise ValueError("No se encuentran archivos locales del tokenizer.")
     return path
 
 
