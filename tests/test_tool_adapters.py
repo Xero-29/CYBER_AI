@@ -1,34 +1,33 @@
-import io
+import hashlib
 import json
 import os
 import stat
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch, Mock
+from unittest.mock import patch
 
 import tool_adapters
 from tool_adapters import ToolExecutionError, run_local_tool, write_evidence
 
 
-class FakeProcess:
-    pid = 99999999
-
-    def __init__(self, stdout=b"[]", stderr=b"", timeout=False):
-        self.stdout = io.BytesIO(stdout)
-        self.stderr = io.BytesIO(stderr)
-        self.timeout = timeout
-        self.wait_calls = 0
-
-    def wait(self, timeout=None):
-        self.wait_calls += 1
-        if self.timeout and self.wait_calls == 1:
-            raise subprocess.TimeoutExpired(["fake"], timeout)
-        return 0
-
-    def kill(self):
-        return None
+def capture(stdout="", stderr="", returncode=0, timed_out=False, truncated=False):
+    return {
+        "returncode": returncode,
+        "stdout": stdout,
+        "stderr": stderr,
+        "timed_out": timed_out,
+        "output_capture_complete": True,
+        "output_truncated": truncated,
+        "stdout_sha256": hashlib.sha256(stdout.encode()).hexdigest(),
+        "stderr_sha256": hashlib.sha256(stderr.encode()).hexdigest(),
+        "stdout_bytes": len(stdout.encode()),
+        "stderr_bytes": len(stderr.encode()),
+        "stdout_truncated": truncated,
+        "stderr_truncated": False,
+        "process_group_isolation_enforced": True,
+        "process_tree_isolation_enforced": False,
+    }
 
 
 class ToolAdapterTests(unittest.TestCase):
@@ -38,8 +37,6 @@ class ToolAdapterTests(unittest.TestCase):
         (self.root / "sample.py").write_text("print('safe')\n", encoding="utf-8")
         self.root_patch = patch.object(tool_adapters, "PROJECT_ROOT", self.root)
         self.root_patch.start()
-        # These tests isolate adapter behavior; signed allowlist enforcement is
-        # covered independently by test_tool_allowlist and allowlist integration tests.
         self.allowlist_patch = patch.object(
             tool_adapters, "verify_tool_allowed",
             return_value={"enforced": True, "allowed": True},
@@ -51,20 +48,25 @@ class ToolAdapterTests(unittest.TestCase):
         self.root_patch.stop()
         self.temp.cleanup()
 
-    @patch("tool_adapters.subprocess.Popen")
-    @patch("tool_adapters.shutil.which", return_value="/usr/bin/ruff")
-    @patch("tool_adapters.subprocess.run")
-    def test_ruff_uses_argument_vector_and_returns_structured_evidence(self, version_run, which, popen):
-        version_run.return_value = subprocess.CompletedProcess(["ruff", "--version"], 0, stdout="ruff 0.14.5\n", stderr="")
-        process = FakeProcess()
-        popen.return_value = process
+    def _run_ruff(self, execution=None, *, hashes=None):
         provenance = {"resolved_path": "/usr/bin/ruff", "sha256": "a" * 64}
-        with patch.object(tool_adapters, "_hash_binary", return_value=provenance):
+        with (
+            patch.object(tool_adapters, "shutil") as shutil_mock,
+            patch.object(tool_adapters, "_hash_binary", side_effect=hashes or [provenance] * 3),
+            patch.object(
+                tool_adapters, "run_bounded_process",
+                side_effect=[capture(stdout="ruff 0.14.5\n"), execution or capture(stdout="[]")],
+            ) as runner,
+        ):
+            shutil_mock.which.return_value = "/usr/bin/ruff"
             evidence = run_local_tool("ruff", "sample.py")
-        command = popen.call_args.args[0]
+        return evidence, runner
+
+    def test_ruff_uses_argument_vector_and_returns_structured_evidence(self):
+        evidence, runner = self._run_ruff()
+        command = runner.call_args_list[1].args[0]
         self.assertEqual(command[:3], ["/usr/bin/ruff", "check", "--no-cache"])
         self.assertIn("--output-format=json", command)
-        self.assertFalse(popen.call_args.kwargs["shell"])
         self.assertEqual(evidence["status"], "completed")
         self.assertEqual(evidence["tool_version"], "ruff 0.14.5")
         self.assertEqual(evidence["parsed_json"], [])
@@ -74,77 +76,75 @@ class ToolAdapterTests(unittest.TestCase):
         self.assertEqual(evidence["tool_binary_sha256"], "a" * 64)
         self.assertEqual(evidence["tool_binary_sha256_after"], "a" * 64)
         self.assertFalse(evidence["tool_binary_modified"])
+        self.assertTrue(evidence["output_capture_complete"])
+        self.assertFalse(evidence["output_truncated"])
 
-    @patch("tool_adapters.subprocess.Popen")
-    @patch("tool_adapters.shutil.which", return_value="/usr/bin/ruff")
-    @patch("tool_adapters.subprocess.run")
-    def test_binary_replacement_during_execution_invalidates_evidence(self, version_run, which, popen):
-        version_run.return_value = subprocess.CompletedProcess(["ruff", "--version"], 0, stdout="ruff 0.14.5", stderr="")
-        popen.return_value = FakeProcess()
+    def test_binary_replacement_during_execution_invalidates_evidence(self):
+        provenance = {"resolved_path": "/usr/bin/ruff", "sha256": "a" * 64}
         hashes = [
-            {"resolved_path": "/usr/bin/ruff", "sha256": "a" * 64},
-            {"resolved_path": "/usr/bin/ruff", "sha256": "a" * 64},
+            provenance,
+            provenance,
             {"resolved_path": "/usr/bin/ruff", "sha256": "c" * 64},
         ]
-        with patch.object(tool_adapters, "_hash_binary", side_effect=hashes):
-            evidence = run_local_tool("ruff", "sample.py")
+        evidence, _ = self._run_ruff(hashes=hashes)
         self.assertEqual(evidence["status"], "integrity_error")
         self.assertTrue(evidence["tool_binary_modified"])
         self.assertFalse(evidence["tool_reported_success"])
 
     def test_target_mutation_during_execution_invalidates_success(self):
         provenance = {"resolved_path": "/usr/bin/ruff", "sha256": "a" * 64}
-
-        def start_process(*args, **kwargs):
-            (self.root / "sample.py").write_text("print('changed')\\n", encoding="utf-8")
-            return FakeProcess()
-
+        def bounded(command, **kwargs):
+            if "--output-format=json" in command:
+                (self.root / "sample.py").write_text("print('changed')\n", encoding="utf-8")
+                return capture(stdout="[]")
+            return capture(stdout="ruff 0.14.5")
         with (
+            patch.object(tool_adapters, "shutil") as shutil_mock,
             patch.object(tool_adapters, "_hash_binary", return_value=provenance),
-            patch.object(tool_adapters.shutil, "which", return_value="/usr/bin/ruff"),
-            patch.object(
-                tool_adapters.subprocess, "run",
-                return_value=subprocess.CompletedProcess(
-                    ["ruff", "--version"], 0, stdout="ruff 0.14.5\\n", stderr=""
-                ),
-            ),
-            patch.object(tool_adapters.subprocess, "Popen", side_effect=start_process),
+            patch.object(tool_adapters, "run_bounded_process", side_effect=bounded),
         ):
+            shutil_mock.which.return_value = "/usr/bin/ruff"
             evidence = run_local_tool("ruff", "sample.py")
         self.assertEqual(evidence["status"], "integrity_error")
         self.assertTrue(evidence["target_modified"])
         self.assertFalse(evidence["tool_reported_success"])
         self.assertEqual(evidence["return_code"], 0)
 
-    @patch("tool_adapters.subprocess.Popen")
-    @patch("tool_adapters.shutil.which", return_value="/usr/bin/semgrep")
-    def test_semgrep_requires_local_config(self, which, popen):
-        provenance = {"resolved_path": "/usr/bin/semgrep", "sha256": "d" * 64}
-        with patch.object(tool_adapters, "_hash_binary", return_value=provenance):
-            with self.assertRaisesRegex(ToolExecutionError, "configuración local"):
-                run_local_tool("semgrep", "sample.py")
-        popen.assert_not_called()
+    def test_truncated_output_is_never_reported_as_success(self):
+        evidence, _ = self._run_ruff(execution=capture(stdout="[]", truncated=True))
+        self.assertEqual(evidence["status"], "output_incomplete")
+        self.assertTrue(evidence["output_truncated"])
+        self.assertFalse(evidence["tool_reported_success"])
 
-    @patch("tool_adapters.subprocess.Popen")
-    @patch("tool_adapters.shutil.which", return_value="/usr/bin/pip-audit")
-    def test_pip_audit_is_denied_without_network_policy(self, which, popen):
-        with self.assertRaisesRegex(ToolExecutionError, "requiere consultar"):
-            run_local_tool("pip_audit", "sample.py")
-        popen.assert_not_called()
+    def test_semgrep_requires_local_config(self):
+        with patch.object(tool_adapters.shutil, "which", return_value="/usr/bin/semgrep"):
+            with patch.object(tool_adapters, "run_bounded_process") as runner:
+                with self.assertRaisesRegex(ToolExecutionError, "configuración local"):
+                    run_local_tool("semgrep", "sample.py")
+                runner.assert_not_called()
+
+    def test_pip_audit_is_denied_without_network_policy(self):
+        with patch.object(tool_adapters.shutil, "which", return_value="/usr/bin/pip-audit"):
+            with patch.object(tool_adapters, "run_bounded_process") as runner:
+                with self.assertRaisesRegex(ToolExecutionError, "requiere consultar"):
+                    run_local_tool("pip_audit", "sample.py")
+                runner.assert_not_called()
 
     def test_paths_outside_repository_are_denied(self):
         with tempfile.TemporaryDirectory() as outside:
             with self.assertRaises(ToolExecutionError):
                 run_local_tool("ruff", outside)
 
-    @patch("tool_adapters.subprocess.Popen")
-    @patch("tool_adapters.shutil.which", return_value="/usr/bin/bandit")
-    @patch("tool_adapters.subprocess.run")
-    def test_timeout_is_recorded(self, version_run, which, popen):
-        version_run.return_value = subprocess.CompletedProcess(["bandit", "--version"], 0, stdout="Bandit 1.8.6", stderr="")
-        popen.return_value = FakeProcess(timeout=True)
+    def test_timeout_is_recorded(self):
         provenance = {"resolved_path": "/usr/bin/bandit", "sha256": "b" * 64}
-        with patch.object(tool_adapters, "_hash_binary", return_value=provenance):
+        with (
+            patch.object(tool_adapters.shutil, "which", return_value="/usr/bin/bandit"),
+            patch.object(tool_adapters, "_hash_binary", return_value=provenance),
+            patch.object(
+                tool_adapters, "run_bounded_process",
+                side_effect=[capture(stdout="Bandit 1.8.6"), capture(returncode=-9, timed_out=True)],
+            ),
+        ):
             evidence = run_local_tool("bandit", "sample.py", timeout=1)
         self.assertEqual(evidence["status"], "timeout")
         self.assertIsNone(evidence["return_code"])
@@ -176,8 +176,6 @@ class ToolAdapterTests(unittest.TestCase):
             write_evidence({"tool": "ruff"}, link)
         with self.assertRaisesRegex(ToolExecutionError, "Identificador"):
             write_evidence({"tool": "../escape"}, "reports/unsafe")
-
-
 
     def test_checkov_builds_local_json_command(self):
         target = self.root / "iac"
@@ -218,22 +216,20 @@ class ToolAdapterTests(unittest.TestCase):
     def test_tshark_requires_pcap_file(self):
         with self.assertRaisesRegex(ToolExecutionError, "PCAP"):
             tool_adapters._build_command("tshark", "/usr/bin/tshark", self.root / "sample.py")
-        capture = self.root / "trace.pcap"
-        capture.write_bytes(b"pcap")
-        command = tool_adapters._build_command("tshark", "/usr/bin/tshark", capture)
-        self.assertEqual(command, ["/usr/bin/tshark", "-r", str(capture), "-T", "json"])
+        capture_file = self.root / "trace.pcap"
+        capture_file.write_bytes(b"pcap")
+        command = tool_adapters._build_command("tshark", "/usr/bin/tshark", capture_file)
+        self.assertEqual(command, ["/usr/bin/tshark", "-r", str(capture_file), "-T", "json"])
 
-
-    def test_yara_is_delegated_to_docker_isolation_runner(self):
+    def test_yara_and_tshark_are_delegated_to_docker_isolation_runner(self):
         with patch("isolated_tool_runner.run_isolated_tool", return_value={"status": "completed"}) as runner:
             result = run_local_tool("yara", "sample.py", config_path="rules.yar")
         self.assertEqual(result["status"], "completed")
         runner.assert_called_once()
         self.assertEqual(runner.call_args.args, ("yara", "sample.py"))
 
-    def test_tshark_is_delegated_to_docker_isolation_runner(self):
-        capture = self.root / "sample.pcap"
-        capture.write_bytes(b"pcap")
+        capture_file = self.root / "sample.pcap"
+        capture_file.write_bytes(b"pcap")
         with patch("isolated_tool_runner.run_isolated_tool", return_value={"status": "completed"}) as runner:
             result = run_local_tool("tshark", "sample.pcap")
         self.assertEqual(result["status"], "completed")
@@ -241,116 +237,92 @@ class ToolAdapterTests(unittest.TestCase):
         self.assertEqual(runner.call_args.args, ("tshark", "sample.pcap"))
 
     def test_osv_scanner_uses_offline_json_mode(self):
-        command = tool_adapters._build_command(
-            "osv_scanner", "/usr/bin/osv-scanner", self.root
-        )
-        self.assertEqual(
-            command,
-            [
-                "/usr/bin/osv-scanner", "--offline", "scan", "source",
-                "-r", str(self.root), "--format", "json",
-            ],
-        )
+        command = tool_adapters._build_command("osv_scanner", "/usr/bin/osv-scanner", self.root)
+        self.assertEqual(command, [
+            "/usr/bin/osv-scanner", "--offline", "scan", "source",
+            "-r", str(self.root), "--format", "json",
+        ])
         self.assertTrue(tool_adapters.TOOL_SPECS["osv_scanner"]["offline_only"])
         self.assertTrue(tool_adapters.TOOL_SPECS["osv_scanner"]["local_database_required"])
 
     def test_grype_uses_local_directory_json_mode(self):
-        command = tool_adapters._build_command(
-            "grype", "/usr/bin/grype", self.root
-        )
+        command = tool_adapters._build_command("grype", "/usr/bin/grype", self.root)
         self.assertEqual(command, ["/usr/bin/grype", str(self.root), "-o", "json"])
         self.assertTrue(tool_adapters.TOOL_SPECS["grype"]["local_database_required"])
 
     def test_gitleaks_redacts_all_secret_values(self):
-        command = tool_adapters._build_command(
-            "gitleaks", "/usr/bin/gitleaks", self.root
-        )
+        command = tool_adapters._build_command("gitleaks", "/usr/bin/gitleaks", self.root)
         self.assertIn("--redact=100", command)
         self.assertIn("--report-format", command)
         self.assertIn("json", command)
         with self.assertRaisesRegex(ToolExecutionError, "directorio"):
-            tool_adapters._build_command(
-                "gitleaks", "/usr/bin/gitleaks", self.root / "sample.py"
-            )
+            tool_adapters._build_command("gitleaks", "/usr/bin/gitleaks", self.root / "sample.py")
 
     def test_zeek_accepts_only_offline_capture_files(self):
-        capture = self.root / "trace.pcapng"
-        capture.write_bytes(b"pcap")
-        command = tool_adapters._build_command(
-            "zeek", "/usr/bin/zeek", capture
-        )
-        self.assertEqual(
-            command,
-            ["/usr/bin/zeek", "-r", str(capture), "LogAscii::use_json=T"],
-        )
+        capture_file = self.root / "trace.pcapng"
+        capture_file.write_bytes(b"pcap")
+        command = tool_adapters._build_command("zeek", "/usr/bin/zeek", capture_file)
+        self.assertEqual(command, [
+            "/usr/bin/zeek", "-r", str(capture_file), "LogAscii::use_json=T",
+        ])
         with self.assertRaisesRegex(ToolExecutionError, "PCAP"):
-            tool_adapters._build_command(
-                "zeek", "/usr/bin/zeek", self.root / "sample.py"
-            )
+            tool_adapters._build_command("zeek", "/usr/bin/zeek", self.root / "sample.py")
 
     def test_volatility_requires_allowlisted_plugin_and_offline_mode(self):
         command = tool_adapters._build_command(
-            "volatility3", "/usr/bin/vol", self.root / "sample.py",
-            plugin="windows.info",
+            "volatility3", "/usr/bin/vol", self.root / "sample.py", plugin="windows.info",
         )
-        self.assertEqual(
-            command,
-            ["/usr/bin/vol", "--offline", "-f", str(self.root / "sample.py"), "windows.info"],
-        )
+        self.assertEqual(command, [
+            "/usr/bin/vol", "--offline", "-f", str(self.root / "sample.py"), "windows.info",
+        ])
         with self.assertRaisesRegex(ToolExecutionError, "allowlist"):
             tool_adapters._build_command(
-                "volatility3", "/usr/bin/vol", self.root / "sample.py",
-                plugin="malicious.plugin",
+                "volatility3", "/usr/bin/vol", self.root / "sample.py", plugin="malicious.plugin",
             )
 
-    @patch("tool_adapters.subprocess.Popen")
-    @patch("tool_adapters.shutil.which", return_value="/usr/bin/osv-scanner")
-    def test_osv_preflight_failure_blocks_before_process_start(self, which, popen):
+    def test_osv_preflight_failure_blocks_scan_after_version_probe(self):
         provenance = {"resolved_path": "/usr/bin/osv-scanner", "sha256": "a" * 64}
         with (
+            patch.object(tool_adapters.shutil, "which", return_value="/usr/bin/osv-scanner"),
             patch.object(tool_adapters, "_hash_binary", return_value=provenance),
-            patch.object(tool_adapters, "verify_tool_allowed", return_value={"allowed": True}),
             patch.object(tool_adapters, "inspect_tool_database", return_value={
                 "tool": "osv_scanner", "status": "missing",
             }),
+            patch.object(tool_adapters, "run_bounded_process", return_value=capture(stdout="osv-scanner 2.0")) as runner,
             self.assertRaisesRegex(ToolExecutionError, "no se inició el escaneo"),
         ):
             run_local_tool("osv_scanner", ".")
-        popen.assert_not_called()
+        self.assertEqual(runner.call_count, 1)
 
-    @patch("tool_adapters.subprocess.Popen")
-    @patch("tool_adapters.shutil.which", return_value="/usr/bin/grype")
-    def test_grype_stale_database_blocks_before_process_start(self, which, popen):
+    def test_grype_stale_database_blocks_scan_after_version_probe(self):
         provenance = {"resolved_path": "/usr/bin/grype", "sha256": "b" * 64}
         with (
+            patch.object(tool_adapters.shutil, "which", return_value="/usr/bin/grype"),
             patch.object(tool_adapters, "_hash_binary", return_value=provenance),
-            patch.object(tool_adapters, "verify_tool_allowed", return_value={"allowed": True}),
             patch.object(tool_adapters, "inspect_tool_database", return_value={
                 "tool": "grype", "status": "stale", "age_days": 20,
             }),
+            patch.object(tool_adapters, "run_bounded_process", return_value=capture(stdout="grype 1.0")) as runner,
             self.assertRaisesRegex(ToolExecutionError, "no se inició el escaneo"),
         ):
             run_local_tool("grype", ".")
-        popen.assert_not_called()
+        self.assertEqual(runner.call_count, 1)
 
-    @patch("tool_adapters.subprocess.Popen")
-    @patch("tool_adapters.shutil.which", return_value="/usr/bin/osv-scanner")
-    @patch("tool_adapters.subprocess.run")
-    def test_osv_execution_records_offline_configuration(self, version_run, which, popen):
-        version_run.return_value = subprocess.CompletedProcess(
-            ["osv-scanner", "--version"], 0, stdout="osv-scanner 2.0", stderr=""
-        )
-        process = FakeProcess(stdout=b'{"results":[]}')
-        popen.return_value = process
+    def test_osv_execution_records_offline_configuration(self):
         provenance = {"resolved_path": "/usr/bin/osv-scanner", "sha256": "a" * 64}
+        database = {
+            "tool": "osv_scanner", "status": "present_structure_checked",
+            "archive_count": 1, "ecosystems": ["PyPI"],
+            "freshness": "unknown", "network_access": False,
+        }
         with (
+            patch.object(tool_adapters.shutil, "which", return_value="/usr/bin/osv-scanner"),
             patch.object(tool_adapters, "_hash_binary", return_value=provenance),
-            patch.object(tool_adapters, "verify_tool_allowed", return_value={"allowed": True}),
-            patch.object(tool_adapters, "inspect_tool_database", return_value={
-                "tool": "osv_scanner", "status": "present_structure_checked",
-                "archive_count": 1, "ecosystems": ["PyPI"],
-                "freshness": "unknown", "network_access": False,
-            }),
+            patch.object(tool_adapters, "inspect_tool_database", return_value=database),
+            patch.object(
+                tool_adapters, "run_bounded_process",
+                side_effect=[capture(stdout="osv-scanner 2.0"), capture(stdout='{"results":[]}')],
+            ),
         ):
             evidence = run_local_tool("osv_scanner", ".")
         self.assertEqual(evidence["status"], "completed")
@@ -359,51 +331,41 @@ class ToolAdapterTests(unittest.TestCase):
         self.assertFalse(evidence["network_isolation_enforced"])
         self.assertIn("--offline", evidence["command"])
         self.assertEqual(evidence["parsed_json"], {"results": []})
-        self.assertEqual(
-            evidence["database_preflight"]["status"], "present_structure_checked"
-        )
+        self.assertEqual(evidence["database_preflight"]["status"], "present_structure_checked")
 
-    @patch("tool_adapters.subprocess.Popen")
-    @patch("tool_adapters.shutil.which", return_value="/usr/bin/gitleaks")
-    @patch("tool_adapters.subprocess.run")
-    def test_gitleaks_findings_exit_code_is_not_misreported_as_execution_failure(
-        self, version_run, which, popen
-    ):
-        version_run.return_value = subprocess.CompletedProcess(
-            ["gitleaks", "version"], 0, stdout="gitleaks 8.0", stderr=""
-        )
-        process = FakeProcess(stdout=b'[{"RuleID":"test"}]')
-        process.wait = Mock(return_value=1)
-        popen.return_value = process
+    def test_gitleaks_findings_exit_code_is_not_misreported_as_execution_failure(self):
         provenance = {"resolved_path": "/usr/bin/gitleaks", "sha256": "b" * 64}
         with (
+            patch.object(tool_adapters.shutil, "which", return_value="/usr/bin/gitleaks"),
             patch.object(tool_adapters, "_hash_binary", return_value=provenance),
-            patch.object(tool_adapters, "verify_tool_allowed", return_value={"allowed": True}),
+            patch.object(
+                tool_adapters, "run_bounded_process",
+                side_effect=[
+                    capture(stdout="gitleaks 8.0"),
+                    capture(stdout='[{"RuleID":"test"}]', returncode=1),
+                ],
+            ),
         ):
             evidence = run_local_tool("gitleaks", ".")
         self.assertEqual(evidence["return_code"], 1)
         self.assertTrue(evidence["tool_reported_success"])
         self.assertTrue(evidence["findings_present"])
 
-    @patch("tool_adapters.subprocess.Popen")
-    @patch("tool_adapters.shutil.which", return_value="/usr/bin/zeek")
-    @patch("tool_adapters.subprocess.run")
-    def test_zeek_collects_json_logs_in_temporary_workspace(self, version_run, which, popen):
-        capture = self.root / "trace.pcap"
-        capture.write_bytes(b"pcap")
-        version_run.return_value = subprocess.CompletedProcess(
-            ["zeek", "--version"], 0, stdout="zeek 7.0", stderr=""
-        )
-        def start_process(command, **kwargs):
+    def test_zeek_collects_json_logs_in_temporary_workspace(self):
+        capture_file = self.root / "trace.pcap"
+        capture_file.write_bytes(b"pcap")
+        provenance = {"resolved_path": "/usr/bin/zeek", "sha256": "c" * 64}
+        def bounded(command, **kwargs):
+            if command[-1] == "--version":
+                return capture(stdout="zeek 7.0")
             Path(kwargs["cwd"], "conn.log").write_text(
                 '{"id.orig_h":"192.0.2.1"}\n', encoding="utf-8"
             )
-            return FakeProcess()
-        popen.side_effect = start_process
-        provenance = {"resolved_path": "/usr/bin/zeek", "sha256": "c" * 64}
+            return capture()
         with (
+            patch.object(tool_adapters.shutil, "which", return_value="/usr/bin/zeek"),
             patch.object(tool_adapters, "_hash_binary", return_value=provenance),
-            patch.object(tool_adapters, "verify_tool_allowed", return_value={"allowed": True}),
+            patch.object(tool_adapters, "run_bounded_process", side_effect=bounded),
         ):
             evidence = run_local_tool("zeek", "trace.pcap")
         self.assertEqual(evidence["status"], "completed")
@@ -425,23 +387,16 @@ class ToolAdapterTests(unittest.TestCase):
             run_local_tool("nmap", "192.0.2.10")
 
     def test_nmap_command_is_limited_to_tcp_top_ports_without_scripts(self):
-        command = tool_adapters._build_nmap_command(
-            "/usr/bin/nmap", "192.0.2.10"
-        )
-        self.assertEqual(
-            command,
-            [
-                "/usr/bin/nmap", "-sT", "-Pn", "-n", "--top-ports", "100",
-                "--max-retries", "1", "--host-timeout", "60s",
-                "--max-rate", "25", "-oX", "-", "192.0.2.10",
-            ],
-        )
+        command = tool_adapters._build_nmap_command("/usr/bin/nmap", "192.0.2.10")
+        self.assertEqual(command, [
+            "/usr/bin/nmap", "-sT", "-Pn", "-n", "--top-ports", "100",
+            "--max-retries", "1", "--host-timeout", "60s",
+            "--max-rate", "25", "-oX", "-", "192.0.2.10",
+        ])
         self.assertNotIn("-sV", command)
         self.assertNotIn("--script", command)
 
-    @patch("tool_adapters.shutil.which", return_value="/usr/bin/nmap")
-    @patch("tool_adapters.subprocess.run")
-    def test_authorized_nmap_scan_returns_scope_and_xml_evidence(self, run, which):
+    def test_authorized_nmap_scan_returns_scope_and_xml_evidence(self):
         xml = (
             '<nmaprun><host><status state="up"/>'
             '<address addr="192.0.2.10" addrtype="ipv4"/>'
@@ -449,23 +404,17 @@ class ToolAdapterTests(unittest.TestCase):
             '<state state="open"/><service name="ssh"/></port></ports>'
             '</host></nmaprun>'
         )
-        run.side_effect = [
-            subprocess.CompletedProcess(
-                ["nmap", "--version"], 0, stdout="Nmap version 7.95", stderr=""
-            ),
-            subprocess.CompletedProcess(
-                ["nmap", "-sT"], 0, stdout=xml, stderr=""
-            ),
-        ]
         provenance = {"resolved_path": "/usr/bin/nmap", "sha256": "d" * 64}
         with (
             patch.dict(os.environ, {"CYBER_AI_NMAP_ALLOWED_CIDRS": "192.0.2.0/28"}),
+            patch.object(tool_adapters.shutil, "which", return_value="/usr/bin/nmap"),
             patch.object(tool_adapters, "_hash_binary", return_value=provenance),
-            patch.object(tool_adapters, "verify_tool_allowed", return_value={"allowed": True}),
+            patch.object(
+                tool_adapters, "run_bounded_process",
+                side_effect=[capture(stdout="Nmap version 7.95"), capture(stdout=xml)],
+            ),
         ):
-            evidence = run_local_tool(
-                "nmap", "192.0.2.10", allow_network=True
-            )
+            evidence = run_local_tool("nmap", "192.0.2.10", allow_network=True)
         self.assertEqual(evidence["status"], "completed")
         self.assertTrue(evidence["scope_validated"])
         self.assertEqual(evidence["authorization_scope"], "192.0.2.10/32")
@@ -473,9 +422,9 @@ class ToolAdapterTests(unittest.TestCase):
         self.assertTrue(evidence["tool_reported_success"])
         self.assertTrue(evidence["findings_present"])
         self.assertEqual(
-            evidence["parsed_json"]["hosts"][0]["ports"][0]["service"],
-            "ssh",
+            evidence["parsed_json"]["hosts"][0]["ports"][0]["service"], "ssh",
         )
+
 
 if __name__ == "__main__":
     unittest.main()
