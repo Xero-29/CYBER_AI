@@ -5,8 +5,8 @@
       "description": "Consulta de biblioteca existente"
     },
     "ingestor": {
-      "enabled": false,
-      "description": "Ingesta y descarga bajo demanda"
+      "enabled": true,
+      "description": "Disponible para solicitudes de agentes; no ejecuta descargas en segundo plano"
     },
     "index": {
       "enabled": true,
