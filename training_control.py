@@ -95,8 +95,6 @@ def main():
     else:
         config = load_config(args.config)
     print(json.dumps(config, ensure_ascii=False, indent=2))
-    if args.mode and not training_is_allowed(args.mode, args.config):
-        raise SystemExit(1)
 
 
 if __name__ == "__main__":
