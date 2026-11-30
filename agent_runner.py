@@ -850,8 +850,10 @@ def _run_agent_impl(
                         flush=True,
                     )
 
-                # No repetir indefinidamente si no se obtuvo texto nuevo.
-                if not appended:
+                # Si solo se agotaron tokens de razonamiento, permitir una
+                # continuación acotada aunque todavía no exista texto final.
+                # El contenido de thinking nunca se reinyecta como respuesta.
+                if not appended and not chunk_thinking:
                     break
 
                 if continuation_count >= MAX_AUTO_CONTINUATIONS:
@@ -859,24 +861,36 @@ def _run_agent_impl(
 
                 continuation_count += 1
 
-                # La petición siguiente recibe la instrucción original y solo
-                # la cola reciente de la respuesta ensamblada.
-                tail = answer[-CONTINUATION_TAIL_CHARS:]
-                chat_payload["messages"] = [
+                # La siguiente petición conserva la tarea y, si existe, la
+                # cola de respuesta. Nunca se envía un mensaje assistant vacío.
+                continuation_messages = [
                     {"role": "system", "content": payload["system"]},
                     {"role": "user", "content": payload["prompt"]},
-                    {"role": "assistant", "content": tail},
-                    {
-                        "role": "user",
-                        "content": (
-                            "Completa únicamente lo que falte de la tarea original. "
-                            "Respeta la cantidad solicitada y todos sus límites. "
-                            "No añadas apartados nuevos, introducciones ni conclusiones "
-                            "innecesarias. No repitas contenido ya generado. "
-                            "Si la respuesta ya cumple la tarea, termínala brevemente."
-                        ),
-                    },
                 ]
+                if answer.strip():
+                    continuation_messages.append({
+                        "role": "assistant",
+                        "content": answer[-CONTINUATION_TAIL_CHARS:],
+                    })
+                    continuation_instruction = (
+                        "Completa únicamente lo que falte de la tarea original. "
+                        "Respeta la cantidad solicitada y todos sus límites. "
+                        "No añadas apartados nuevos, introducciones ni conclusiones "
+                        "innecesarias. No repitas contenido ya generado. "
+                        "Si la respuesta ya cumple la tarea, termínala brevemente."
+                    )
+                else:
+                    continuation_instruction = (
+                        "La generación anterior se detuvo antes de producir una "
+                        "respuesta final. Retoma la tarea original y entrega "
+                        "directamente la respuesta solicitada. No expongas ni "
+                        "describas el razonamiento interno."
+                    )
+                continuation_messages.append({
+                    "role": "user",
+                    "content": continuation_instruction,
+                })
+                chat_payload["messages"] = continuation_messages
 
             thinking = "\n".join(thinking_parts)
 
