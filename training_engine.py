@@ -22,8 +22,8 @@ from training_dataset import load_dataset
 ROOT = Path(__file__).resolve().parent
 TRAINING_RUN_LOG = ROOT / "data" / "training_runs.jsonl"
 # El motor es estrictamente offline: no permite que Transformers consulte hubs remotos.
-os.environ.setdefault("HF_HUB_OFFLINE", "1")
-os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+os.environ["HF_HUB_OFFLINE"] = "1"
+os.environ["TRANSFORMERS_OFFLINE"] = "1"
 
 
 def _sha256(path):
@@ -316,7 +316,7 @@ def _train_impl(*, model_path, output_dir=None, config_path=CONFIG_PATH, dataset
     trainer_kwargs["callbacks"] = [training_switch]
     trainer = Trainer(**trainer_kwargs)
     train_result = trainer.train()
-    if training_switch.disabled:
+    if training_switch.disabled or not training_is_allowed("supervised_finetuning", config_path):
         raise RuntimeError("Entrenamiento interrumpido porque se apagó el interruptor global.")
     validation_metrics = trainer.evaluate(eval_dataset=validation_data, metric_key_prefix="validation")
     test_metrics = trainer.evaluate(eval_dataset=test_data, metric_key_prefix="holdout_test")
