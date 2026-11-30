@@ -249,7 +249,7 @@ def request_from_agent(agent_name, source_id, reason):
              "agent_id": agent.get("id", name.lower()), "source_id": source_id,
              "reason": reason.strip()[:1000], "status": "requested"}
     with REQUEST_LOG.open("a", encoding="utf-8") as stream:
-        stream.write(json.dumps(event, ensure_ascii=False) + "\\n")
+        stream.write(json.dumps(event, ensure_ascii=False) + "\n")
         stream.flush()
         os.fsync(stream.fileno())
     result = ingest_source(source_id)
