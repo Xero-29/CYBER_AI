@@ -1406,6 +1406,7 @@ def execute_workflow(
             )
             learning_event = progressive_learning.record_stage(
                 agent=agent,
+                capability=step.get("capability", "general"),
                 objective=step["objective"],
                 response=response,
                 workflow_id=start_event["event_id"],
