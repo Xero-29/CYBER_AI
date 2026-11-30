@@ -63,16 +63,18 @@ def _digest(previous, payload):
 class ExecutionLedger:
     """SQLite hash chain. Tamper-evident, not tamper-proof."""
 
-    def __init__(self, path=None):
+    def __init__(self, path=None, *, initialize=True):
         configured_path = path if path is not None else os.environ.get("CYBER_AI_LEDGER_PATH", DEFAULT_DB)
         try:
             self.path = Path(os.path.abspath(os.fspath(configured_path)))
         except (TypeError, ValueError, OSError) as error:
             raise LedgerError("Ruta del ledger inválida.") from error
-        self._secure_storage_path()
-        self.initialize()
+        self._read_only = not initialize
+        self._secure_storage_path(create=initialize)
+        if initialize:
+            self.initialize()
 
-    def _secure_storage_path(self):
+    def _secure_storage_path(self, *, create=True):
         """Keep the database, WAL and SHM inside a private, non-symlink directory."""
         for parent in reversed(self.path.parents):
             try:
@@ -82,10 +84,13 @@ class ExecutionLedger:
             if stat.S_ISLNK(info.st_mode) or not stat.S_ISDIR(info.st_mode):
                 raise LedgerError("No se permiten rutas padre con symlinks o no-directorios.")
 
-        try:
-            self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        except OSError as error:
-            raise LedgerError("No se pudo crear el directorio privado del ledger.") from error
+        if create:
+            try:
+                self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            except OSError as error:
+                raise LedgerError("No se pudo crear el directorio privado del ledger.") from error
+        elif not self.path.parent.exists():
+            return
 
         for parent in reversed(self.path.parents):
             try:
@@ -107,16 +112,19 @@ class ExecutionLedger:
                     "El directorio del ledger debe ser privado (permisos 0700)."
                 )
 
-        flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY
-        flags |= getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
-        try:
-            descriptor = os.open(self.path, flags, 0o600)
-        except FileExistsError:
-            pass
-        except OSError as error:
-            raise LedgerError("No se pudo crear el archivo privado del ledger.") from error
-        else:
-            os.close(descriptor)
+        if create:
+            flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY
+            flags |= getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
+            try:
+                descriptor = os.open(self.path, flags, 0o600)
+            except FileExistsError:
+                pass
+            except OSError as error:
+                raise LedgerError("No se pudo crear el archivo privado del ledger.") from error
+            else:
+                os.close(descriptor)
+        elif not self.path.exists():
+            return
 
         for candidate in (
             self.path,
@@ -151,8 +159,16 @@ class ExecutionLedger:
                     ) from error
 
     def connect(self, *, configure_wal=False):
-        self._secure_storage_path()
-        db = sqlite3.connect(str(self.path), timeout=30, isolation_level=None)
+        self._secure_storage_path(create=not self._read_only)
+        if self._read_only:
+            if configure_wal or not self.path.is_file():
+                raise LedgerError("El ledger de solo lectura no existe o requiere escritura.")
+            db = sqlite3.connect(
+                self.path.as_uri() + "?mode=ro",
+                uri=True, timeout=30, isolation_level=None,
+            )
+        else:
+            db = sqlite3.connect(str(self.path), timeout=30, isolation_level=None)
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA busy_timeout=30000")
         # WAL mode is persistent for the database. Configure it during
@@ -160,9 +176,12 @@ class ExecutionLedger:
         # reader/writer connection can contend with concurrent transactions.
         if configure_wal:
             db.execute("PRAGMA journal_mode=WAL")
-        db.execute("PRAGMA synchronous=FULL")
+        if self._read_only:
+            db.execute("PRAGMA query_only=ON")
+        else:
+            db.execute("PRAGMA synchronous=FULL")
+            db.execute("PRAGMA secure_delete=ON")
         db.execute("PRAGMA trusted_schema=OFF")
-        db.execute("PRAGMA secure_delete=ON")
         db.execute("PRAGMA foreign_keys=ON")
         return db
 
