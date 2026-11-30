@@ -139,6 +139,10 @@ def capture_failure(task_id, task, error, *, experience_log=EXPERIENCE_LOG):
     if any(item.get("event") in {"reviewed", "approved"} for item in current):
         return {"captured": False, "reason": "task_already_reviewed", "task_id": task_id}
     response = ""
+    response_hash = hashlib.sha256(response.encode()).hexdigest()
+    previous_capture = next((item for item in reversed(current) if item.get("event") == "captured"), None)
+    if previous_capture and previous_capture.get("generation_status") == "execution_failed" and previous_capture.get("response_sha256") == response_hash:
+        return {"captured": False, "reason": "same_failure_already_captured", "task_id": task_id}
     _append({
         "schema": "cyber-ai-experience-v1",
         "event": "captured",
@@ -149,7 +153,7 @@ def capture_failure(task_id, task, error, *, experience_log=EXPERIENCE_LOG):
         "generation_status": "execution_failed",
         "failure_reason": _safe_text(error, 2000),
         "task_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
-        "response_sha256": hashlib.sha256(response.encode()).hexdigest(),
+        "response_sha256": response_hash,
         "task": prompt,
         "response": response,
         "review_status": "pending",
