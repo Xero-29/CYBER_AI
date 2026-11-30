@@ -21,6 +21,7 @@ import knowledge_runtime as runtime
 
 PROJECT = Path(__file__).resolve().parent
 CATALOG = PROJECT / "knowledge" / "live_sources.json"
+REQUEST_LOG = PROJECT / "data" / "knowledge_agent_requests.jsonl"
 ALLOWED_SUFFIXES = {".txt", ".md", ".rst", ".html", ".htm", ".csv", ".json",
                     ".jsonl", ".pdf", ".docx", ".xlsx", ".pptx"}
 ALLOWED_MIME = {"text/plain", "text/markdown", "text/html", "text/csv",
@@ -234,11 +235,46 @@ def ingest_source(source_id):
         job.close()
 
 
+def request_from_agent(agent_name, source_id, reason):
+    """Interfaz auditable para solicitudes de ingesta emitidas por agentes habilitados."""
+    from model_memory_manager import load_config, resolve_agent
+
+    name, agent = resolve_agent(agent_name, load_config())
+    if not agent.get("enabled", True):
+        raise RuntimeError(f"El agente {name} está deshabilitado.")
+    if not isinstance(reason, str) or len(reason.strip()) < 8:
+        raise ValueError("La solicitud del agente debe incluir una justificación de al menos 8 caracteres.")
+    REQUEST_LOG.parent.mkdir(parents=True, exist_ok=True)
+    event = {"requested_at": runtime._now(), "requested_by": name,
+             "agent_id": agent.get("id", name.lower()), "source_id": source_id,
+             "reason": reason.strip()[:1000], "status": "requested"}
+    with REQUEST_LOG.open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps(event, ensure_ascii=False) + "\\n")
+        stream.flush()
+        os.fsync(stream.fileno())
+    result = ingest_source(source_id)
+    event["status"] = result["status"]
+    event["completed_at"] = runtime._now()
+    with REQUEST_LOG.open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps(event, ensure_ascii=False) + "\\n")
+        stream.flush()
+        os.fsync(stream.fileno())
+    return {"requested_by": name, "reason": reason.strip(), **result}
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source_id", help="ID exacto del catálogo knowledge/live_sources.json")
+    sub = parser.add_subparsers(dest="command", required=True)
+    direct = sub.add_parser("ingest", help="Ingesta directa para pruebas administrativas")
+    direct.add_argument("source_id")
+    request = sub.add_parser("agent-request", help="Solicitud de ingesta emitida por un agente habilitado")
+    request.add_argument("agent_name")
+    request.add_argument("source_id")
+    request.add_argument("--reason", required=True)
     args = parser.parse_args()
-    result = ingest_source(args.source_id)
+    if args.command == "agent-request":
+        result = request_from_agent(args.agent_name, args.source_id, args.reason)
+    else:
+        result = ingest_source(args.source_id)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
