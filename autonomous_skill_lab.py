@@ -505,6 +505,20 @@ def main(argv=None):
         output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0 if result["status"] == "passed" else 1
+    except KeyboardInterrupt:
+        failure = {"schema_version": "1.0", "status": "interrupted",
+                   "error": "Ejecución interrumpida por el usuario.",
+                   "phase": "runtime_or_model", "created_at": datetime.now(timezone.utc).isoformat()}
+        try:
+            output = ROOT / args.output
+            output.parent.mkdir(parents=True, exist_ok=True)
+            temporary = output.with_name(output.name + ".tmp")
+            temporary.write_text(json.dumps(failure, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+            os.replace(temporary, output)
+        except OSError as write_error:
+            _log(f"No se pudo persistir el informe de interrupción: {write_error}")
+        print(json.dumps(failure, ensure_ascii=False, indent=2))
+        return 130
     except (LabError, OSError, ValueError) as exc:
         failure = {"schema_version": "1.0", "status": "inconclusive", "error": str(exc),
                    "phase": "runtime_or_model", "created_at": datetime.now(timezone.utc).isoformat()}
