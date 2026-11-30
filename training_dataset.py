@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Validador de ejemplos de entrenamiento conversacional en formato JSONL."""
+import argparse
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+DEFAULT_DATASET = ROOT / "datasets" / "training" / "examples.jsonl"
+MAX_DATASET_BYTES = 16 * 1024 * 1024
+MAX_LINE_BYTES = 256 * 1024
+MAX_EXAMPLES = 10000
+ROLES = {"system", "user", "assistant"}
+
+
+def load_dataset(path=DEFAULT_DATASET):
+    source = Path(path)
+    if source.is_symlink() or not source.is_file():
+        raise ValueError("El dataset debe ser un archivo regular, no un symlink.")
+    if source.stat().st_size > MAX_DATASET_BYTES:
+        raise ValueError("El dataset supera 16 MiB.")
+    examples, seen = [], set()
+    with source.open("rb") as stream:
+        for line_number, raw in enumerate(stream, 1):
+            if len(raw) > MAX_LINE_BYTES:
+                raise ValueError(f"Línea {line_number} supera 256 KiB.")
+            if not raw.strip():
+                continue
+            try:
+                item = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as error:
+                raise ValueError(f"JSONL inválido en línea {line_number}.") from error
+            if not isinstance(item, dict) or set(item) != {
+                "id", "domain", "task_type", "quality_status", "messages", "evidence_refs"
+            }:
+                raise ValueError(f"Línea {line_number}: esquema de ejemplo incorrecto.")
+            identifier = item["id"]
+            if not isinstance(identifier, str) or not identifier.strip() or identifier in seen:
+                raise ValueError(f"ID ausente o duplicado en línea {line_number}.")
+            if not isinstance(item["domain"], str) or not item["domain"].strip():
+                raise ValueError(f"Dominio inválido en línea {line_number}.")
+            if not isinstance(item["task_type"], str) or not item["task_type"].strip():
+                raise ValueError(f"task_type inválido en línea {line_number}.")
+            if item["quality_status"] not in {"draft", "approved", "rejected"}:
+                raise ValueError(f"quality_status inválido en línea {line_number}.")
+            messages = item["messages"]
+            if not isinstance(messages, list) or len(messages) < 2:
+                raise ValueError(f"Se requieren al menos dos mensajes en línea {line_number}.")
+            roles = []
+            for message in messages:
+                if (not isinstance(message, dict) or set(message) != {"role", "content"}
+                        or message["role"] not in ROLES
+                        or not isinstance(message["content"], str)
+                        or not message["content"].strip()):
+                    raise ValueError(f"Mensaje inválido en línea {line_number}.")
+                roles.append(message["role"])
+            if "user" not in roles or "assistant" not in roles or roles[-1] != "assistant":
+                raise ValueError(f"Se requiere entrada user y respuesta assistant en línea {line_number}.")
+            refs = item["evidence_refs"]
+            if not isinstance(refs, list) or any(not isinstance(ref, str) or not ref.strip() for ref in refs):
+                raise ValueError(f"evidence_refs inválido en línea {line_number}.")
+            seen.add(identifier)
+            examples.append(item)
+            if len(examples) > MAX_EXAMPLES:
+                raise ValueError("El dataset supera 10.000 ejemplos.")
+    if not examples:
+        raise ValueError("El dataset está vacío.")
+    return examples
+
+
+def dataset_report(path=DEFAULT_DATASET):
+    examples = load_dataset(path)
+    counts = {state: sum(item["quality_status"] == state for item in examples)
+              for state in ("draft", "approved", "rejected")}
+    return {
+        "dataset": str(path),
+        "examples": len(examples),
+        "quality_status": counts,
+        "trainable_examples": counts["approved"],
+        "training_ready": counts["approved"] > 0,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dataset", default=str(DEFAULT_DATASET))
+    args = parser.parse_args()
+    print(json.dumps(dataset_report(args.dataset), ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()
