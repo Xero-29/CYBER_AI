@@ -100,7 +100,8 @@ def build_prompt(task, objective, history, max_chars, agent=None, capability="ge
     if agent:
         try:
             learning_context = progressive_learning.learning_prompt_context(
-                agent, capability=capability,\n                max_chars=min(1800, max(200, max_chars // 3))
+                agent, capability=capability,
+                max_chars=min(1800, max(200, max_chars // 3))
             )
         except (OSError, ValueError) as error:
             print(
