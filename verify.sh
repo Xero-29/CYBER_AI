@@ -16,7 +16,13 @@ if ! command -v "$PYTHON_BIN" >/dev/null 2>&1 && [[ ! -x "$PYTHON_BIN" ]]; then
 fi
 
 echo "== Preflight local =="
-"$PYTHON_BIN" preflight.py
+if [[ "${CYBER_AI_CI_COMPATIBILITY_MODE:-0}" == "1" ]]; then
+  # CI verifies code without enrolling or launching host tools. This override
+  # applies only to preflight; the unittest process keeps the normal fail-closed default.
+  CYBER_AI_TOOL_ALLOWLIST_REQUIRED=0 "$PYTHON_BIN" preflight.py
+else
+  "$PYTHON_BIN" preflight.py
+fi
 
 echo
 echo "== Sintaxis Python =="
