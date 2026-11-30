@@ -161,6 +161,7 @@ class TestProgressiveLearning(unittest.TestCase):
         self.path.write_text("{broken json\n", encoding="utf-8")
         self.assertEqual(recent_lessons("NEXO", path=self.path), [])
 
+    @unittest.skipUnless(os.name == "posix", "Los modos POSIX no son portables a Windows.")
     def test_existing_journal_permissions_are_restricted_on_append(self):
         record_stage(
             agent="NEXO", objective="Primera etapa.", response="Respuesta.",
