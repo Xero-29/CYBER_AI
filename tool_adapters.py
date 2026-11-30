@@ -24,7 +24,7 @@ from pathlib import Path
 
 from tool_allowlist import verify_tool_allowed
 from tool_database_preflight import inspect_tool_database
-from binary_integrity import hash_executable
+from binary_integrity import BinaryIntegrityError, hash_executable
 from process_isolation import ProcessIsolationError, run_bounded_process
 from secret_redaction import redact_sensitive_data, redact_text
 
@@ -72,7 +72,7 @@ def _confined_path(target, *, allow_external=False):
         resolved = candidate.resolve(strict=True)
         if not allow_external:
             resolved.relative_to(PROJECT_ROOT.resolve())
-    except (OSError, ValueError) as exc:
+    except (BinaryIntegrityError, OSError, ValueError) as exc:
         message = "La ruta debe existir y permanecer dentro del repositorio." if not allow_external else "La ruta externa debe existir y ser accesible."
         raise ToolExecutionError(message) from exc
     if not (resolved.is_file() or resolved.is_dir()):
