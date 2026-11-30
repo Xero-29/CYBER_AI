@@ -908,6 +908,39 @@ def verify_workflow_stage(step, *, enabled):
     )
 
 
+def record_stage_verification_feedback(agent, verification_result):
+    """Aplica refuerzo solo al resultado de un test ejecutado y referenciable."""
+    if not isinstance(verification_result, dict) or not verification_result.get("executed"):
+        return None
+    status = verification_result.get("status")
+    evidence_ref = verification_result.get("report_path")
+    if not isinstance(evidence_ref, str) or not evidence_ref.strip():
+        return None
+    if status == "passed":
+        return progressive_learning.record_feedback(
+            agent=agent,
+            outcome="verified_success",
+            reason=(
+                "La verificación declarada para esta etapa pasó. El refuerzo "
+                "se limita a los casos y condiciones cubiertos por ese test."
+            ),
+            evidence_refs=[evidence_ref],
+            capability="stage_verification",
+        )
+    if status in {"failed", "timeout", "execution_error"}:
+        return progressive_learning.record_feedback(
+            agent=agent,
+            outcome="inconclusive",
+            reason=(
+                "La verificación no confirmó el resultado esperado. No se "
+                "penaliza al agente: el fallo requiere diagnóstico adicional."
+            ),
+            evidence_refs=[evidence_ref],
+            capability="stage_verification",
+        )
+    return None
+
+
 def execute_workflow(
     task, workflow_name, dry_run=False, *,
     supervise_objectives=False, acceptance_criteria=None, review_rounds=2,
@@ -1301,6 +1334,20 @@ def execute_workflow(
                         item for item in report["verification_failures"]
                         if item.get("test_path") != failure_key
                     ]
+                if verification_result.get("executed"):
+                    try:
+                        feedback = record_stage_verification_feedback(
+                            agent, verification_result
+                        )
+                        if feedback:
+                            step_record["verification_feedback"] = {
+                                "outcome": feedback["outcome"],
+                                "reward": feedback["reward"],
+                                "evidence_refs": feedback["evidence_refs"],
+                                "weights_modified": False,
+                            }
+                    except (OSError, ValueError) as feedback_error:
+                        step_record["verification_feedback_warning"] = str(feedback_error)[:500]
                 if verification_result.get("executed"):
                     history.append({
                         "agent": "VERIFICATION_EVIDENCE",
