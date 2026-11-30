@@ -194,7 +194,8 @@ def _iter_tree_entries(root, *, max_entries=None, limit_message=None):
                             yield "file", path, info
                         else:
                             raise BackupError(
-                                "No se permiten symlinks, puntos de reanálisis ni archivos especiales en datos/backup."
+                                "Solo se permiten archivos regulares; no se permiten symlinks, "
+                                "puntos de reanálisis ni archivos especiales en datos/backup."
                             )
             except BackupError:
                 raise
