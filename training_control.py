@@ -17,6 +17,7 @@ VALID_MODES = {
     "preference_optimization",
     "online_learning",
 }
+IMPLEMENTED_MODES = {"supervised_finetuning"}
 
 
 def load_config(path=CONFIG_PATH):
@@ -40,6 +41,8 @@ def load_config(path=CONFIG_PATH):
 def training_is_allowed(mode, path=CONFIG_PATH):
     if mode not in VALID_MODES:
         raise ValueError(f"Modo de entrenamiento desconocido: {mode}")
+    if mode not in IMPLEMENTED_MODES:
+        return False
     config = load_config(path)
     return bool(config["master_enabled"] and config["modes"][mode]["enabled"])
 
@@ -49,6 +52,8 @@ def set_training(*, enabled, mode=None, path=CONFIG_PATH):
         raise ValueError("enabled debe ser booleano.")
     if mode is not None and mode not in VALID_MODES:
         raise ValueError(f"Modo de entrenamiento desconocido: {mode}")
+    if enabled and mode is not None and mode not in IMPLEMENTED_MODES:
+        raise ValueError(f"El motor para {mode} todavía no está implementado; no se habilita.")
     target = Path(path)
     config = load_config(target)
     if mode is None:
