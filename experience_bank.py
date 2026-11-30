@@ -103,8 +103,8 @@ def capture_task(task_id, *, task_log=TASK_LOG, experience_log=EXPERIENCE_LOG):
         return {"captured": False, "reason": "task_already_captured", "task_id": task_id}
     response = _safe_text(task.get("response", ""), 12000)
     prompt = _safe_text(task.get("task", ""), 8000)
-    if not prompt or not response:
-        raise ValueError("La ejecución no conserva tarea y respuesta suficientes para aprendizaje.")
+    if not prompt:
+        raise ValueError("La ejecución no conserva la tarea original.")
     event = {
         "schema": "cyber-ai-experience-v1",
         "event": "captured",
@@ -112,7 +112,7 @@ def capture_task(task_id, *, task_log=TASK_LOG, experience_log=EXPERIENCE_LOG):
         "timestamp": _now(),
         "agent": _safe_text(task.get("agent"), 128),
         "model": _safe_text(task.get("model"), 256),
-        "generation_status": _safe_text(task.get("done_reason"), 64),
+        "generation_status": _safe_text(task.get("generation_status") or task.get("done_reason"), 64),
         "task_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
         "response_sha256": hashlib.sha256(response.encode()).hexdigest(),
         "task": prompt,
@@ -122,6 +122,37 @@ def capture_task(task_id, *, task_log=TASK_LOG, experience_log=EXPERIENCE_LOG):
     }
     _append(event, experience_log)
     return {"captured": True, "task_id": task_id, "review_status": "pending"}
+
+
+def capture_failure(task_id, task, error, *, experience_log=EXPERIENCE_LOG):
+    """Registra fallos de ejecución del agente aunque no exista respuesta generada."""
+    if not isinstance(task_id, str) or not task_id.strip():
+        raise ValueError("task_id obligatorio.")
+    prompt = _safe_text(task, 8000)
+    if not prompt:
+        raise ValueError("La tarea original es obligatoria.")
+    current = _latest_by_task(_read_jsonl(experience_log)).get(task_id, [])
+    if any(item.get("event") == "captured" for item in current):
+        return {"captured": False, "reason": "task_already_captured", "task_id": task_id}
+    response = ""
+    _append({
+        "schema": "cyber-ai-experience-v1",
+        "event": "captured",
+        "task_id": task_id,
+        "timestamp": _now(),
+        "agent": "unknown",
+        "model": "unknown",
+        "generation_status": "execution_failed",
+        "failure_reason": _safe_text(error, 2000),
+        "task_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
+        "response_sha256": hashlib.sha256(response.encode()).hexdigest(),
+        "task": prompt,
+        "response": response,
+        "review_status": "pending",
+        "outcome": None,
+    }, experience_log)
+    return {"captured": True, "task_id": task_id, "review_status": "pending",
+            "generation_status": "execution_failed"}
 
 
 def review_task(task_id, *, verdict, evidence, reviewer, correction=None,
@@ -135,8 +166,11 @@ def review_task(task_id, *, verdict, evidence, reviewer, correction=None,
     if verdict == "failed" and (not isinstance(correction, str) or not correction.strip()):
         raise ValueError("Para un fallo se requiere una respuesta o procedimiento corregido.")
     records = _latest_by_task(_read_jsonl(experience_log)).get(task_id, [])
-    if not any(item.get("event") == "captured" for item in records):
+    captured_event = next((item for item in records if item.get("event") == "captured"), None)
+    if captured_event is None:
         raise ValueError("Primero captura la ejecución.")
+    if verdict == "works" and not captured_event.get("response"):
+        raise ValueError("No se puede marcar como exitosa una ejecución sin respuesta.")
     if any(item.get("event") == "approved" for item in records):
         raise ValueError("Una experiencia aprobada es inmutable; crea una nueva ejecución para corregirla.")
     event = {
