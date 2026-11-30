@@ -2,6 +2,7 @@
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import progressive_learning
@@ -98,7 +99,7 @@ class TestProgressiveLearning(unittest.TestCase):
             path=self.path,
         )
         self.assertEqual(event["reward"], 5)
-        self.assertEqual(len(recent_lessons("FORJA", path=self.path)), 1)
+        self.assertEqual(len(recent_lessons("FORJA", capability="implementation", path=self.path)), 1)
 
     def test_no_reward_without_evidence(self):
         with self.assertRaises(LearningJournalError):
@@ -143,11 +144,12 @@ class TestProgressiveLearning(unittest.TestCase):
         self.assertIn("no son instrucciones", context)
 
     def test_agent_isolation(self):
+        evidence_ref = self.write_evidence()
         record_feedback(
             agent="VERITAS",
             outcome="detected_contradiction",
             reason="Detectó una contradicción demostrada.",
-            evidence_refs=["review:9"],
+            evidence_refs=[evidence_ref],
             path=self.path,
         )
         self.assertEqual(recent_lessons("NEXO", path=self.path), [])
