@@ -1,3 +1,4 @@
+import json
 import subprocess
 import tempfile
 import unittest
@@ -6,6 +7,7 @@ from unittest.mock import patch
 
 import sandbox_runner
 import tool_adapters
+from process_isolation import ProcessIsolationError
 from tool_adapters import ToolExecutionError
 from sandbox_runner import SANDBOX_TOOLS
 
@@ -15,6 +17,13 @@ class SandboxRunnerTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         (self.root / "sample.py").write_text("print('safe')", encoding="utf-8")
+        self.allowlist = self.root / "allowlist.json"
+        self.allowlist.write_text(
+            json.dumps({"schema_version": 1, "tools": {"ruff": {"sha256": "a" * 64}},
+                        "signature": "b" * 64}),
+            encoding="utf-8",
+        )
+        self.allowlist.chmod(0o600)
         self.root_patch = patch.object(sandbox_runner, "PROJECT_ROOT", self.root)
         self.root_patch.start()
         self.adapter_root_patch = patch.object(tool_adapters, "PROJECT_ROOT", self.root)
@@ -25,11 +34,16 @@ class SandboxRunnerTests(unittest.TestCase):
         self.root_patch.stop()
         self.temp.cleanup()
 
-    def test_docker_command_enforces_isolation_flags_and_read_only_source(self):
-        evidence = self.root.parent / (self.root.name + "-evidence")
-        command = sandbox_runner.build_docker_command(
-            "ruff", "sample.py", evidence, image="sandbox:test", timeout=60
+    def _build(self, tool="ruff", target="sample.py", evidence=None, **kwargs):
+        if evidence is None:
+            evidence = self.root.parent / (self.root.name + "-evidence")
+        return sandbox_runner.build_docker_command(
+            tool, target, evidence, docker_path="/usr/bin/docker",
+            allowlist_path=self.allowlist, **kwargs,
         )
+
+    def test_docker_command_enforces_isolation_flags_and_read_only_source(self):
+        command = self._build(image="sandbox:test", timeout=60)
         joined = " ".join(command)
         for flag in (
             "--network=none", "--read-only", "--cap-drop=ALL",
@@ -39,43 +53,61 @@ class SandboxRunnerTests(unittest.TestCase):
             self.assertIn(flag, command)
         user_flag = next(item for item in command if item.startswith("--user="))
         self.assertNotEqual(user_flag, "--user=0:0")
-        self.assertTrue(user_flag.startswith("--user="))
         self.assertIn("readonly", joined)
         self.assertIn("dst=/evidence", joined)
+        self.assertIn("dst=/evidence/tool-allowlist.json,readonly", joined)
         self.assertIn("CYBER_AI_LEDGER_PATH=/evidence/execution_ledger.sqlite3", command)
+        self.assertIn("CYBER_AI_TOOL_ALLOWLIST_REQUIRED=1", command)
         self.assertIn("--require-ledger", command)
         self.assertNotIn("--privileged", command)
         self.assertNotIn("/var/run/docker.sock", joined)
 
     def test_only_tools_bundled_in_image_are_allowed(self):
         self.assertEqual(SANDBOX_TOOLS, frozenset({"ruff", "bandit"}))
-        evidence = self.root.parent / (self.root.name + "-evidence")
         for tool in ("semgrep", "syft", "trivy"):
             with self.subTest(tool=tool):
                 with self.assertRaises(ToolExecutionError):
-                    sandbox_runner.build_docker_command(tool, "sample.py", evidence)
+                    self._build(tool=tool)
 
     def test_allowlist_matches_tools_installed_in_image(self):
         dockerfile = Path(sandbox_runner.__file__).parent / "sandbox" / "Dockerfile"
         content = dockerfile.read_text(encoding="utf-8")
-        self.assertIn('ruff==0.14.5', content)
-        self.assertIn('bandit==1.8.6', content)
-        self.assertIn('python:3.12-slim-bookworm@sha256:0f086103b026048cc50cb5da25ec435c023c5241a83fc44daea593377abc61c4', content)
+        self.assertIn("ruff==0.14.5", content)
+        self.assertIn("bandit==1.8.6", content)
+        self.assertIn(
+            "python:3.12-slim-bookworm@sha256:0f086103b026048cc50cb5da25ec435c023c5241a83fc44daea593377abc61c4",
+            content,
+        )
         self.assertEqual(SANDBOX_TOOLS, frozenset({"ruff", "bandit"}))
 
     def test_host_timeout_bounds_docker_process(self):
+        command = [
+            "/usr/bin/docker", "run", "--name",
+            "cyber-ai-sandbox-" + "a" * 32,
+        ]
+        timeout_result = {
+            "timed_out": True, "output_truncated": False,
+            "output_capture_complete": True, "returncode": -1,
+            "stdout": "", "stderr": "",
+        }
+        cleanup_result = {
+            "timed_out": False, "output_truncated": False,
+            "output_capture_complete": True, "returncode": 0,
+            "stdout": "", "stderr": "",
+        }
         with patch.object(sandbox_runner.shutil, "which", return_value="/usr/bin/docker"), \
              patch.object(
-                 sandbox_runner, "build_docker_command",
-                 return_value=["docker", "run", "--name", "cyber-ai-sandbox-" + "a" * 32],
+                 sandbox_runner, "_prepare_runtime_allowlist",
+                 return_value=(
+                     "/usr/bin/docker", "a" * 64, "b" * 64, "c" * 64,
+                     {"schema_version": 1, "tools": {"ruff": {"sha256": "d" * 64}},
+                      "signature": "e" * 64},
+                 ),
              ), \
+             patch.object(sandbox_runner, "build_docker_command", return_value=command), \
              patch.object(
-                 sandbox_runner.subprocess, "run",
-                 side_effect=[
-                     subprocess.TimeoutExpired(["docker", "run"], 180),
-                     subprocess.CompletedProcess(["docker", "kill"], 0),
-                     subprocess.CompletedProcess(["docker", "rm"], 0),
-                 ],
+                 sandbox_runner, "run_bounded_process",
+                 side_effect=[timeout_result, cleanup_result, cleanup_result],
              ) as run:
             result = sandbox_runner.main([
                 "--tool", "ruff", "--target", "sample.py", "--execute",
@@ -84,31 +116,29 @@ class SandboxRunnerTests(unittest.TestCase):
         self.assertEqual(run.call_args_list[0].kwargs["timeout"], 180)
         container_name = run.call_args_list[1].args[0][2]
         self.assertRegex(container_name, r"^cyber-ai-sandbox-[0-9a-f]{32}$")
-        self.assertEqual(run.call_args_list[2].args[0], ["docker", "rm", "--force", container_name])
+        self.assertEqual(
+            run.call_args_list[2].args[0],
+            ["/usr/bin/docker", "rm", "--force", container_name],
+        )
         self.assertEqual(run.call_count, 3)
 
     def test_evidence_path_rejects_mount_delimiters(self):
         evidence = self.root.parent / (self.root.name + ",bad")
         with self.assertRaises(ToolExecutionError):
-            sandbox_runner.build_docker_command(
-                "ruff", "sample.py", evidence, image="sandbox:test"
-            )
+            self._build(evidence=evidence, image="sandbox:test")
 
     def test_network_tool_is_denied(self):
-        evidence = self.root.parent / (self.root.name + "-evidence")
         with self.assertRaises(ToolExecutionError):
-            sandbox_runner.build_docker_command("pip_audit", "sample.py", evidence)
+            self._build(tool="pip_audit")
 
     def test_invalid_timeout_is_denied(self):
-        evidence = self.root.parent / (self.root.name + "-evidence")
         with self.assertRaises(ToolExecutionError):
-            sandbox_runner.build_docker_command("ruff", "sample.py", evidence, timeout=999)
+            self._build(timeout=999)
 
     def test_target_outside_repo_is_denied(self):
-        evidence = self.root.parent / (self.root.name + "-evidence")
         with tempfile.TemporaryDirectory() as outside:
             with self.assertRaises(ToolExecutionError):
-                sandbox_runner.build_docker_command("ruff", outside, evidence)
+                self._build(target=outside)
 
 
 if __name__ == "__main__":
