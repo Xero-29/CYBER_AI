@@ -289,6 +289,31 @@ class TestObjectiveSupervisionIntegration(unittest.TestCase):
             "compliant",
         )
 
+    def test_blocks_when_independent_fallback_is_also_ungrounded(self):
+        ungrounded = json.dumps({
+            "status": "requires_correction",
+            "deviations": [{
+                "criterion": "Un criterio inventado.",
+                "observed": "Una cita inexistente.",
+                "why": "Una exigencia no incluida en el contrato.",
+            }],
+            "evidence": ["No existe evidencia suficiente."],
+            "corrections": ["Añadir datos no solicitados."],
+        })
+        result, invoke = self.run_supervision([
+            record(ungrounded),
+            record(ungrounded),
+            record(ungrounded),
+        ])
+
+        self.assertEqual(result["status"], "blocked")
+        self.assertEqual(invoke.call_count, 3)
+        self.assertIn(
+            "fallback_review_rejected",
+            [item.get("status") for item in result["reviews"]],
+        )
+        self.assertIn("tampoco superó", result["error"])
+
     def test_second_agent_is_different_from_original_agent(self):
         result, invoke = self.run_supervision([
             record(review("compliant")),
