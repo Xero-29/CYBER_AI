@@ -253,7 +253,10 @@ def export_approved_to_dataset(*, dataset=DATASET, experience_log=EXPERIENCE_LOG
             "reviewer": next((item.get("reviewer") for item in reversed(records)
                               if item.get("event") == "approved"), review.get("reviewer")),
             "review_evidence": review.get("evidence", ""),
-            "rejected_response": captured["response"] if review["outcome"] == "failed" else None,
+            "rejected_response": (
+                captured.get("response") or
+                ("La ejecución falló: " + str(captured.get("failure_reason") or "sin detalle"))
+            ) if review["outcome"] == "failed" else None,
             "messages": [
                 {"role": "system", "content": "Resuelve la tarea con rigor. Distingue evidencia de inferencia y no inventes resultados."},
                 {"role": "user", "content": captured["task"]},
