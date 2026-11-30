@@ -110,7 +110,25 @@ Para apagar globalmente todos los entrenamientos:
 python training_control.py --disable
 ```
 
-Estos interruptores son una barrera de autorización; no implican que exista un motor de fine-tuning integrado ni modifican los pesos de los modelos.
+Las tareas se capturan automáticamente como experiencias pendientes. Revisa lo que funcionó o falló, aporta evidencia y aprueba solo lo contrastado:
+
+```bash
+python experience_bank.py report
+python experience_bank.py review TASK_ID --verdict failed --reviewer "revisor" --evidence "Prueba reproducible" --correction "Respuesta corregida"
+python experience_bank.py approve TASK_ID --reviewer "curador" --evidence "Corrección contrastada"
+python experience_bank.py export
+```
+
+El motor LoRA supervisado está en `training_engine.py`. Requiere dependencias opcionales y un modelo Hugging Face local (no un GGUF de Ollama):
+
+```bash
+python -m venv .venv-training
+. .venv-training/bin/activate
+pip install -r requirements-training.in
+python training_engine.py preflight --model-path /ruta/local/modelo-huggingface
+```
+
+Solo después de reunir al menos 10 ejemplos aprobados y revisar el preflight, activa el entrenamiento. El adaptador se guarda aparte y los pesos base no se modifican. El motor DPO y el aprendizaje en línea aún no están implementados.
 
 ## Ejecutar agentes LLM locales
 
