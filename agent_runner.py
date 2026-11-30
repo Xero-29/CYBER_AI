@@ -936,6 +936,7 @@ def _run_agent_impl(
                 "response_this_run": generated_this_run,
                 "thinking": thinking,
                 "done_reason": done_reason,
+                "generation_status": status,
                 "repetition_detected": repetition_detected,
                 "rejected_repeated_fragment": rejected_repeated_fragment,
                 "prompt_eval_count": usage_totals["prompt_eval_count"],
@@ -950,6 +951,15 @@ def _run_agent_impl(
                 "response_chars_this_run": len(generated_this_run),
             }
             save_jsonl(TASK_LOG, event)
+            # Capturar la experiencia como pendiente de revisión; generación terminada
+            # no equivale a tarea correcta ni autoriza entrenamiento.
+            try:
+                from experience_bank import capture_task
+                capture_result = capture_task(task_id)
+                if capture_result.get("captured"):
+                    print("Experiencia registrada: pendiente de revisión humana.", flush=True)
+            except (OSError, ValueError, RuntimeError) as experience_error:
+                print(f"AVISO: no se pudo registrar la experiencia: {experience_error}", flush=True)
             # Registrar el resultado del agente como evidencia auditable.
             try:
                 ledger_status = "completed" if finished else "failed"
@@ -1039,6 +1049,7 @@ def run_agent(*args, **kwargs):
         kwargs["task_id"] = invocation_task_id
 
     agent_name = args[0] if args else kwargs.get("agent_name")
+    failure_task = str(args[1] if len(args) > 1 else kwargs.get("prompt", ""))
     try:
         return _run_agent_impl(*args, **kwargs)
     except Exception as execution_error:
@@ -1094,6 +1105,14 @@ def run_agent(*args, **kwargs):
                 raise RuntimeError(
                     "La ejecución falló y no se pudo cerrar su evento en el ledger."
                 ) from execution_error
+        try:
+            from experience_bank import capture_failure
+            capture_failure(invocation_task_id, failure_task, execution_error)
+        except (OSError, ValueError, RuntimeError) as experience_error:
+            print(
+                f"AVISO: no se pudo registrar la experiencia fallida: {experience_error}",
+                file=sys.stderr,
+            )
         raise
 
 
@@ -1174,10 +1193,16 @@ def main():
         "--context-task-id", action="append", default=[],
         help="Tarea previa de la misma sesión que se autoriza como contexto; puede repetirse",
     )
-    ask.add_argument(
-        "--knowledge", action="store_true",
-        help="Recuperar conocimientos compartidos antes de generar",
+    knowledge_group = ask.add_mutually_exclusive_group()
+    knowledge_group.add_argument(
+        "--knowledge", dest="use_knowledge", action="store_true",
+        help="Activar recuperación de la biblioteca compartida (predeterminado)",
     )
+    knowledge_group.add_argument(
+        "--no-knowledge", dest="use_knowledge", action="store_false",
+        help="Desactivar explícitamente la recuperación de la biblioteca",
+    )
+    ask.set_defaults(use_knowledge=True)
     ask.add_argument(
         "--knowledge-top-k", type=int, default=3,
         help="Máximo de fragmentos recuperados (1-5)",
@@ -1252,7 +1277,7 @@ def main():
                 think_override=args.think,
                 num_predict_override=args.num_predict,
                 mode=args.mode,
-                use_knowledge=args.knowledge,
+                use_knowledge=args.use_knowledge,
                 knowledge_top_k=args.knowledge_top_k,
                 knowledge_min_score=args.knowledge_min_score,
                 knowledge_categories=args.knowledge_category or None,

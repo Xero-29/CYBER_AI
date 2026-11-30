@@ -7,9 +7,9 @@ Probar un ciclo local con Ollama: el modelo principal formula una hipótesis, el
 ## Flujo
 
 1. Planner (por defecto `qwen3.5:9b`) devuelve una especificación JSON sin comandos.
-2. Executor/aprendiz (por defecto `qwen3.5:2b-q4_K_M`) prepara archivos Rust y documenta el procedimiento.
-3. El validador solo acepta `Cargo.toml`, `src/main.rs` y `src/lib.rs`; no admite dependencias ni build scripts.
-4. Docker ejecuta `cargo test --offline` con red deshabilitada, filesystem raíz read-only, usuario no privilegiado, capacidades eliminadas y límites de recursos.
+2. Executor/aprendiz (por defecto `qwen2.5-coder:7b-instruct-q6_K`) prepara archivos Rust y documenta el procedimiento.
+3. El ejecutor debe devolver los contenidos completos como cadenas dentro de `files`; el validador comprueba TOML, `[package]`, `name` y `version`, y rechaza tablas de dependencias y claves de build.
+4. Docker ejecuta `cargo test --offline` con red deshabilitada, filesystem raíz read-only, usuario no privilegiado, capacidades eliminadas y límites de recursos. El `tmpfs` de `/tmp` habilita `exec` porque Cargo necesita ejecutar los binarios de prueba compilados allí; el permiso queda confinado al contenedor aislado. Su salida se transmite a la terminal en tiempo real.
 5. Si falla, el planificador recibe el resultado acotado y puede revisar la hipótesis. Máximo tres rondas.
 6. Se genera un informe JSON. Una ejecución exitosa guarda la metodología en una memoria JSONL local como candidata no verificada; tareas parecidas pueden recuperarla como referencia, nunca ejecutarla como comando ni tratarla como aprobada.
 
@@ -19,7 +19,7 @@ Requisitos: Linux, Docker Engine operativo, Python 3.10+, Ollama local y los dos
 
 ```bash
 ollama pull qwen3.5:9b
-ollama pull qwen3.5:2b-q4_K_M
+ollama pull qwen2.5-coder:7b-instruct-q6_K
 sh ./build-rust-skill-lab.sh
 ```
 
@@ -38,6 +38,13 @@ sh ./run-skill-lab.sh --task "..."
 ```
 
 El endpoint Ollama se puede cambiar con `CYBER_AI_OLLAMA_URL`, pero este prototipo solo acepta HTTP loopback.
+
+## Observabilidad y memoria de modelos
+
+- Los eventos operativos se imprimen en `stderr` para no contaminar el JSON final de `stdout`: fase, modelo, inicio/fin de llamadas, límites, validación, salida del contenedor, duración y resultado. El contenido de respuesta se transmite progresivamente; el canal privado `thinking` no se imprime ni se usa como contenido JSON. Si una llamada falla o excede el límite, `main()` persiste un informe `inconclusive`; si el usuario pulsa Ctrl+C, persiste `interrupted` y termina con código 130. Ambos informes usan escritura temporal y reemplazo atómico, siempre que el sistema de archivos esté disponible.
+- Ollama usa NDJSON (`stream: true`) con presupuestos explícitos: 768 tokens para planificador/revisor y 2048 para el ejecutor (configuración interna validada entre 1 y 8192). Cada llamada tiene un límite total de tiempo (`--timeout`, no solo un timeout de inactividad del socket), un máximo de 256 KiB de contenido y un detector conservador de tres bloques consecutivos idénticos de 1024 caracteres. Al exceder un límite se cierra el stream y la fase falla; no se continúa consumiendo tokens. `keep_alive: 0` solicita la descarga del modelo al terminar cada petición. El ciclo es secuencial: planificador 9B, ejecutor 7B y, si hay fallo, revisión 9B.
+- El parámetro `think` se envía solo al planificador/revisor cuando se solicita razonamiento; se omite para el ejecutor para no enviar opciones incompatibles a modelos que no exponen esa capacidad. Los errores HTTP incluyen una muestra acotada del cuerpo de error.
+- `keep_alive: 0` solicita la descarga al servidor; no constituye por sí solo una medición independiente de RAM liberada.
 
 ## Evidencia y estados
 

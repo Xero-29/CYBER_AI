@@ -1,0 +1,5 @@
+{
+  "schema_version": 1,
+  "description": "Catálogo curado. No se descarga ninguna entrada hasta que licencia, validación y host estén revisados.",
+  "sources": []
+}

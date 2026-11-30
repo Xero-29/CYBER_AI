@@ -87,6 +87,49 @@ Solo se consideran adaptadores locales registrados; los que requieren red o aisl
 
 Los adaptadores host usan `HOME`/temporales efímeros y un entorno mínimo que no hereda las variables secretas del proceso invocador. Aun así comparten el UID y el acceso al sistema de archivos del usuario; no equivalen a un sandbox ni imponen aislamiento de red. Para objetivos no confiables utiliza el runner Docker y recuerda que Docker comparte el kernel.
 
+## Biblioteca compartida y entrenamiento controlado
+
+Los agentes recuperan conocimiento compartido por defecto; el orquestador permite desactivarlo por etapa. Consulta [docs/AGENT_LIBRARY_AND_TRAINING.md](docs/AGENT_LIBRARY_AND_TRAINING.md).
+
+El dataset inicial contiene ejemplos sintéticos en estado `draft`; no son todavía material aprobado para entrenar. Valídalo con:
+
+```bash
+python training_dataset.py
+python training_control.py --status
+```
+
+Todos los modos de entrenamiento están apagados por defecto. Para habilitar explícitamente solo el fine-tuning supervisado:
+
+```bash
+python training_control.py --enable --mode supervised_finetuning
+```
+
+Para apagar globalmente todos los entrenamientos:
+
+```bash
+python training_control.py --disable
+```
+
+Las tareas se capturan automáticamente como experiencias pendientes. Revisa lo que funcionó o falló, aporta evidencia y aprueba solo lo contrastado:
+
+```bash
+python experience_bank.py report
+python experience_bank.py review TASK_ID --verdict failed --reviewer "revisor" --evidence "Prueba reproducible" --correction "Respuesta corregida"
+python experience_bank.py approve TASK_ID --reviewer "curador" --evidence "Corrección contrastada"
+python experience_bank.py export
+```
+
+El motor LoRA supervisado está en `training_engine.py`. Requiere dependencias opcionales y un modelo Hugging Face local (no un GGUF de Ollama):
+
+```bash
+python -m venv .venv-training
+. .venv-training/bin/activate
+pip install -r requirements-training.in
+python training_engine.py preflight --model-path /ruta/local/modelo-huggingface
+```
+
+Solo después de reunir al menos 10 ejemplos aprobados y revisar el preflight, activa el entrenamiento. El adaptador se guarda aparte y los pesos base no se modifican. El motor DPO y el aprendizaje en línea aún no están implementados.
+
 ## Ejecutar agentes LLM locales
 
 1. Instala Ollama siguiendo su documentación oficial y arranca el servicio.

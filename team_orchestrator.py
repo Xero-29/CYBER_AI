@@ -963,6 +963,8 @@ def execute_workflow(
                         "debe estar entre 0 y 1."
                     )
                 command.extend(["--knowledge-min-score", str(min_score)])
+            else:
+                command.append("--no-knowledge")
 
             command.extend(["--task-text", prompt])
 

@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "master_enabled": false,
+  "default_mode": "supervised_finetuning",
+  "modes": {
+    "supervised_finetuning": {
+      "enabled": false
+    },
+    "preference_optimization": {
+      "enabled": false
+    },
+    "online_learning": {
+      "enabled": false
+    }
+  },
+  "dataset": {
+    "path": "datasets/training/examples.jsonl",
+    "require_approved_examples": true,
+    "allow_draft_examples": false
+  },
+  "safety": {
+    "require_validation": true,
+    "require_holdout_split": true,
+    "never_train_from_live_task_logs": true,
+    "require_explicit_model_selection": true,
+    "preserve_base_model": true
+  },
+  "engine": {
+    "backend": "huggingface_peft_lora",
+    "model_path": null,
+    "output_root": "artifacts/training",
+    "max_parameters": 350000000,
+    "min_approved_examples": 10,
+    "max_sequence_length": 1024,
+    "epochs": 1,
+    "learning_rate": 0.0002,
+    "lora_rank": 8,
+    "lora_alpha": 16,
+    "lora_dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "v_proj"
+    ],
+    "cpu_threads": 2,
+    "local_files_only": true
+  }
+}

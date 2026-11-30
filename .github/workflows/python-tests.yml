@@ -190,8 +190,8 @@ jobs:
           python - <<'PY'
           from autonomous_skill_lab import run_rust_lab
           files = {
-              "Cargo.toml": '[package]\\nname = "ci-rust-lab"\\nversion = "0.1.0"\\nedition = "2021"\\n',
-              "src/main.rs": '#[test]\\nfn checked_add_is_bounded() { assert_eq!(2usize.checked_add(2), Some(4)); }\\nfn main() {}\\n',
+              "Cargo.toml": '[package]\nname = "ci-rust-lab"\nversion = "0.1.0"\nedition = "2021"\n',
+              "src/main.rs": '#[test]\nfn checked_add_is_bounded() { assert_eq!(2usize.checked_add(2), Some(4)); }\nfn main() {}\n',
           }
           result = run_rust_lab(files, image="cyber-ai-rust-skill-lab:ci", timeout=120)
           if result["status"] != "passed":
