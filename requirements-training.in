@@ -1,0 +1,7 @@
+# Dependencias opcionales para fine-tuning LoRA local (no se instalan con requirements.txt).
+# Instalar en un entorno virtual separado y verificar compatibilidad antes de entrenar.
+torch>=2.4,<3
+transformers>=4.46,<5
+peft>=0.13,<1
+accelerate>=1.1,<2
+safetensors>=0.4,<1
