@@ -51,3 +51,23 @@ def test_limits_reject_unsafe_values(tmp_path, monkeypatch):
     monkeypatch.setattr(runtime, "CONFIG", config)
     with pytest.raises(ValueError, match="max_parallel_jobs"):
         runtime.load_config()
+
+
+
+def test_library_retrieval_is_blocked_when_library_switch_is_off(tmp_path, monkeypatch):
+    import knowledge_library
+
+    config = tmp_path / "knowledge_runtime.json"
+    config.write_text(json.dumps({
+        "features": {
+            "library": {"enabled": False},
+            "ingestor": {"enabled": False},
+            "index": {"enabled": True}
+        },
+        "limits": runtime.LIMITS
+    }))
+    monkeypatch.setattr(runtime, "CONFIG", config)
+    with pytest.raises(RuntimeError, match="library.*APAGADO"):
+        knowledge_library.search_knowledge(
+            query_embedding=[], embedding_model="local-test"
+        )
