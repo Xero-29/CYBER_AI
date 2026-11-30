@@ -16,13 +16,18 @@ class TestStageVerificationFeedback(unittest.TestCase):
             project = Path(directory) / "project"
             report = project / "reports" / "experiments" / "verified.json"
             report.parent.mkdir(parents=True)
-            report.write_text('{"executed": true, "status": "passed"}\n', encoding="utf-8")
+            report.write_text(json.dumps({
+                "executed": True, "status": "passed",
+                "experiment_id": "experiment-1",
+                "report_path": "reports/experiments/verified.json",
+            }) + "\n", encoding="utf-8")
             with patch.object(progressive_learning, "PROJECT", project), patch.dict("os.environ", {"CYBER_AI_LEARNING_JOURNAL": str(journal)}):
                 feedback = team_orchestrator.record_stage_verification_feedback(
                     "FORJA",
                     {
                         "executed": True,
                         "status": "passed",
+                        "experiment_id": "experiment-1",
                         "report_path": "reports/experiments/verified.json",
                     },
                 )
