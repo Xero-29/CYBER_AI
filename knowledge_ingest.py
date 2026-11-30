@@ -548,6 +548,8 @@ def main():
     if args.visibility == "shared" and args.tenant_id:
         parser.error("--tenant-id solo se usa con --visibility tenant")
 
+    from knowledge_runtime import require_enabled
+    require_enabled("ingestor")
     result = ingest_document(
         args.file,
         title=args.title,
