@@ -190,6 +190,7 @@ def run_experiment(*, hypothesis, test_path, timeout=60, execute=False, agent=No
 
     report = {
         **plan,
+        "agent": agent,
         "status": status,
         "executed": True,
         "return_code": return_code,
