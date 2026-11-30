@@ -31,9 +31,14 @@ def load_dataset(path=DEFAULT_DATASET):
                 item = json.loads(raw.decode("utf-8"))
             except (UnicodeDecodeError, json.JSONDecodeError) as error:
                 raise ValueError(f"JSONL inválido en línea {line_number}.") from error
-            if not isinstance(item, dict) or set(item) != {
+            required_fields = {
                 "id", "domain", "task_type", "quality_status", "messages", "evidence_refs"
-            }:
+            }
+            optional_fields = {
+                "outcome", "source_task_id", "reviewer", "review_evidence", "rejected_response"
+            }
+            if (not isinstance(item, dict) or not required_fields.issubset(item)
+                    or set(item) - required_fields - optional_fields):
                 raise ValueError(f"Línea {line_number}: esquema de ejemplo incorrecto.")
             identifier = item["id"]
             if not isinstance(identifier, str) or not identifier.strip() or identifier in seen:
@@ -62,6 +67,18 @@ def load_dataset(path=DEFAULT_DATASET):
             refs = item["evidence_refs"]
             if not isinstance(refs, list) or any(not isinstance(ref, str) or not ref.strip() for ref in refs):
                 raise ValueError(f"evidence_refs inválido en línea {line_number}.")
+            if "outcome" in item and item["outcome"] not in {"works", "failed"}:
+                raise ValueError(f"outcome inválido en línea {line_number}.")
+            for field in ("source_task_id", "reviewer", "review_evidence"):
+                if field in item and (not isinstance(item[field], str) or not item[field].strip()):
+                    raise ValueError(f"{field} inválido en línea {line_number}.")
+            if "rejected_response" in item and item["rejected_response"] is not None and not isinstance(item["rejected_response"], str):
+                raise ValueError(f"rejected_response inválido en línea {line_number}.")
+            if item["quality_status"] == "approved" and "outcome" in item:
+                if not item.get("reviewer") or not item.get("review_evidence"):
+                    raise ValueError(f"Ejemplo aprobado sin revisor/evidencia en línea {line_number}.")
+                if item["outcome"] == "failed" and not item.get("rejected_response"):
+                    raise ValueError(f"Corrección de fallo sin respuesta rechazada en línea {line_number}.")
             seen.add(identifier)
             examples.append(item)
             if len(examples) > MAX_EXAMPLES:
@@ -113,18 +130,59 @@ def export_approved_dataset(source=DEFAULT_DATASET, destination=None):
     return {"exported": len(approved), "path": str(target)}
 
 
+def export_preference_dataset(source=DEFAULT_DATASET, destination=None):
+    """Exporta pares chosen/rejected de experiencias fallidas corregidas."""
+    examples = load_dataset(source)
+    pairs = []
+    for item in examples:
+        if item["quality_status"] != "approved" or item.get("outcome") != "failed":
+            continue
+        chosen = item["messages"][-1]["content"]
+        rejected = item.get("rejected_response")
+        prompt = item["messages"][:-1]
+        if rejected and chosen and prompt:
+            pairs.append({"prompt": prompt, "chosen": chosen, "rejected": rejected,
+                          "source_task_id": item.get("source_task_id")})
+    if not pairs:
+        raise ValueError("No hay pares de preferencia aprobados.")
+    if destination is None:
+        raise ValueError("Se requiere una ruta de salida explícita.")
+    target = Path(destination)
+    if target.exists() and target.is_symlink():
+        raise ValueError("La salida no puede ser un enlace simbólico.")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary = tempfile.mkstemp(prefix=target.name + ".", suffix=".tmp", dir=target.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            for pair in pairs:
+                stream.write(json.dumps(pair, ensure_ascii=False) + "\\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, target)
+    except Exception:
+        try:
+            os.unlink(temporary)
+        except FileNotFoundError:
+            pass
+        raise
+    return {"exported_pairs": len(pairs), "path": str(target)}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", default=str(DEFAULT_DATASET))
     parser.add_argument("--export-approved", help="Exportar solo ejemplos aprobados a JSONL messages.")
+    parser.add_argument("--export-preferences", help="Exportar pares chosen/rejected aprobados.")
     args = parser.parse_args()
+    if args.export_approved and args.export_preferences:
+        parser.error("Usa solo una modalidad de exportación.")
     if args.export_approved:
-        print(json.dumps(
-            export_approved_dataset(args.dataset, args.export_approved),
-            ensure_ascii=False, indent=2,
-        ))
+        result = export_approved_dataset(args.dataset, args.export_approved)
+    elif args.export_preferences:
+        result = export_preference_dataset(args.dataset, args.export_preferences)
     else:
-        print(json.dumps(dataset_report(args.dataset), ensure_ascii=False, indent=2))
+        result = dataset_report(args.dataset)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
