@@ -918,6 +918,22 @@ def record_stage_verification_feedback(agent, verification_result):
     if not isinstance(evidence_ref, str) or not evidence_ref.strip():
         return None
     if status == "passed":
+        experiment_id = verification_result.get("experiment_id")
+        try:
+            report_path = progressive_learning.PROJECT / evidence_ref
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError):
+            return None
+        if (
+            not isinstance(experiment_id, str)
+            or not experiment_id.strip()
+            or not isinstance(report, dict)
+            or report.get("experiment_id") != experiment_id
+            or report.get("report_path") != evidence_ref
+            or report.get("executed") is not True
+            or report.get("status") != "passed"
+        ):
+            return None
         return progressive_learning.record_feedback(
             agent=agent,
             outcome="verified_success",
