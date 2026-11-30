@@ -1324,6 +1324,14 @@ def execute_workflow(
                     ),
                     "status": "configuration_or_execution_error",
                 })
+                history.append({
+                    "agent": "VERIFICATION_EVIDENCE",
+                    "response": (
+                        "No se pudo ejecutar la verificación declarada en esta etapa. "
+                        "El resultado es inconcluso y no debe tratarse como test fallido.\n"
+                        + str(verification_error)[:1000]
+                    ),
+                })
         if objective_supervision is not None:
             step_record["objective_supervision"] = {
                 key: value
