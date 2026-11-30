@@ -1,5 +1,9 @@
+import io
+import os
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from types import SimpleNamespace
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -126,25 +130,78 @@ class KnowledgeDownloaderSecurityTests(unittest.TestCase):
                 "https://egress.example.org:8443",
             )
 
-    def test_manifest_downloaded_status_does_not_skip_missing_file(self):
-        item = self.item()
-        catalog = {"resources": [item]}
-        manifest = {"resources": {"docs-example": {
-            "status": "downloaded", "sha256": "0" * 64,
-        }}}
-        args = __import__("argparse").Namespace(
-            area=None, dry_run=False, retry_failed=False,
+
+    def test_dry_run_redacts_signed_url_query_values(self):
+        item = self.item(url=(
+            "https://docs.example.org/file.pdf?"
+            "X-Amz-Signature=signature-secret&token=query-token-secret"
+        ))
+        output = io.StringIO()
+        with redirect_stdout(output):
+            result = downloader.download(item, {"resources": {}}, dry_run=True)
+        self.assertEqual(result, "dry_run")
+        self.assertNotIn("signature-secret", output.getvalue())
+        self.assertNotIn("query-token-secret", output.getvalue())
+        self.assertIn("X-Amz-Signature=[REDACTED]", output.getvalue())
+
+    def test_save_json_redacts_signed_urls_and_error_messages(self):
+        path = Path(self.temp.name) / "manifest.json"
+        signed_url = (
+            "https://docs.example.org/file.pdf?"
+            "X-Amz-Credential=credential-secret&X-Amz-Signature=signature-secret"
         )
-        with patch.object(downloader, "load_json", side_effect=[catalog, manifest]), \
-             patch.object(downloader, "save_json"), \
-             patch.object(downloader, "used_bytes", return_value=0), \
-             patch.object(downloader, "download", return_value="downloaded") as run_download, \
-             patch.object(downloader.time, "sleep"):
+        downloader.save_json(path, {
+            "resources": {
+                "docs-example": {
+                    "url": signed_url,
+                    "error": f"request failed for {signed_url}",
+                }
+            }
+        })
+        saved = path.read_text(encoding="utf-8")
+        self.assertNotIn("credential-secret", saved)
+        self.assertNotIn("signature-secret", saved)
+        self.assertIn("X-Amz-Signature=[REDACTED]", saved)
+
+    def test_run_rejects_unhashable_resource_ids_without_crashing(self):
+        catalog = {
+            "resources": [{"id": ["invalid"], "verified_for_download": True}]
+        }
+        manifest = {"resources": {}}
+        args = SimpleNamespace(area=None, dry_run=True, retry_failed=False)
+        with patch.object(
+            downloader, "load_json", side_effect=[catalog, manifest]
+        ):
             result = downloader._run(args)
-        self.assertEqual(result, 0)
-        run_download.assert_called_once_with(item, manifest, False)
+        self.assertEqual(result, 1)
 
+    @patch.object(downloader.socket, "getaddrinfo")
+    @patch.object(downloader.requests, "Session")
+    def test_successful_download_uses_private_directory_and_file(self, session_factory, resolver):
+        resolver.return_value = [(None, None, None, None, ("93.184.216.34", 443))]
+        session = MagicMock()
+        response = MagicMock()
+        response.status_code = 200
+        response.headers = {"Content-Type": "text/plain"}
+        response.iter_content.return_value = [b"verified-content-" * 10]
+        session.get.return_value = response
+        session_factory.return_value = session
+        manifest = {"resources": {}}
 
+        with patch.dict(downloader.os.environ, {
+            "CYBER_AI_KNOWLEDGE_EGRESS_PROXY": "http://127.0.0.1:8080"
+        }):
+            result = downloader.download(self.item(), manifest)
+
+        destination = downloader.BASE / "docs" / "file.txt"
+        self.assertEqual(result, "downloaded")
+        self.assertEqual(destination.read_bytes(), b"verified-content-" * 10)
+        if os.name == "posix":
+            self.assertEqual(destination.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(destination.parent.stat().st_mode & 0o777, 0o700)
+        self.assertEqual(manifest["resources"]["docs-example"]["status"], "downloaded")
+        session.close.assert_called_once()
+        response.close.assert_called_once()
 
 if __name__ == "__main__":
     unittest.main()

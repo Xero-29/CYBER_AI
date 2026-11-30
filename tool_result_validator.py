@@ -15,8 +15,17 @@ def validate_tool_evidence(evidence):
             errors.append(field + "_invalid")
     if evidence.get("status") != "completed":
         errors.append("tool_status_not_completed")
-    if evidence.get("return_code") != 0:
-        errors.append("nonzero_or_missing_return_code")
+    return_code = evidence.get("return_code")
+    accepted_exit_codes = evidence.get("accepted_exit_codes", [0])
+    if (
+        isinstance(return_code, bool)
+        or not isinstance(return_code, int)
+        or not isinstance(accepted_exit_codes, list)
+        or not accepted_exit_codes
+        or any(isinstance(code, bool) or not isinstance(code, int) for code in accepted_exit_codes)
+        or return_code not in accepted_exit_codes
+    ):
+        errors.append("nonzero_or_unaccepted_return_code")
     if evidence.get("tool_reported_success") is not True:
         errors.append("tool_did_not_report_success")
     if evidence.get("target_modified") is not False:
@@ -30,7 +39,13 @@ def validate_tool_evidence(evidence):
     allowlist = evidence.get("tool_allowlist")
     if not isinstance(allowlist, dict) or allowlist.get("enforced") is not True:
         errors.append("signed_allowlist_not_enforced")
-    if evidence.get("output_truncated") is not False:
+    if evidence.get("output_capture_complete") is not True:
+        errors.append("output_capture_incomplete_or_unknown")
+    if (
+        evidence.get("output_truncated") is not False
+        or evidence.get("output_limit_exceeded") is not False
+        or evidence.get("output_limit_termination_failed") is not False
+    ):
         errors.append("output_truncated_or_unknown")
     return {
         "status": "valid_integrity" if not errors else "rejected",

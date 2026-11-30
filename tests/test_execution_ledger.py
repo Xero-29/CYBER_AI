@@ -3,12 +3,15 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 import sqlite3
+import stat
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from execution_ledger import ExecutionLedger, LedgerError, _redact_text
+from execution_ledger import (
+    MAX_SQLITE_INTEGER, ExecutionLedger, LedgerError, _clean, _redact_text,
+)
 
 
 class ExecutionLedgerTests(unittest.TestCase):
@@ -73,6 +76,21 @@ class ExecutionLedgerTests(unittest.TestCase):
         self.assertTrue(result["valid"], result)
         self.assertTrue(connect.called)
 
+    def test_connections_apply_defensive_sqlite_pragmas(self):
+        connection = self.ledger.connect()
+        try:
+            self.assertEqual(
+                connection.execute("PRAGMA trusted_schema").fetchone()[0], 0
+            )
+            self.assertEqual(
+                connection.execute("PRAGMA secure_delete").fetchone()[0], 1
+            )
+            self.assertEqual(
+                connection.execute("PRAGMA foreign_keys").fetchone()[0], 1
+            )
+        finally:
+            connection.close()
+
     def test_secrets_are_redacted_from_free_text(self):
         value = _redact_text(
             "Authorization: Bearer abc123 api_key='super secret' "
@@ -82,11 +100,127 @@ class ExecutionLedgerTests(unittest.TestCase):
             self.assertNotIn(secret, value)
         self.assertIn("[REDACTED]", value)
 
+    def test_redacts_provider_tokens_used_as_metadata_keys(self):
+        tokens = ("ghp_" + "a" * 30, "ghp_" + "b" * 30)
+        self.append(metadata={tokens[0]: "first", tokens[1]: "second"})
+        with sqlite3.connect(self.ledger.path) as db:
+            stored = db.execute(
+                "SELECT metadata FROM execution_events"
+            ).fetchone()[0]
+        for token in tokens:
+            self.assertNotIn(token, stored)
+        parsed = __import__("json").loads(stored)
+        self.assertEqual(len(parsed), 2)
+        self.assertEqual(set(parsed.values()), {"first", "second"})
+        self.assertTrue(self.ledger.verify()["valid"])
+
+    def test_ledger_redaction_suffix_collision_preserves_all_metadata_entries(self):
+        token_a = "ghp_" + "a" * 30
+        token_b = "ghp_" + "b" * 30
+        self.append(metadata={
+            "[REDACTED TOKEN]#2": "literal-key",
+            token_a: "first-token",
+            token_b: "second-token",
+        })
+        with sqlite3.connect(self.ledger.path) as db:
+            stored = db.execute(
+                "SELECT metadata FROM execution_events"
+            ).fetchone()[0]
+        self.assertNotIn(token_a, stored)
+        self.assertNotIn(token_b, stored)
+        parsed = __import__("json").loads(stored)
+        self.assertEqual(len(parsed), 3)
+        self.assertEqual(set(parsed.values()), {"literal-key", "first-token", "second-token"})
+        self.assertTrue(self.ledger.verify()["valid"])
+
+    def test_redacts_private_keys_cookies_and_bytes_from_stored_metadata(self):
+        self.append(
+            metadata={
+                "private_key": "private-material",
+                "hmac_key": "hmac-material",
+                "cookie": "cookie-material",
+                "payload": b"Bearer byte-token-material",
+            },
+            validator_results=[{"session_id": "session-material"}],
+        )
+        with sqlite3.connect(self.ledger.path) as db:
+            row = db.execute(
+                "SELECT metadata, validator_results FROM execution_events"
+            ).fetchone()
+        stored = " ".join(row)
+        for secret in (
+            "private-material", "hmac-material", "cookie-material",
+            "byte-token-material", "session-material",
+        ):
+            self.assertNotIn(secret, stored)
+        self.assertIn("[REDACTED]", stored)
+
+    def test_ledger_sanitization_limits_nested_metadata_depth(self):
+        nested = "safe"
+        for _ in range(100):
+            nested = {"child": nested}
+        self.append(metadata=nested)
+        with sqlite3.connect(self.ledger.path) as db:
+            stored = db.execute(
+                "SELECT metadata FROM execution_events"
+            ).fetchone()[0]
+        self.assertIn("nesting limit", stored)
+        self.assertTrue(self.ledger.verify()["valid"])
+
+    def test_ledger_uses_shared_secret_registry_for_signature_fields(self):
+        self.append(metadata={
+            "signature": "signature-material",
+            "sig": "short-signature-material",
+            "X-Amz-Signature": "aws-signature-material",
+        })
+        with sqlite3.connect(self.ledger.path) as db:
+            stored = db.execute(
+                "SELECT metadata FROM execution_events"
+            ).fetchone()[0]
+        for secret in (
+            "signature-material",
+            "short-signature-material",
+            "aws-signature-material",
+        ):
+            self.assertNotIn(secret, stored)
+        parsed = __import__("json").loads(stored)
+        self.assertEqual(set(parsed.values()), {"[REDACTED]"})
+        self.assertTrue(self.ledger.verify()["valid"])
+
+    def test_ledger_mapping_sanitization_stops_after_500_entries(self):
+        class StreamingMapping(dict):
+            def __init__(self):
+                super().__init__()
+                self.iterated = 0
+            def items(self):
+                for index in range(10_000):
+                    self.iterated += 1
+                    yield f"entry-{index}", index
+
+        value = StreamingMapping()
+        cleaned = _clean(value)
+        self.assertEqual(value.iterated, 500)
+        self.assertEqual(len(cleaned), 500)
+
     def test_validation(self):
         with self.assertRaises(LedgerError):
             self.append(status="success")
         with self.assertRaises(LedgerError):
             self.append(duration_ms=-1)
+
+    def test_sqlite_integer_bounds_are_validated_before_insert(self):
+        accepted = self.append(
+            duration_ms=MAX_SQLITE_INTEGER,
+            cost_microunits=MAX_SQLITE_INTEGER,
+        )
+        self.assertEqual(accepted["status"], "completed")
+        with self.assertRaises(LedgerError):
+            self.append(task="duration overflow", duration_ms=MAX_SQLITE_INTEGER + 1)
+        with self.assertRaises(LedgerError):
+            self.append(
+                task="cost overflow", cost_microunits=MAX_SQLITE_INTEGER + 1
+            )
+        self.assertTrue(self.ledger.verify()["valid"])
 
     def test_migrates_legacy_schema_without_breaking_hash_chain(self):
         path = Path(self.tmp.name) / "legacy.sqlite3"
@@ -116,13 +250,6 @@ class ExecutionLedgerTests(unittest.TestCase):
         self.assertEqual(migrated.history(namespace="test")[0]["status"], "interrupted")
         self.assertTrue(migrated.verify()["valid"])
 
-    def test_read_only_ledger_consumer_does_not_create_database(self):
-        missing = Path(self.tmp.name) / "missing" / "ledger.sqlite3"
-        ledger = ExecutionLedger(missing, initialize=False)
-        self.assertEqual(ledger.path, missing)
-        self.assertFalse(missing.exists())
-        self.assertFalse(missing.parent.exists())
-
     def test_environment_path_is_used_when_no_path_is_passed(self):
         configured = Path(self.tmp.name) / "external" / "ledger.sqlite3"
         with patch.dict(os.environ, {"CYBER_AI_LEDGER_PATH": str(configured)}):
@@ -130,6 +257,66 @@ class ExecutionLedgerTests(unittest.TestCase):
             ledger.append(namespace="test", task="env path", status="completed",
                           tool="unit-test", evidence={"ok": True}, duration_ms=1)
         self.assertTrue(configured.is_file())
+
+    @unittest.skipIf(os.name == "nt", "Los bits POSIX no representan ACL de Windows.")
+    def test_ledger_storage_is_created_with_private_permissions(self):
+        path = Path(self.tmp.name) / "private" / "ledger.sqlite3"
+        ExecutionLedger(path)
+        self.assertEqual(stat.S_IMODE(path.parent.stat().st_mode), 0o700)
+        self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+
+    @unittest.skipIf(os.name == "nt", "La validación de permisos POSIX no aplica en Windows.")
+    def test_ledger_rejects_group_or_world_accessible_parent(self):
+        parent = Path(self.tmp.name) / "public"
+        parent.mkdir(mode=0o755)
+        parent.chmod(0o755)
+        with self.assertRaisesRegex(LedgerError, "privado"):
+            ExecutionLedger(parent / "ledger.sqlite3")
+
+    @unittest.skipIf(os.name == "nt", "La propiedad POSIX no se valida en Windows.")
+    def test_ledger_directory_must_belong_to_effective_user(self):
+        parent = Path(self.tmp.name) / "owned-by-other"
+        parent.mkdir(mode=0o700)
+        other_uid = os.geteuid() + 1
+        with patch("execution_ledger.os.geteuid", return_value=other_uid):
+            with self.assertRaisesRegex(LedgerError, "pertenecer al usuario"):
+                ExecutionLedger(parent / "ledger.sqlite3")
+
+    @unittest.skipIf(os.name == "nt", "Los hard links POSIX no representan ACL de Windows.")
+    def test_ledger_rejects_hard_linked_database_file(self):
+        parent = Path(self.tmp.name) / "hard-link-case"
+        parent.mkdir(mode=0o700)
+        original = parent / "original.db"
+        original.write_bytes(b"not a ledger")
+        linked = parent / "ledger.sqlite3"
+        os.link(original, linked)
+        with self.assertRaisesRegex(LedgerError, "enlaces duros"):
+            ExecutionLedger(linked)
+
+    def test_ledger_rejects_symlinked_database_and_parent(self):
+        target = Path(self.tmp.name) / "target.sqlite3"
+        target.write_bytes(b"")
+        database_link = Path(self.tmp.name) / "database-link.sqlite3"
+        database_link.symlink_to(target)
+        with self.assertRaisesRegex(LedgerError, "symlinks"):
+            ExecutionLedger(database_link)
+
+        real_parent = Path(self.tmp.name) / "real-parent"
+        real_parent.mkdir(mode=0o700)
+        parent_link = Path(self.tmp.name) / "parent-link"
+        parent_link.symlink_to(real_parent, target_is_directory=True)
+        with self.assertRaisesRegex(LedgerError, "symlinks"):
+            ExecutionLedger(parent_link / "ledger.sqlite3")
+
+    def test_ledger_rejects_symlinked_wal_companion(self):
+        directory = Path(self.tmp.name) / "wal-case"
+        directory.mkdir(mode=0o700)
+        path = directory / "ledger.sqlite3"
+        target = directory / "external-wal"
+        target.write_bytes(b"")
+        Path(f"{path}-wal").symlink_to(target)
+        with self.assertRaisesRegex(LedgerError, "archivos auxiliares"):
+            ExecutionLedger(path)
 
     def test_namespace_isolation(self):
         self.append(namespace="alpha")
@@ -212,6 +399,10 @@ os._exit(0)
         result = self.ledger.reconcile_interrupted()
         self.assertEqual(result["reconciled"], 0)
         self.assertTrue(self.ledger.verify()["valid"])
+
+    def test_reconcile_rejects_unrepresentable_stale_threshold(self):
+        with self.assertRaises(LedgerError):
+            self.ledger.reconcile_interrupted(stale_after_seconds=10**1000)
 
     def test_reconcile_does_not_close_start_with_existing_terminal_event(self):
         started = self.append(
@@ -320,6 +511,13 @@ os._exit(0)
         self.assertEqual(len(history), 1)
         self.assertEqual(history[0]["event_id"], first["event_id"])
         self.assertTrue(self.ledger.verify()["valid"])
+
+    def test_read_only_ledger_consumer_does_not_create_database(self):
+        missing = Path(self.tmp.name) / "missing" / "ledger.sqlite3"
+        ledger = ExecutionLedger(missing, initialize=False)
+        self.assertEqual(ledger.path, missing)
+        self.assertFalse(missing.exists())
+        self.assertFalse(missing.parent.exists())
 
 if __name__ == "__main__":
     unittest.main()

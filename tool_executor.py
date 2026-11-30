@@ -10,7 +10,8 @@ import time
 from pathlib import Path
 
 from tool_adapters import TOOL_SPECS, ToolExecutionError, run_local_tool, write_evidence
-from execution_ledger import ExecutionLedger
+from execution_ledger import MAX_SQLITE_INTEGER, ExecutionLedger
+from secret_redaction import redact_text
 
 
 def _tool_succeeded(evidence):
@@ -28,27 +29,42 @@ def _tool_succeeded(evidence):
 
 
 def _terminal_status(evidence):
-    status = evidence.get("status") if isinstance(evidence, dict) else None
+    if not isinstance(evidence, dict):
+        return "failed"
+    status = evidence.get("status")
     if status == "timeout":
         return "timeout"
     if status == "denied":
         return "denied"
-    if status == "completed" and _tool_succeeded(evidence):
-        return "completed"
-    return "failed"
+    if status != "completed":
+        return "failed"
+    output_flags = (
+        "output_truncated",
+        "output_limit_exceeded",
+        "output_limit_termination_failed",
+    )
+    if (
+        type(evidence.get("output_capture_complete")) is not bool
+        or any(type(evidence.get(flag)) is not bool for flag in output_flags)
+        or evidence["output_capture_complete"] is not True
+        or any(evidence[flag] for flag in output_flags)
+    ):
+        return "failed"
+    return "completed" if _tool_succeeded(evidence) else "failed"
 
 
 def _duration_ms(evidence, started):
-    """Prefer adapter-reported duration; fall back to the local monotonic clock."""
+    """Prefer bounded adapter duration; never exceed SQLite's signed integer."""
     elapsed = evidence.get("elapsed_seconds") if isinstance(evidence, dict) else None
-    if (
-        isinstance(elapsed, (int, float))
-        and not isinstance(elapsed, bool)
-        and math.isfinite(elapsed)
-        and elapsed >= 0
-    ):
-        return int(elapsed * 1000)
-    return max(0, int((time.monotonic() - started) * 1000))
+    if isinstance(elapsed, int) and not isinstance(elapsed, bool):
+        if 0 <= elapsed <= MAX_SQLITE_INTEGER // 1000:
+            return elapsed * 1000
+    elif isinstance(elapsed, float) and math.isfinite(elapsed) and elapsed >= 0:
+        milliseconds = elapsed * 1000
+        if math.isfinite(milliseconds) and milliseconds <= MAX_SQLITE_INTEGER:
+            return int(milliseconds)
+    fallback = max(0, int((time.monotonic() - started) * 1000))
+    return min(fallback, MAX_SQLITE_INTEGER)
 
 
 def _integrity_pair_passed(evidence, modified_key, before_key, after_key):
@@ -78,8 +94,16 @@ def main(argv=None):
     )
     parser.add_argument("--timeout", type=int)
     parser.add_argument("--execute", action="store_true", help="Confirma la ejecución local")
-    parser.add_argument("--require-ledger", action="store_true",
-                        help="Bloquea la ejecución si no puede registrar inicio y resultado")
+    ledger_policy = parser.add_mutually_exclusive_group()
+    ledger_policy.add_argument(
+        "--require-ledger", dest="require_ledger", action="store_true",
+        help="Exige registrar inicio y resultado en el ledger (predeterminado).",
+    )
+    ledger_policy.add_argument(
+        "--allow-unlogged-execution", dest="require_ledger", action="store_false",
+        help="Permite explícitamente ejecutar sin ledger; no recomendado.",
+    )
+    parser.set_defaults(require_ledger=True)
     args = parser.parse_args(argv)
 
     if not args.execute:
@@ -103,7 +127,11 @@ def main(argv=None):
             duration_ms=0, metadata={"target": args.target},
         )
     except Exception as ledger_error:
-        print(f"AVISO: no se pudo registrar el inicio: {ledger_error}", file=sys.stderr)
+        print(
+            "AVISO: no se pudo registrar el inicio ("
+            f"{type(ledger_error).__name__}).",
+            file=sys.stderr,
+        )
         if args.require_ledger:
             return 3
 
@@ -123,6 +151,23 @@ def main(argv=None):
         if not isinstance(evidence, dict):
             raise TypeError("El adaptador debe devolver un objeto de evidencia.")
         evidence = dict(evidence)
+        if evidence.get("status") == "completed":
+            output_flags = (
+                "output_truncated",
+                "output_limit_exceeded",
+                "output_limit_termination_failed",
+            )
+            if (
+                type(evidence.get("output_capture_complete")) is not bool
+                or any(type(evidence.get(flag)) is not bool for flag in output_flags)
+            ):
+                evidence["status"] = "output_integrity_unknown"
+                evidence["tool_reported_success"] = False
+            elif evidence["output_capture_complete"] is not True or any(
+                evidence[flag] for flag in output_flags
+            ):
+                evidence["status"] = "output_incomplete"
+                evidence["tool_reported_success"] = False
         evidence_dir = os.environ.get("CYBER_AI_EVIDENCE_DIR")
         try:
             evidence_path = write_evidence(
@@ -136,11 +181,16 @@ def main(argv=None):
             evidence["evidence_write_error"] = str(evidence_error)
             evidence["status"] = "failed"
     except ToolExecutionError as exc:
-        evidence = {"status": "denied", "tool": args.tool, "target": args.target,
-                    "reason": str(exc)}
+        evidence = {
+            "status": "denied", "tool": args.tool, "target": args.target,
+            "reason": redact_text(str(exc)),
+        }
     except Exception as exc:
-        evidence = {"status": "failed", "tool": args.tool, "target": args.target,
-                    "error_type": type(exc).__name__, "error": str(exc)}
+        evidence = {
+            "status": "failed", "tool": args.tool, "target": args.target,
+            "error_type": type(exc).__name__,
+            "reason": "unexpected_adapter_error",
+        }
     finally:
         if ledger is not None and start_event is not None:
             try:
@@ -159,6 +209,15 @@ def main(argv=None):
                                 isinstance(evidence.get("return_code"), int)
                                 and not isinstance(evidence.get("return_code"), bool)
                                 and _tool_succeeded(evidence)
+                            ),
+                        },
+                        {
+                            "name": "output_capture_integrity",
+                            "passed": (
+                                evidence.get("output_capture_complete") is True
+                                and evidence.get("output_truncated") is False
+                                and evidence.get("output_limit_exceeded") is False
+                                and evidence.get("output_limit_termination_failed") is False
                             ),
                         },
                         {
@@ -207,7 +266,7 @@ def main(argv=None):
                 )
                 evidence["ledger_event"] = terminal
             except Exception as ledger_error:
-                evidence["ledger_error"] = str(ledger_error)
+                evidence["ledger_error_type"] = type(ledger_error).__name__
                 if args.require_ledger:
                     print(json.dumps(evidence, ensure_ascii=False, indent=2))
                     return 3
@@ -215,7 +274,7 @@ def main(argv=None):
     print(json.dumps(evidence, ensure_ascii=False, indent=2))
     if evidence.get("status") == "denied":
         return 2
-    return 0 if evidence.get("status") == "completed" and _tool_succeeded(evidence) else 1
+    return 0 if _terminal_status(evidence) == "completed" else 1
 
 
 if __name__ == "__main__":

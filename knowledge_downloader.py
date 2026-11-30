@@ -8,20 +8,25 @@ explícito que aplique allowlist, resolución DNS segura y bloqueo de redes priv
 el cliente valida DNS, pero no puede eliminar por sí solo la ventana TOCTOU.
 """
 import argparse
+try:
+    import fcntl
+except ImportError:  # Windows: module remains importable, downloads fail closed.
+    fcntl = None
 import hashlib
 import ipaddress
 import json
 import os
 import re
 import socket
+import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
 import requests
-
-from knowledge_bootstrap import exclusive_file_lock
+from safe_io import SafeWriteError, atomic_write_text, ensure_private_directory
+from secret_redaction import redact_sensitive_data, redact_text
 
 ROOT = Path(__file__).resolve().parent
 CATALOG = ROOT / "data/knowledge_sources/download_catalog.json"
@@ -51,10 +56,11 @@ def load_json(path, default):
 
 
 def save_json(path, data):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temp = path.with_suffix(path.suffix + ".tmp")
-    temp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    temp.replace(path)
+    atomic_write_text(
+        path,
+        json.dumps(redact_sensitive_data(data), ensure_ascii=False, indent=2) + "\n",
+        create_parents=True,
+    )
 
 
 def sha256(path):
@@ -95,8 +101,12 @@ def _safe_destination(item, *, create=True):
     if BASE.is_symlink():
         raise ValueError("La biblioteca base no puede ser un enlace simbólico.")
     if create:
-        BASE.mkdir(parents=True, exist_ok=True)
-    base = BASE.resolve(strict=create)
+        try:
+            base = ensure_private_directory(BASE, create=True).resolve(strict=True)
+        except SafeWriteError as error:
+            raise ValueError("La biblioteca base no cumple la política de directorios privados.") from error
+    else:
+        base = BASE.resolve(strict=False)
     if not base.is_relative_to(ROOT.resolve()):
         raise ValueError("La biblioteca base escapa del repositorio.")
     target_dir = base
@@ -105,8 +115,12 @@ def _safe_destination(item, *, create=True):
         if target_dir.is_symlink():
             raise ValueError("No se permiten enlaces simbólicos en el destino.")
     if create:
-        target_dir.mkdir(parents=True, exist_ok=True)
-    resolved_dir = target_dir.resolve(strict=create)
+        try:
+            resolved_dir = ensure_private_directory(target_dir, create=True).resolve(strict=True)
+        except SafeWriteError as error:
+            raise ValueError("El directorio de destino no cumple la política de privacidad.") from error
+    else:
+        resolved_dir = target_dir.resolve(strict=False)
     if not resolved_dir.is_relative_to(base):
         raise ValueError("El destino escapa de la biblioteca.")
     destination = resolved_dir / filename
@@ -209,12 +223,13 @@ def download(item, manifest, dry_run=False):
     proxy = None if dry_run else _validated_egress_proxy()
     destination = _safe_destination(item, create=not dry_run)
     url = item.get("url")
+    safe_url = redact_text(url)
     host = _validate_public_https(url, resolve=not dry_run)
     item_id = item["id"]
     state = manifest["resources"].get(item_id)
     if state is None:
         state = {} if dry_run else manifest["resources"].setdefault(item_id, {
-            "status": "pending", "url": url, "updated_at": now(),
+            "status": "pending", "url": safe_url, "updated_at": now(),
         })
 
     if destination.exists() and state.get("sha256"):
@@ -232,14 +247,15 @@ def download(item, manifest, dry_run=False):
         raise ValueError("expected_sha256 debe contener 64 caracteres hexadecimales.")
 
     if dry_run:
-        print(f"[SIMULACIÓN] {item_id}: {url}")
+        print(f"[SIMULACIÓN] {item_id}: {safe_url}")
         return "dry_run"
 
     session = requests.Session()
     session.trust_env = False
     session.proxies = {"https": proxy}
     response = None
-    temp = destination.with_name(destination.name + ".part")
+    temp = None
+    descriptor = None
     try:
         response = _request_public_resource(session, url)
         content_type = response.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
@@ -254,9 +270,18 @@ def download(item, manifest, dry_run=False):
             if declared < 0 or declared > limit:
                 raise ValueError("El archivo supera el tamaño máximo permitido.")
 
+        try:
+            ensure_private_directory(destination.parent, create=True)
+        except SafeWriteError as error:
+            raise ValueError("El directorio de descarga no es privado.") from error
+        descriptor, temporary_name = tempfile.mkstemp(
+            prefix=f".{destination.name}.", suffix=".part", dir=str(destination.parent)
+        )
+        temp = Path(temporary_name)
         initial_used = used_bytes()
         received = 0
-        with temp.open("xb") as stream:
+        with os.fdopen(descriptor, "wb") as stream:
+            descriptor = None
             for block in response.iter_content(64 * 1024):
                 if not block:
                     continue
@@ -266,6 +291,8 @@ def download(item, manifest, dry_run=False):
                 if initial_used + received > MAX_BYTES:
                     raise ValueError("Se alcanzó el límite global de 2 GB.")
                 stream.write(block)
+            stream.flush()
+            os.fsync(stream.fileno())
 
         if received < 100:
             raise ValueError("Respuesta demasiado pequeña para ser un recurso.")
@@ -277,17 +304,24 @@ def download(item, manifest, dry_run=False):
         digest = sha256(temp)
         if expected is not None and digest.lower() != expected.lower():
             raise ValueError("El SHA-256 descargado no coincide con el esperado.")
-        temp.replace(destination)
+        if destination.is_symlink() or (destination.exists() and not destination.is_file()):
+            raise ValueError("El destino cambió y dejó de ser un archivo regular.")
+        ensure_private_directory(destination.parent, create=False)
+        os.replace(temp, destination)
+        temp = None
     except Exception:
-        temp.unlink(missing_ok=True)
+        if temp is not None:
+            temp.unlink(missing_ok=True)
         raise
     finally:
+        if descriptor is not None:
+            os.close(descriptor)
         if response is not None:
             response.close()
         session.close()
 
     state.update({
-        "status": "downloaded", "url": url,
+        "status": "downloaded", "url": safe_url,
         "final_host": host,
         "file": str(destination.relative_to(ROOT)),
         "bytes": received, "sha256": sha256(destination),
@@ -330,25 +364,33 @@ def _run(args):
         if not isinstance(item, dict):
             print("[ERROR] Recurso inválido en catálogo")
             continue
-        if item.get("verified_for_download") is not True:
-            print(f"[NO VERIFICADO] {item.get('id', 'sin-id')}: se omite")
+        item_id = item.get("id")
+        if not isinstance(item_id, str) or not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", item_id):
+            errors += 1
+            print("[ERROR] Recurso con ID inválido")
             continue
-        state = manifest["resources"].get(item.get("id"), {})
-        # No confiar solo en el manifiesto: download() verifica el hash del
-        # archivo presente y repara/re-descarga si falta o está corrupto.
+        safe_id = redact_text(item_id)
+        if item.get("verified_for_download") is not True:
+            print(f"[NO VERIFICADO] {safe_id}: se omite")
+            continue
+        state = manifest["resources"].get(item_id, {})
+        if state.get("status") == "downloaded":
+            print(f"[OMITIDO] {safe_id}: ya descargado")
+            continue
         if state.get("status") == "failed" and not args.retry_failed:
-            print(f"[PENDIENTE DE REINTENTO] {item['id']}")
+            print(f"[PENDIENTE DE REINTENTO] {safe_id}")
             continue
         try:
             result = download(item, manifest, args.dry_run)
-            print(f"[{result.upper()}] {item['id']}")
+            print(f"[{result.upper()}] {safe_id}")
         except Exception as error:
             errors += 1
+            safe_error = redact_text(str(error))
             if not args.dry_run:
-                manifest["resources"].setdefault(item.get("id", "invalid"), {}).update({
-                    "status": "failed", "error": str(error), "updated_at": now(),
+                manifest["resources"].setdefault(item_id, {}).update({
+                    "status": "failed", "error": safe_error, "updated_at": now(),
                 })
-            print(f"[ERROR] {item.get('id', 'sin-id')}: {error}")
+            print(f"[ERROR] {safe_id}: {safe_error}")
         finally:
             if not args.dry_run:
                 manifest["updated_at"] = now()
@@ -363,6 +405,10 @@ def _run(args):
 
 
 def main(argv=None):
+    if fcntl is None:
+        raise RuntimeError(
+            "La descarga con bloqueo interproceso requiere POSIX; operación bloqueada."
+        )
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--area", help="Descargar solo un identificador de área")
@@ -371,9 +417,12 @@ def main(argv=None):
 
     lock_path = MANIFEST.with_suffix(MANIFEST.suffix + ".lock")
     lock_path.parent.mkdir(parents=True, exist_ok=True)
-    with lock_path.open("a+b") as lock:
-        with exclusive_file_lock(lock):
+    with lock_path.open("a+") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
             return _run(args)
+        finally:
+            fcntl.flock(lock, fcntl.LOCK_UN)
 
 
 if __name__ == "__main__":

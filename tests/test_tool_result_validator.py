@@ -8,12 +8,16 @@ class ToolResultValidatorTests(unittest.TestCase):
         self.evidence = {
             "status": "completed", "return_code": 0,
             "tool_reported_success": True, "target_modified": False,
+            "accepted_exit_codes": [0],
             "tool_binary_modified": False, "target_sha256": "a" * 64,
             "target_sha256_after": "a" * 64,
             "tool_binary_sha256": "b" * 64,
             "tool_binary_sha256_after": "b" * 64,
             "tool_allowlist": {"enforced": True},
+            "output_capture_complete": True,
             "output_truncated": False,
+            "output_limit_exceeded": False,
+            "output_limit_termination_failed": False,
         }
 
     def test_accepts_integrity_preserved_allowlisted_execution(self):

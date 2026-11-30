@@ -69,9 +69,14 @@ class ToolExecutorLedgerTests(unittest.TestCase):
         self.assertEqual(ledger.statuses, ["started", "failed"])
         terminal = ledger.events[-1]
         self.assertEqual(terminal["status"], "failed")
-        self.assertTrue(terminal["validator_results"][0]["passed"])
-        self.assertFalse(terminal["validator_results"][1]["passed"])
-        self.assertTrue(terminal["validator_results"][2]["passed"])
+        validators = {
+            item["name"]: item["passed"]
+            for item in terminal["validator_results"]
+        }
+        self.assertTrue(validators["process_exit"])
+        self.assertFalse(validators["tool_binary_integrity"])
+        self.assertTrue(validators["target_integrity"])
+        self.assertFalse(validators["output_capture_integrity"])
 
     def test_target_integrity_error_is_failed_and_validators_are_independent(self):
         ledger = FakeLedger()

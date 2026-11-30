@@ -44,21 +44,30 @@ class ToolExecutionPipelineTests(unittest.TestCase):
             "tool_binary_sha256": "b" * 64, "tool_binary_sha256_after": "b" * 64,
             "tool_allowlist": {"enforced": True, "status": "approved"},
             "tool_binary_modified": False, "target_modified": False,
-            "return_code": 0, "tool_reported_success": True,
-            "output_truncated": False, "findings_count": 0,
+            "return_code": 0, "accepted_exit_codes": [0],
+            "tool_reported_success": True,
+            "output_capture_complete": True,
+            "output_truncated": False, "output_limit_exceeded": False,
+            "output_limit_termination_failed": False, "findings_count": 0,
         }
         ledger.return_value.append.return_value = {"event_id": "event-123"}
         env = {
             "CYBER_AI_TOOL_ALLOWLIST_PATH": "/tmp/allowlist.json",
             "CYBER_AI_TOOL_ALLOWLIST_HMAC_KEY": "k" * 64,
         }
+        previous_required = os.environ.get("CYBER_AI_TOOL_ALLOWLIST_REQUIRED")
         with patch.dict(os.environ, env, clear=True):
             result = execute_tool_plan(self.plan, "tests", confirmed=True)
         self.assertEqual(result["status"], "completed")
         self.assertEqual(result["results"][0]["tool"], "ruff")
         self.assertEqual(result["results"][0]["ledger_event_id"], "event-123")
         self.assertEqual(run_tool.call_args.args, ("ruff", "tests"))
-        self.assertEqual(os.environ.get("CYBER_AI_TOOL_ALLOWLIST_REQUIRED"), None)
+        # The execution pipeline must restore the caller's environment, including
+        # the hardened CI value, rather than assuming the variable was absent.
+        self.assertEqual(
+            os.environ.get("CYBER_AI_TOOL_ALLOWLIST_REQUIRED"),
+            previous_required,
+        )
 
 
     @patch("tool_execution_pipeline.ExecutionLedger")
@@ -82,8 +91,11 @@ class ToolExecutionPipelineTests(unittest.TestCase):
             "tool_binary_sha256": "b" * 64, "tool_binary_sha256_after": "b" * 64,
             "tool_allowlist": {"enforced": True, "status": "approved"},
             "tool_binary_modified": False, "target_modified": False,
-            "return_code": 0, "tool_reported_success": True,
-            "output_truncated": False,
+            "return_code": 0, "accepted_exit_codes": [0],
+            "tool_reported_success": True,
+            "output_capture_complete": True,
+            "output_truncated": False, "output_limit_exceeded": False,
+            "output_limit_termination_failed": False,
         }
         ledger.return_value.append.return_value = {"event_id": "event-123"}
         env = {
@@ -108,8 +120,12 @@ class ToolExecutionPipelineTests(unittest.TestCase):
             "tool_binary_sha256": "b" * 64, "tool_binary_sha256_after": "b" * 64,
             "tool_allowlist": {"enforced": True, "status": "approved"},
             "tool_binary_modified": False, "target_modified": False,
-            "return_code": 0, "tool_reported_success": True,
+            "return_code": 0, "accepted_exit_codes": [0],
+            "tool_reported_success": True,
+            "output_capture_complete": True,
             "output_truncated": False,
+            "output_limit_exceeded": False,
+            "output_limit_termination_failed": False,
         }
         ledger.return_value.append.return_value = {"event_id": "event-123"}
         env = {
