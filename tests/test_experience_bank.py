@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from experience_bank import (
-    capture_task, review_task, approve_task, experience_report,
+    capture_task, capture_failure, review_task, approve_task, experience_report,
     export_approved_to_dataset,
 )
 
@@ -44,6 +44,22 @@ class ExperienceBankTests(unittest.TestCase):
         item = json.loads(self.dataset.read_text(encoding="utf-8"))
         self.assertEqual(item["quality_status"], "approved")
         self.assertEqual(item["outcome"], "works")
+
+    def test_execution_failure_can_be_recorded_and_corrected(self):
+        capture_failure("task-1", "Implementa una función.", "El proveedor local no respondió.",
+                        experience_log=self.events)
+        with self.assertRaises(ValueError):
+            review_task("task-1", verdict="works", evidence="No hay respuesta.",
+                        reviewer="reviewer", experience_log=self.events)
+        review_task("task-1", verdict="failed", evidence="El proveedor no respondió.",
+                    reviewer="reviewer", correction="Reintentar con timeout controlado.",
+                    experience_log=self.events)
+        approve_task("task-1", reviewer="curator", evidence="La corrección fue comprobada.",
+                     experience_log=self.events)
+        export_approved_to_dataset(dataset=self.dataset, experience_log=self.events)
+        item = json.loads(self.dataset.read_text(encoding="utf-8"))
+        self.assertEqual(item["outcome"], "failed")
+        self.assertIn("Ejecución falló", item["rejected_response"])
 
     def test_failed_experience_requires_correction(self):
         capture_task("task-1", task_log=self.tasks, experience_log=self.events)
