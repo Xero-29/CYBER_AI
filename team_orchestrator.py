@@ -910,7 +910,7 @@ def verify_workflow_stage(step, *, enabled):
     )
 
 
-def record_stage_verification_feedback(agent, verification_result):
+def record_stage_verification_feedback(agent, verification_result, *, capability="general"):
     """Aplica refuerzo solo al resultado de un test ejecutado y referenciable."""
     if not isinstance(verification_result, dict) or not verification_result.get("executed"):
         return None
@@ -942,7 +942,7 @@ def record_stage_verification_feedback(agent, verification_result):
                 "se limita a los casos y condiciones cubiertos por ese test."
             ),
             evidence_refs=[evidence_ref],
-            capability="stage_verification",
+            capability=capability,
         )
     if status in {"failed", "timeout", "execution_error"}:
         return progressive_learning.record_feedback(
@@ -1354,7 +1354,8 @@ def execute_workflow(
                 if verification_result.get("executed"):
                     try:
                         feedback = record_stage_verification_feedback(
-                            agent, verification_result
+                            agent, verification_result,
+                            capability=step.get("capability", "general"),
                         )
                         if feedback:
                             step_record["verification_feedback"] = {
