@@ -191,16 +191,29 @@ def unload_other_models(target_model):
     ]
     # La validación de TODOS los modelos ocurre antes de descargar el primero.
     checkpoint_before_unload(active_names, target_model)
-    for name in active_names:
-        if name and name != target_model:
-            print(f"Descargando modelo anterior: {name}", flush=True)
-            request_json(
-                "api/generate",
-                {"model": name, "prompt": "", "keep_alive": 0, "stream": False},
-                timeout=120,
-            )
-            # El registro se elimina únicamente después de confirmar la descarga.
-            unregister_active_model(name)
+    to_unload = [name for name in active_names if name and name != target_model]
+    for name in to_unload:
+        print(f"Descargando modelo anterior: {name}", flush=True)
+        request_json(
+            "api/generate",
+            {"model": name, "prompt": "", "keep_alive": 0, "stream": False},
+            timeout=120,
+        )
+
+    # No basta con que la API acepte la petición: comprobar que ya no aparecen
+    # activos antes de borrar sus referencias de recuperación.
+    remaining = {
+        item.get("name") or item.get("model")
+        for item in request_json("api/ps").get("models", [])
+        if isinstance(item, dict)
+    }
+    still_active = sorted(set(to_unload) & remaining)
+    if still_active:
+        raise RecoveryCheckpointError(
+            "Ollama no confirmó la descarga de: " + ", ".join(still_active)
+        )
+    for name in to_unload:
+        unregister_active_model(name)
 
 
 def persist_model_recovery_checkpoint(
