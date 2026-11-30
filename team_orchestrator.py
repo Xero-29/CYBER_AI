@@ -516,19 +516,127 @@ def supervise_step(
                     "contract_conflicts": remaining_conflicts,
                     "review": repaired_review,
                 })
-                return {
-                    "status": "blocked",
-                    "response": current_response,
-                    "record": current_record,
-                    "reviews": reviews,
-                    "correction_rounds": correction_count,
-                    "error": (
-                        "La revisión siguió incumpliendo los criterios "
-                        "de fundamentación después de una reparación."
-                    ),
-                }
 
-            review = repaired_review
+                # No se insiste con el mismo modelo: una segunda revisión
+                # independiente evita que un revisor defectuoso bloquee por
+                # sí solo una respuesta. Las validaciones no se relajan.
+                fallback_reviewers = [
+                    name for name in ("FILTRO", "VERITAS")
+                    if name not in {agent, reviewer}
+                    and name in agents
+                    and agents[name].get("enabled", True)
+                    and agents[name].get("type") != "embeddings"
+                ]
+                if not fallback_reviewers:
+                    return {
+                        "status": "blocked",
+                        "response": current_response,
+                        "record": current_record,
+                        "reviews": reviews,
+                        "correction_rounds": correction_count,
+                        "error": (
+                            "La revisión siguió sin fundamentarse y no hay "
+                            "un segundo supervisor independiente disponible."
+                        ),
+                    }
+
+                fallback_reviewer = fallback_reviewers[0]
+                fallback_prompt = objective_controller.build_review_prompt(
+                    contract, agent, stage_objective, current_response
+                )
+                fallback_prompt += (
+                    "\n\nREVISIÓN INDEPENDIENTE DE RESPALDO:\n"
+                    "El supervisor anterior no pudo producir hallazgos "
+                    "fundamentados. Evalúa desde cero la respuesta original; "
+                    "no copies sus conclusiones ni sus citas. Usa únicamente "
+                    "criterios originales y citas literales, o [OMISIÓN]. "
+                    "No inventes requisitos, resultados ni acciones ejecutadas. "
+                    "Si no hay una desviación justificable, responde compliant "
+                    "con deviations y corrections vacías. Devuelve solo JSON."
+                )
+                fallback_prompt = fallback_prompt[:max_context_chars]
+
+                fallback_record, fallback_error = _invoke_objective_agent(
+                    fallback_reviewer,
+                    fallback_prompt,
+                    mode,
+                    800,
+                    review_json=True,
+                )
+                if fallback_error:
+                    return {
+                        "status": "blocked",
+                        "response": current_response,
+                        "record": current_record,
+                        "reviews": reviews,
+                        "correction_rounds": correction_count,
+                        "error": (
+                            "El segundo supervisor independiente falló: "
+                            f"{fallback_error}"
+                        ),
+                    }
+
+                try:
+                    fallback_review = objective_controller.parse_review(
+                        fallback_record["response"]
+                    )
+                except ValueError as fallback_parse_error:
+                    reviews.append({
+                        "reviewer": fallback_reviewer,
+                        "status": "invalid_fallback_review",
+                        "error": str(fallback_parse_error),
+                    })
+                    return {
+                        "status": "blocked",
+                        "response": current_response,
+                        "record": current_record,
+                        "reviews": reviews,
+                        "correction_rounds": correction_count,
+                        "error": (
+                            "El segundo supervisor no produjo una revisión "
+                            "con formato válido."
+                        ),
+                    }
+
+                fallback_grounding_errors = (
+                    objective_controller.validate_review_grounding(
+                        fallback_review, contract, current_response
+                    )
+                )
+                fallback_conflicts = (
+                    objective_controller.find_review_contract_conflicts(
+                        fallback_review, contract
+                    )
+                )
+                if fallback_grounding_errors or fallback_conflicts:
+                    reviews.append({
+                        "reviewer": fallback_reviewer,
+                        "status": "fallback_review_rejected",
+                        "grounding_errors": fallback_grounding_errors,
+                        "contract_conflicts": fallback_conflicts,
+                        "review": fallback_review,
+                    })
+                    return {
+                        "status": "blocked",
+                        "response": current_response,
+                        "record": current_record,
+                        "reviews": reviews,
+                        "correction_rounds": correction_count,
+                        "error": (
+                            "El segundo supervisor tampoco superó la "
+                            "validación de fundamentación."
+                        ),
+                    }
+
+                reviews.append({
+                    "reviewer": reviewer,
+                    "status": "replaced_by_independent_fallback",
+                    "fallback_reviewer": fallback_reviewer,
+                })
+                reviewer = fallback_reviewer
+                review = fallback_review
+            else:
+                review = repaired_review
 
         reviews.append({
             "reviewer": reviewer,
