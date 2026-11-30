@@ -117,11 +117,17 @@ class ToolAdapterTests(unittest.TestCase):
         self.assertFalse(evidence["tool_reported_success"])
 
     def test_semgrep_requires_local_config(self):
-        with patch.object(tool_adapters.shutil, "which", return_value="/usr/bin/semgrep"):
-            with patch.object(tool_adapters, "run_bounded_process") as runner:
-                with self.assertRaisesRegex(ToolExecutionError, "configuración local"):
-                    run_local_tool("semgrep", "sample.py")
-                runner.assert_not_called()
+        with (
+            patch.object(tool_adapters.shutil, "which", return_value="/usr/bin/semgrep"),
+            patch.object(
+                tool_adapters, "run_bounded_process",
+                return_value=capture(stdout="semgrep 1.0"),
+            ) as runner,
+        ):
+            with self.assertRaisesRegex(ToolExecutionError, "configuración local"):
+                run_local_tool("semgrep", "sample.py")
+        # Only the bounded version probe runs; the scanner itself never starts.
+        runner.assert_called_once()
 
     def test_pip_audit_is_denied_without_network_policy(self):
         with patch.object(tool_adapters.shutil, "which", return_value="/usr/bin/pip-audit"):
