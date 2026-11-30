@@ -38,6 +38,31 @@ class TestProgressiveLearning(unittest.TestCase):
         self.assertEqual(event["evidence_refs"], [])
         self.assertFalse(event.get("weights_modified", True))
 
+    def test_verified_stage_requires_and_keeps_evidence_reference(self):
+        event = record_stage(
+            agent="FORJA",
+            objective="Implementar una corrección.",
+            response="La corrección propuesta.",
+            workflow_id="wf-2",
+            verification_status="verified",
+            evidence_refs=["reports/experiments/passed.json"],
+            path=self.path,
+        )
+        self.assertEqual(event["verification_status"], "verified")
+        self.assertEqual(event["evidence_refs"], ["reports/experiments/passed.json"])
+        self.assertEqual(event["reward"], 0)
+
+    def test_verified_stage_without_evidence_is_rejected(self):
+        with self.assertRaises(LearningJournalError):
+            record_stage(
+                agent="FORJA",
+                objective="Implementar una corrección.",
+                response="La corrección propuesta.",
+                workflow_id="wf-2",
+                verification_status="verified",
+                path=self.path,
+            )
+
     def test_refuted_hypothesis_is_not_penalized(self):
         event = record_feedback(
             agent="NEXO",
