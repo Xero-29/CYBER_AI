@@ -39,6 +39,10 @@ jobs:
             find data -type d -exec chmod 700 {} +
           fi
       - name: Run complete local verification
+        env:
+          # CI validates code without executing host tools; allowlist enforcement
+          # remains mandatory by default in normal installations.
+          CYBER_AI_TOOL_ALLOWLIST_REQUIRED: "0"
         run: bash verify.sh
       - name: Capture hashes for resolved dependency wheels
         run: |
