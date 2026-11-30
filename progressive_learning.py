@@ -1,12 +1,12 @@
 """Memoria de debate progresivo y refuerzo basado en evidencia.
 
-No modifica pesos de modelos. Las hipótesis sin verificar no reciben premio
-ni penalización; solo los resultados respaldados por evidencia verificable
-pueden producir refuerzo.
+No modifica pesos de modelos. Las recompensas requieren artefactos locales
+existentes, contenidos dentro del repositorio y vinculados por SHA-256.
 """
 import hashlib
 import json
 import os
+import stat
 import threading
 import uuid
 from datetime import datetime, timezone
@@ -17,6 +17,7 @@ DEFAULT_JOURNAL = PROJECT / "data" / "agent_learning.jsonl"
 _LOCK = threading.Lock()
 MAX_EVENT_CHARS = 12000
 MAX_LESSON_CHARS = 1200
+MAX_EVIDENCE_BYTES = 2 * 1024 * 1024
 
 REWARDS = {
     "verified_success": 5,
@@ -48,8 +49,46 @@ def _required(value, name, limit=MAX_EVENT_CHARS):
     return value
 
 
+def _evidence_digests(evidence_refs):
+    """Exige artefactos existentes dentro del repositorio y fija su integridad."""
+    digests = {}
+    root = PROJECT.resolve()
+    for ref in evidence_refs:
+        candidate = Path(ref)
+        if candidate.is_absolute():
+            raise LearningJournalError("La evidencia debe usar una ruta relativa al proyecto.")
+        if ".." in candidate.parts:
+            raise LearningJournalError("La ruta de evidencia no puede salir del proyecto.")
+        resolved = (root / candidate).resolve(strict=True)
+        try:
+            resolved.relative_to(root)
+        except ValueError as error:
+            raise LearningJournalError("La evidencia está fuera del proyecto.") from error
+        if not resolved.is_file() or resolved.is_symlink():
+            raise LearningJournalError("La evidencia debe ser un archivo regular, no un enlace.")
+        if resolved.stat().st_size > MAX_EVIDENCE_BYTES:
+            raise LearningJournalError("El archivo de evidencia supera 2 MiB.")
+        digest = hashlib.sha256()
+        with resolved.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(65536), b""):
+                digest.update(chunk)
+        digests[ref] = digest.hexdigest()
+    return digests
+
+
+def _evidence_still_valid(event):
+    refs = event.get("evidence_refs")
+    expected = event.get("evidence_sha256")
+    if not isinstance(refs, list) or not refs or not isinstance(expected, dict):
+        return False
+    try:
+        return _evidence_digests(refs) == expected
+    except (OSError, LearningJournalError):
+        return False
+
+
 def append_event(event, path=None):
-    """Añade un evento JSONL atómico, con flush y fsync."""
+    """Añade un evento JSONL con permisos restrictivos, flush y fsync."""
     if not isinstance(event, dict):
         raise LearningJournalError("El evento debe ser un objeto.")
     encoded = (json.dumps(event, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8")
@@ -58,8 +97,12 @@ def append_event(event, path=None):
     target = _journal_path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
     with _LOCK:
-        descriptor = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+        flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND
+        if hasattr(os, "O_NOFOLLOW"):
+            flags |= os.O_NOFOLLOW
+        descriptor = os.open(target, flags, 0o600)
         try:
+            os.fchmod(descriptor, 0o600)
             written = os.write(descriptor, encoded)
             if written != len(encoded):
                 raise OSError("Escritura incompleta del registro de aprendizaje.")
@@ -70,7 +113,7 @@ def append_event(event, path=None):
 
 
 def record_stage(
-    *, agent, objective, response, workflow_id,
+    *, agent, objective, response, workflow_id, capability="general",
     verification_status="pending", evidence_refs=(), path=None
 ):
     """Registra una contribución y su estado de verificación observable."""
@@ -78,19 +121,24 @@ def record_stage(
     objective = _required(objective, "objective")
     response = _required(response, "response")
     workflow_id = _required(workflow_id, "workflow_id", 128)
+    capability = _required(capability, "capability", 128)
     if verification_status not in {"pending", "verified", "inconclusive"}:
         raise LearningJournalError("verification_status no permitido.")
     if isinstance(evidence_refs, (str, bytes)) or not isinstance(evidence_refs, (list, tuple)):
         raise LearningJournalError("evidence_refs debe ser una lista.")
     refs = [_required(ref, "evidence_ref", 500) for ref in evidence_refs]
-    if verification_status == "verified" and not refs:
-        raise LearningJournalError("Una contribución verificada requiere evidencia.")
+    evidence_sha256 = {}
+    if verification_status == "verified":
+        if not refs:
+            raise LearningJournalError("Una contribución verificada requiere evidencia.")
+        evidence_sha256 = _evidence_digests(refs)
     event = {
         "schema_version": 1,
         "event_id": uuid.uuid4().hex,
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "kind": "stage_contribution",
         "agent": agent,
+        "capability": capability,
         "workflow_id": workflow_id,
         "objective": objective[:2000],
         "response_sha256": hashlib.sha256(response.encode("utf-8")).hexdigest(),
@@ -102,18 +150,14 @@ def record_stage(
             "solo la verificación documentada de esta etapa."
         ),
         "evidence_refs": refs,
+        "evidence_sha256": evidence_sha256,
     }
     append_event(event, path=path)
     return event
 
 
 def record_feedback(*, agent, outcome, reason, evidence_refs, capability="general", path=None):
-    """Registra refuerzo solo cuando existe una referencia de evidencia.
-
-    Refutar una hipótesis, no disponer de pruebas o declarar incertidumbre
-    son resultados neutrales. La penalización requiere evidencia explícita
-    de una conducta incorrecta, no el mero desacuerdo con una hipótesis.
-    """
+    """Registra refuerzo solo si cada referencia apunta a evidencia existente e íntegra."""
     agent = _required(agent, "agent", 128)
     outcome = _required(outcome, "outcome", 128)
     reason = _required(reason, "reason", 2000)
@@ -123,8 +167,11 @@ def record_feedback(*, agent, outcome, reason, evidence_refs, capability="genera
     refs = [_required(ref, "evidence_ref", 500) for ref in evidence_refs]
     if outcome not in REWARDS and outcome not in NEUTRAL_OUTCOMES:
         raise LearningJournalError("Resultado de aprendizaje desconocido.")
-    if outcome in REWARDS and not refs:
-        raise LearningJournalError("El refuerzo requiere referencias de evidencia.")
+    evidence_sha256 = {}
+    if outcome in REWARDS:
+        if not refs:
+            raise LearningJournalError("El refuerzo requiere referencias de evidencia.")
+        evidence_sha256 = _evidence_digests(refs)
     reward = REWARDS.get(outcome, 0)
     event = {
         "schema_version": 1,
@@ -137,15 +184,17 @@ def record_feedback(*, agent, outcome, reason, evidence_refs, capability="genera
         "reward": reward,
         "reason": reason,
         "evidence_refs": refs,
+        "evidence_sha256": evidence_sha256,
         "weights_modified": False,
     }
     append_event(event, path=path)
     return event
 
 
-def recent_lessons(agent, *, limit=3, path=None):
-    """Devuelve aprendizajes recientes y evidenciados para adaptar prompts."""
+def recent_lessons(agent, *, capability="general", limit=3, path=None):
+    """Devuelve lecciones recientes del agente y capacidad con evidencia íntegra."""
     agent = _required(agent, "agent", 128)
+    capability = _required(capability, "capability", 128)
     if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 10:
         raise LearningJournalError("limit debe estar entre 1 y 10.")
     target = _journal_path(path)
@@ -162,18 +211,19 @@ def recent_lessons(agent, *, limit=3, path=None):
                 isinstance(event, dict)
                 and event.get("kind") == "feedback"
                 and event.get("agent") == agent
-                and event.get("evidence_refs")
+                and event.get("capability") == capability
                 and event.get("outcome") in REWARDS
+                and _evidence_still_valid(event)
             ):
                 lessons.append(event)
     return lessons[-limit:]
 
 
-def learning_prompt_context(agent, *, max_chars=1800, path=None):
-    """Construye contexto adaptativo sin convertir experiencias en hechos."""
+def learning_prompt_context(agent, *, capability="general", max_chars=1800, path=None):
+    """Construye contexto adaptativo aislado por agente y capacidad."""
     if isinstance(max_chars, bool) or not isinstance(max_chars, int) or max_chars < 200:
         raise LearningJournalError("max_chars debe ser un entero >= 200.")
-    lessons = recent_lessons(agent, path=path)
+    lessons = recent_lessons(agent, capability=capability, path=path)
     if not lessons:
         return ""
     lines = [
