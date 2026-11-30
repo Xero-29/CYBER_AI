@@ -35,7 +35,7 @@ referencias. Para conceder una recompensa, cada referencia debe ser una ruta
 relativa a un archivo regular existente dentro del repositorio. Se calcula y
 guarda su SHA-256; si el archivo desaparece o cambia, la lección deja de
 inyectarse en prompts. `verified_success` y las contribuciones `verified`
-exigen además un informe JSON con `executed: true` y `status: "passed"`.
+exigen además un informe JSON con `executed: true`, `status: "passed"`, el identificador de experimento, la ruta exacta del informe y el agente responsable.
 No se aceptan rutas absolutas, escapes del repositorio ni enlaces simbólicos.
 
 ## Persistencia y privacidad
