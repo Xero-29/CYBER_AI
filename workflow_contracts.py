@@ -49,6 +49,12 @@ def validate_workflow_definition(workflow: dict[str, Any]) -> list[dict[str, Any
         if not isinstance(objective, str) or not objective.strip():
             raise WorkflowContractError(f"El paso {index} no tiene objetivo válido.")
 
+        capability = step.get("capability", "general")
+        if not isinstance(capability, str) or not capability.strip() or len(capability.strip()) > 128:
+            raise WorkflowContractError(
+                f"Paso {index}: capability debe contener entre 1 y 128 caracteres."
+            )
+
         mode = step.get("mode", workflow_mode)
         if not isinstance(mode, str) or mode not in {"standard", "technical"}:
             raise WorkflowContractError(f"El modo del paso {index} no es válido.")
@@ -90,6 +96,27 @@ def validate_workflow_definition(workflow: dict[str, Any]) -> list[dict[str, Any
                 raise WorkflowContractError(
                     f"Paso {index}: knowledge_min_score debe estar entre 0 y 1."
                 )
+        if "verification" in step:
+            verification = step["verification"]
+            if not isinstance(verification, dict):
+                raise WorkflowContractError(
+                    f"Paso {index}: verification debe ser un objeto."
+                )
+            test_path = verification.get("test_path")
+            hypothesis = verification.get("hypothesis")
+            timeout = verification.get("timeout", 60)
+            if not isinstance(test_path, str) or not test_path.strip():
+                raise WorkflowContractError(
+                    f"Paso {index}: verification.test_path es obligatorio."
+                )
+            if not isinstance(hypothesis, str) or not hypothesis.strip() or len(hypothesis) > 2000:
+                raise WorkflowContractError(
+                    f"Paso {index}: verification.hypothesis debe contener entre 1 y 2000 caracteres."
+                )
+            _positive_integer(
+                timeout, f"Paso {index}: verification.timeout",
+                minimum=1, maximum=120,
+            )
         for boolean_field in ("think", "use_knowledge"):
             if boolean_field in step and not isinstance(step[boolean_field], bool):
                 raise WorkflowContractError(
@@ -102,6 +129,7 @@ def validate_workflow_definition(workflow: dict[str, Any]) -> list[dict[str, Any
             "agent": agent.strip(),
             "objective": objective.strip(),
             "mode": mode,
+            "capability": capability.strip(),
             "required_output_prefix": prefix,
             "required_output_sections": list(sections),
         })
