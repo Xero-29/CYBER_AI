@@ -1,5 +1,7 @@
 """Pruebas del diario de aprendizaje progresivo basado en evidencia."""
 import json
+import os
+import stat
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -158,6 +160,55 @@ class TestProgressiveLearning(unittest.TestCase):
     def test_corrupt_jsonl_lines_are_skipped(self):
         self.path.write_text("{broken json\n", encoding="utf-8")
         self.assertEqual(recent_lessons("NEXO", path=self.path), [])
+
+    def test_existing_journal_permissions_are_restricted_on_append(self):
+        record_stage(
+            agent="NEXO", objective="Primera etapa.", response="Respuesta.",
+            workflow_id="wf-1", path=self.path,
+        )
+        os.chmod(self.path, 0o644)
+        record_stage(
+            agent="NEXO", objective="Segunda etapa.", response="Respuesta.",
+            workflow_id="wf-2", path=self.path,
+        )
+        self.assertEqual(stat.S_IMODE(self.path.stat().st_mode), 0o600)
+
+    def test_reward_rejects_missing_evidence_file(self):
+        with self.assertRaises((LearningJournalError, FileNotFoundError)):
+            record_feedback(
+                agent="NEXO", outcome="verified_success",
+                reason="Prueba aprobada.", evidence_refs=["reports/missing.json"],
+                path=self.path,
+            )
+        self.assertFalse(self.path.exists())
+
+    def test_reward_rejects_report_that_did_not_pass(self):
+        ref = self.write_evidence()
+        (self.project / ref).write_text(
+            '{"executed": true, "status": "failed"}\\n', encoding="utf-8"
+        )
+        with self.assertRaises(LearningJournalError):
+            record_feedback(
+                agent="NEXO", outcome="verified_success",
+                reason="Prueba supuestamente aprobada.", evidence_refs=[ref],
+                path=self.path,
+            )
+
+    def test_lessons_are_isolated_by_capability_and_evidence_integrity(self):
+        ref = self.write_evidence()
+        record_feedback(
+            agent="NEXO", outcome="corrected_after_evidence",
+            reason="Lección de implementación.", evidence_refs=[ref],
+            capability="implementation", path=self.path,
+        )
+        self.assertEqual(recent_lessons("NEXO", path=self.path), [])
+        self.assertEqual(
+            len(recent_lessons("NEXO", capability="implementation", path=self.path)), 1
+        )
+        (self.project / ref).write_text('{"changed": true}\\n', encoding="utf-8")
+        self.assertEqual(
+            recent_lessons("NEXO", capability="implementation", path=self.path), []
+        )
 
 
 if __name__ == "__main__":
