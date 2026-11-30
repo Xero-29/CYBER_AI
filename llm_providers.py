@@ -332,9 +332,9 @@ def _validate_plugin_response(endpoint, result, protocol):
             dimensions.add(len(vector))
         if len(dimensions) != 1:
             raise RuntimeError(f"El plugin {protocol} devolvió dimensiones inconsistentes.")
-    elif endpoint == "api/ps":
+    elif endpoint in {"api/ps", "api/tags"}:
         if not isinstance(result.get("models"), list):
-            raise RuntimeError(f"El plugin {protocol} no cumple el contrato de catálogo.")
+            raise RuntimeError(f"El proveedor {protocol} no cumple el contrato de catálogo.")
     else:
         raise ValueError(f"Endpoint no admitido para plugins: {endpoint}")
     return result
@@ -353,7 +353,10 @@ def request(provider, endpoint, payload=None, timeout=600):
         base = str(provider.get("base_url", "")).rstrip("/")
         if not base:
             raise ValueError("base_url es obligatorio para Ollama.")
-        result = _http_json(base + "/" + endpoint, request_payload, timeout=timeout)
+        # Ollama expone los catálogos mediante GET; los endpoints con cuerpo
+        # (chat y embeddings) se mantienen en POST.
+        transport_payload = None if endpoint in {"api/tags", "api/ps"} else request_payload
+        result = _http_json(base + "/" + endpoint, transport_payload, timeout=timeout)
     elif protocol == "openai":
         result = _openai_request(provider, endpoint, request_payload, timeout)
     elif protocol == "anthropic":
