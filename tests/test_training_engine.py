@@ -1,6 +1,10 @@
+import tempfile
 import unittest
-from training_engine import _split_examples, preflight
-from training_control import set_training
+from pathlib import Path
+from unittest.mock import patch
+
+import training_engine
+from training_engine import _split_examples
 
 
 class TrainingEngineTests(unittest.TestCase):
@@ -14,9 +18,13 @@ class TrainingEngineTests(unittest.TestCase):
         self.assertEqual(set.union(*groups), {item["id"] for item in examples})
 
     def test_training_engine_refuses_when_disabled(self):
-        with self.assertRaises(PermissionError):
-            from training_engine import train
-            train(model_path="missing-model", config_path="config/training.json")
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(training_engine, "TRAINING_RUN_LOG", Path(directory) / "runs.jsonl"):
+                with self.assertRaises(PermissionError):
+                    training_engine.train(
+                        model_path="missing-model",
+                        config_path="config/training.json",
+                    )
 
 
 if __name__ == "__main__":
