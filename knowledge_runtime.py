@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Control por partes y generación del índice verificable de conocimiento.
 
-Todos los trabajos costosos están apagados por defecto. Se ejecuta una sola
-operación pesada a la vez; no inicia modelos ni descarga nada por sí solo.
+El ingestor queda disponible desde el inicio, pero permanece inactivo hasta
+recibir una solicitud explícita. No mantiene modelos residentes ni descarga
+nada en segundo plano.
 """
 import argparse
 import hashlib
@@ -20,7 +21,7 @@ INDEX_MD = PROJECT / "KNOWLEDGE_INDEX.md"
 FEATURES = {"library", "ingestor", "index"}
 DEFAULTS = {
     "library": {"enabled": True, "description": "Consulta de biblioteca existente"},
-    "ingestor": {"enabled": False, "description": "Ingesta y descarga bajo demanda"},
+    "ingestor": {"enabled": True, "description": "Disponible; se activa solo ante una solicitud explícita de un agente"},
     "index": {"enabled": True, "description": "Generación/verificación del inventario"},
 }
 LIMITS = {"max_parallel_jobs": 1, "embedding_batch_size": 1,
