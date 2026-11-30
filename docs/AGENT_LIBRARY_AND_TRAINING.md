@@ -37,6 +37,8 @@ python experience_bank.py export
 
 Las experiencias no se entrenan directamente. Se conservan como pendientes hasta que alguien indique `works` o `failed`, aporte evidencia y las apruebe. Un fallo necesita una corrección; el resultado original se conserva como respuesta rechazada para futuros pares de preferencia.
 
+El registro de experiencias es `data/experience_feedback.jsonl`; el historial de entrenamientos (incluidos los fallidos) es `data/training_runs.jsonl`. Los registros son append-only y no se usan como dataset sin curación.
+
 ## Dataset
 
 El dataset inicial está en `datasets/training/examples.jsonl`. Los tres ejemplos iniciales son sintéticos y permanecen en `draft`. Sirven para validar el esquema y mostrar el formato; no son ejemplos expertos ni material entrenable.
