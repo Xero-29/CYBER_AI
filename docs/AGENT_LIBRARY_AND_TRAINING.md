@@ -17,6 +17,14 @@ Estados:
 
 Los tres ejemplos iniciales son sintéticos y permanecen en `draft`. Sirven para validar el esquema y mostrar el formato; no se presentan como ejemplos expertos ni como datos suficientes para entrenar.
 
+Cuando existan ejemplos aprobados, se pueden exportar a JSONL de conversaciones `messages` compatible con pipelines de fine-tuning:
+
+```bash
+python training_dataset.py --export-approved data/training/approved_messages.jsonl
+```
+
+El exportador excluye borradores y rechazados y falla si no hay ejemplos aprobados.
+
 Validación:
 ```bash
 python training_dataset.py
