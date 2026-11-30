@@ -51,12 +51,49 @@ jobs:
             find data -type d -exec chmod 700 {} +
           fi
 
+      - name: Enroll Docker and analysis image in temporary signed allowlist
+        shell: bash
+        run: |
+          set -euo pipefail
+          ALLOWLIST_PATH="$RUNNER_TEMP/cyber-ai-tool-allowlist.json"
+          KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+          CYBER_AI_TOOL_ALLOWLIST_PATH="$ALLOWLIST_PATH" \
+          CYBER_AI_TOOL_ALLOWLIST_HMAC_KEY="$KEY" python - <<'PY'
+          import json
+          import os
+          import shutil
+          from pathlib import Path
+          from binary_integrity import hash_executable
+          from isolated_tool_runner import _docker_image_id
+          from tool_allowlist import sign_tool_allowlist
+
+          docker = shutil.which("docker")
+          if not docker:
+              raise SystemExit("Docker executable missing")
+          image = os.environ.get(
+              "CYBER_AI_ANALYSIS_SANDBOX_IMAGE",
+              "cyber-ai-analysis-sandbox:1.0",
+          )
+          image_id = _docker_image_id(docker, image)
+          manifest = sign_tool_allowlist(
+              {
+                  "docker": {"sha256": hash_executable(docker)["sha256"]},
+                  "yara": {"sha256": image_id},
+                  "tshark": {"sha256": image_id},
+              },
+              os.environ["CYBER_AI_TOOL_ALLOWLIST_HMAC_KEY"].encode("utf-8"),
+          )
+          path = Path(os.environ["CYBER_AI_TOOL_ALLOWLIST_PATH"])
+          path.write_text(json.dumps(manifest), encoding="utf-8")
+          path.chmod(0o600)
+          PY
+          echo "CYBER_AI_TOOL_ALLOWLIST_PATH=$ALLOWLIST_PATH" >> "$GITHUB_ENV"
+          echo "CYBER_AI_TOOL_ALLOWLIST_HMAC_KEY=$KEY" >> "$GITHUB_ENV"
+          echo "CYBER_AI_TOOL_ALLOWLIST_REQUIRED=1" >> "$GITHUB_ENV"
+
       - name: Run complete local verification
         env:
           CYBER_AI_RUN_DOCKER_SANDBOX_TESTS: "1"
-          # CI uses explicit compatibility mode for preflight; runtime defaults
-          # still require a signed allowlist before launching host tools.
-          CYBER_AI_CI_COMPATIBILITY_MODE: "1"
         run: bash verify.sh
 
       - name: Run Ruff inside hardened sandbox
