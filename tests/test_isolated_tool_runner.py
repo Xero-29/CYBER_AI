@@ -88,6 +88,8 @@ class IsolatedToolRunnerTests(unittest.TestCase):
                     return capture(returncode=-9, timed_out=True)
                 if command[1] == "kill":
                     return capture(stdout="b" * 64)
+                if command[1] == "inspect" and command[2] == "--format":
+                    return capture(stdout="false")
                 raise AssertionError(command)
 
             with (
