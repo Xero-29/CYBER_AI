@@ -121,7 +121,8 @@ def append_event(event, path=None):
             flags |= os.O_NOFOLLOW
         descriptor = os.open(target, flags, 0o600)
         try:
-            os.fchmod(descriptor, 0o600)
+            if hasattr(os, "fchmod"):
+                os.fchmod(descriptor, 0o600)
             written = os.write(descriptor, encoded)
             if written != len(encoded):
                 raise OSError("Escritura incompleta del registro de aprendizaje.")
