@@ -920,9 +920,8 @@ def record_stage_verification_feedback(agent, verification_result):
     if status == "passed":
         experiment_id = verification_result.get("experiment_id")
         try:
-            report_path = progressive_learning.PROJECT / evidence_ref
-            report = json.loads(report_path.read_text(encoding="utf-8"))
-        except (OSError, UnicodeError, json.JSONDecodeError):
+            report = progressive_learning.read_verified_report(evidence_ref)
+        except (OSError, ValueError, UnicodeError, json.JSONDecodeError):
             return None
         if (
             not isinstance(experiment_id, str)
