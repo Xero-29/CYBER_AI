@@ -147,7 +147,7 @@ def ingest_source(source_id):
     job = runtime.exclusive_job()
     try:
         from knowledge_registry import (
-            register_resource, update_version_provenance,
+            register_resource, resource_inventory, update_version_provenance,
             update_resource_classification, update_resource_processing_status,
         )
         from knowledge_ingest import ingest_document
@@ -197,8 +197,11 @@ def ingest_source(source_id):
                 reason="Fuente externa validada en catálogo; clasificación provisional.",
             )
             if resource["status"] == "unchanged":
-                return {"status": "already_registered", "source_id": source_id,
-                        "sha256": digest, "resource_id": resource["resource_id"]}
+                previous = next((row for row in resource_inventory()
+                                 if row["resource_id"] == resource["resource_id"]), None)
+                if previous and previous["processing_status"] == "completed":
+                    return {"status": "already_registered", "source_id": source_id,
+                            "sha256": digest, "resource_id": resource["resource_id"]}
             update_resource_processing_status(resource["resource_id"], "processing")
             result = ingest_document(
                 path, title=item["title"],
