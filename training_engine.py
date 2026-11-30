@@ -35,9 +35,11 @@ def _sha256(path):
 
 
 def _model_parameter_estimate(config):
-    hidden = getattr(config, "hidden_size", None)
-    layers = getattr(config, "num_hidden_layers", None)
-    intermediate = getattr(config, "intermediate_size", None)
+    hidden = getattr(config, "hidden_size", None) or getattr(config, "n_embd", None)
+    layers = getattr(config, "num_hidden_layers", None) or getattr(config, "n_layer", None)
+    intermediate = (getattr(config, "intermediate_size", None)
+                    or getattr(config, "n_inner", None)
+                    or (4 * hidden if isinstance(hidden, int) else None))
     vocab = getattr(config, "vocab_size", None)
     if not all(isinstance(value, int) and value > 0 for value in (hidden, layers, intermediate, vocab)):
         return None
@@ -392,16 +394,19 @@ def train(*, model_path, output_dir=None, config_path=CONFIG_PATH, dataset_path=
         })
         return result
     except Exception as error:
-        _record_training_run({
-            "schema": "cyber-ai-training-run-event-v1",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "started_at": started,
-            "status": "failed",
-            "backend": "huggingface_transformers_peft_lora",
-            "model_path": str(model_path),
-            "error_type": type(error).__name__,
-            "error": str(error)[:2000],
-        })
+        try:
+            _record_training_run({
+                "schema": "cyber-ai-training-run-event-v1",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "started_at": started,
+                "status": "failed",
+                "backend": "huggingface_transformers_peft_lora",
+                "model_path": str(model_path),
+                "error_type": type(error).__name__,
+                "error": str(error)[:2000],
+            })
+        except OSError:
+            pass
         raise
 
 
