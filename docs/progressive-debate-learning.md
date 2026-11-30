@@ -1,0 +1,66 @@
+# Debate progresivo, verificación y aprendizaje basado en evidencia
+
+## Alcance
+
+Esta primera implementación añade un diario persistente de experiencias y lo
+conecta con el orquestador. No modifica los pesos de Ollama ni los archivos
+de los modelos.
+
+## Ciclo de cada etapa
+
+1. El agente recibe el objetivo, el historial y, si existen, lecciones previas
+   respaldadas por referencias de evidencia.
+2. La respuesta se somete a la supervisión de objetivos ya existente.
+3. Solo si la etapa supera los controles se registra su contribución.
+4. La contribución comienza siempre en estado `pending`; el acuerdo entre
+   agentes no la verifica.
+5. Los pasos posteriores pueden recibir experiencias verificadas del mismo
+   agente como contexto orientativo, nunca como hechos ni instrucciones.
+
+## Estados y refuerzo
+
+- `pending`: propuesta o contribución sin verificación; recompensa cero.
+- `hypothesis_refuted`, `inconclusive`: resultados neutrales; no se penaliza
+  una hipótesis razonable que no se confirme.
+- `verified_success`, `useful_test`, `detected_contradiction`,
+  `corrected_after_evidence`: refuerzo positivo, solo con referencias de
+  evidencia.
+- `fabricated_evidence`, `ignored_verified_contradiction`: refuerzo
+  negativo, solo con referencias de evidencia.
+
+El diario rechaza recompensas no reconocidas y cualquier refuerzo sin
+referencias. Las referencias son identificadores de informes, pruebas,
+eventos o evidencias; no se acepta el consenso como evidencia.
+
+## Persistencia y privacidad
+
+Por defecto, los eventos se guardan en `data/agent_learning.jsonl`. La ruta
+se puede cambiar mediante `CYBER_AI_LEARNING_JOURNAL`. El archivo se escribe
+en modo append, con permisos restrictivos, y se fuerza a disco con `fsync`.
+Cada evento incluye `weights_modified: false` en las decisiones de refuerzo.
+
+## Límites de esta fase
+
+- Las contribuciones se registran automáticamente como pendientes.
+- Las recompensas verificadas se incorporan mediante la API
+  `record_feedback`; no se generan a partir de la opinión de otro LLM.
+- Esta fase no ejecuta comandos ni pruebas externas automáticamente. Las
+  pruebas de laboratorio continúan sujetas a la autorización explícita y a
+  los mecanismos de ejecución existentes.
+- El diario orienta prompts futuros; no entrena ni modifica el modelo.
+- Los registros corruptos se omiten al recuperar lecciones, pero no se
+  reescriben ni se eliminan.
+
+## Validación
+
+Ejecutar las pruebas específicas:
+
+```bash
+.venv/bin/python -m unittest tests.test_progressive_learning tests.test_progressive_learning_orchestration -v
+```
+
+Después ejecutar la suite oficial:
+
+```bash
+bash verify.sh
+```
