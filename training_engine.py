@@ -367,7 +367,7 @@ def _record_training_run(record):
         fd = os.open(TRAINING_RUN_LOG, os.O_CREAT | os.O_APPEND | os.O_WRONLY |
                      getattr(os, "O_NOFOLLOW", 0), 0o600)
         with os.fdopen(fd, "a", encoding="utf-8") as stream:
-            stream.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\\n")
+            stream.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
             stream.flush()
             os.fsync(stream.fileno())
         fcntl.flock(lock, fcntl.LOCK_UN)
