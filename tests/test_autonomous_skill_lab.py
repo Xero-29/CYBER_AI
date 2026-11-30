@@ -128,8 +128,26 @@ class AutonomousSkillLabTests(unittest.TestCase):
         self.assertEqual(body["keep_alive"], 0)
         self.assertEqual(body["format"], "json")
         self.assertTrue(body["stream"])
-        self.assertEqual(body["options"]["num_predict"], -1)
+        self.assertEqual(body["options"]["num_predict"], lab.DEFAULT_MAX_TOKENS)
         self.assertNotIn("think", body)
+
+    def test_ollama_chat_enforces_token_budget_and_total_deadline(self):
+        event = json.dumps({"message": {"content": "{}"}, "done": False}).encode() + b"\\n"
+        with patch.object(lab.urllib.request, "urlopen") as open_url:
+            open_url.return_value.__enter__.return_value.__iter__.return_value = iter([event])
+            self.assertEqual(lab.ollama_chat("bounded", [], max_tokens=321), "{}")
+        body = json.loads(open_url.call_args.args[0].data.decode())
+        self.assertEqual(body["options"]["num_predict"], 321)
+
+        with patch.object(lab.urllib.request, "urlopen") as open_url, \\
+             patch.object(lab.time, "monotonic", side_effect=[0.0, 2.0]):
+            open_url.return_value.__enter__.return_value.__iter__.return_value = iter([event])
+            with self.assertRaisesRegex(lab.LabError, "límite total"):
+                lab.ollama_chat("slow", [], timeout=1)
+
+    def test_detects_three_identical_output_blocks(self):
+        self.assertTrue(lab._has_repeated_suffix("R" * (lab.REPETITION_WINDOW * 3)))
+        self.assertFalse(lab._has_repeated_suffix("R" * (lab.REPETITION_WINDOW * 2)))
 
     def test_ollama_chat_sets_think_only_when_requested(self):
         events = [json.dumps({"message": {"content": "{}"}, "done": False}).encode() + b"\n",
