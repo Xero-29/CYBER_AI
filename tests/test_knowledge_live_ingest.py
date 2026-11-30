@@ -284,3 +284,92 @@ def test_pinned_https_transport_performs_real_tls_and_checks_hostname(
         server.shutdown()
         server.server_close()
         thread.join(timeout=5)
+
+
+def _stub_agent_resolution(monkeypatch, *, enabled=True):
+    import model_memory_manager
+
+    monkeypatch.setattr(model_memory_manager, "load_config", lambda: {})
+    monkeypatch.setattr(
+        model_memory_manager, "resolve_agent",
+        lambda target, config: (
+            "Researcher", {"id": "researcher-01", "enabled": enabled}
+        ),
+    )
+
+
+def test_agent_request_writes_valid_jsonl_events_on_success(monkeypatch, tmp_path):
+    import json
+
+    _stub_agent_resolution(monkeypatch)
+    monkeypatch.setattr(live, "REQUEST_LOG", tmp_path / "requests.jsonl")
+    monkeypatch.setattr(
+        live, "ingest_source", lambda source_id: {
+            "status": "ingested", "source_id": source_id,
+        },
+    )
+
+    result = live.request_from_agent(
+        "Researcher", "sample-001", "Necesario para validar el aviso",
+    )
+
+    lines = live.REQUEST_LOG.read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 2
+    events = [json.loads(line) for line in lines]
+    assert [event["status"] for event in events] == ["requested", "ingested"]
+    assert all(event["source_id"] == "sample-001" for event in events)
+    assert result["status"] == "ingested"
+
+
+def test_agent_request_records_failure_and_reraises(monkeypatch, tmp_path):
+    import json
+
+    _stub_agent_resolution(monkeypatch)
+    monkeypatch.setattr(live, "REQUEST_LOG", tmp_path / "requests.jsonl")
+
+    def fail_ingestion(source_id):
+        raise ValueError("La fuente no superó la validación")
+
+    monkeypatch.setattr(live, "ingest_source", fail_ingestion)
+
+    with pytest.raises(ValueError, match="no superó la validación"):
+        live.request_from_agent(
+            "Researcher", "sample-001", "Necesario para validar el aviso",
+        )
+
+    lines = live.REQUEST_LOG.read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 2
+    requested, failed = [json.loads(line) for line in lines]
+    assert requested["status"] == "requested"
+    assert failed["status"] == "failed"
+    assert failed["error_type"] == "ValueError"
+    assert failed["error"] == "La fuente no superó la validación"
+    assert failed["completed_at"]
+
+
+def test_agent_request_rejects_disabled_agent_without_logging(monkeypatch, tmp_path):
+    _stub_agent_resolution(monkeypatch, enabled=False)
+    log_path = tmp_path / "requests.jsonl"
+    monkeypatch.setattr(live, "REQUEST_LOG", log_path)
+    monkeypatch.setattr(
+        live, "ingest_source",
+        lambda source_id: pytest.fail("No debe iniciar la ingesta"),
+    )
+
+    with pytest.raises(RuntimeError, match="deshabilitado"):
+        live.request_from_agent(
+            "Researcher", "sample-001", "Necesario para validar el aviso",
+        )
+
+    assert not log_path.exists()
+
+
+def test_agent_request_rejects_short_reason_without_logging(monkeypatch, tmp_path):
+    _stub_agent_resolution(monkeypatch)
+    log_path = tmp_path / "requests.jsonl"
+    monkeypatch.setattr(live, "REQUEST_LOG", log_path)
+
+    with pytest.raises(ValueError, match="al menos 8 caracteres"):
+        live.request_from_agent("Researcher", "sample-001", "corto")
+
+    assert not log_path.exists()
