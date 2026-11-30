@@ -1307,7 +1307,7 @@ def execute_workflow(
                         "response": (
                             "RESULTADO DE VERIFICACIÓN DE ESTA ETAPA. "
                             "Interpreta el resultado dentro del alcance del test; "
-                            "un test fallido no demuestra por sí solo una vulnerabilidad.\\n"
+                            "un test fallido no demuestra por sí solo una vulnerabilidad.\n"
                             + json.dumps(verification_result, ensure_ascii=False, indent=2)
                         ),
                     })
