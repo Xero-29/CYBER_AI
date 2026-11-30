@@ -151,6 +151,7 @@ def record_stage(
         if not refs:
             raise LearningJournalError("Una contribución verificada requiere evidencia.")
         evidence_sha256 = _evidence_digests(refs)
+        _validate_verified_reports(refs)
     event = {
         "schema_version": 1,
         "event_id": uuid.uuid4().hex,
