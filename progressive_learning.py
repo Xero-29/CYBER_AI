@@ -67,9 +67,10 @@ def _evidence_digests(evidence_refs):
             resolved.relative_to(root)
         except ValueError as error:
             raise LearningJournalError("La evidencia está fuera del proyecto.") from error
-        if not resolved.is_file() or resolved.is_symlink():
+        file_stat = resolved.stat()
+        if not stat.S_ISREG(file_stat.st_mode):
             raise LearningJournalError("La evidencia debe ser un archivo regular, no un enlace.")
-        if resolved.stat().st_size > MAX_EVIDENCE_BYTES:
+        if file_stat.st_size > MAX_EVIDENCE_BYTES:
             raise LearningJournalError("El archivo de evidencia supera 2 MiB.")
         digest = hashlib.sha256()
         with resolved.open("rb") as stream:
@@ -91,7 +92,7 @@ def _validate_verified_reports(evidence_refs):
             report = json.loads(target.read_text(encoding="utf-8"))
         except (OSError, UnicodeError, json.JSONDecodeError) as error:
             raise LearningJournalError("El informe de verificación no es JSON legible.") from error
-        if not isinstance(report, dict) or report.get("executed") is not True or report.get("status") != "passed":
+        if (\n            not isinstance(report, dict)\n            or report.get("executed") is not True\n            or report.get("status") != "passed"\n            or report.get("report_path") != ref\n            or not isinstance(report.get("experiment_id"), str)\n            or not report["experiment_id"].strip()\n        ):
             raise LearningJournalError("El informe no acredita una ejecución aprobada.")
 
 
