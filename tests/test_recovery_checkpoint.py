@@ -10,6 +10,7 @@ from recovery_checkpoint import (
     RecoveryCheckpointError,
     checkpoint_before_unload,
     load_recovery_checkpoint,
+    mark_active_model_dirty,
     register_active_model,
     save_recovery_checkpoint,
     unregister_active_model,
@@ -91,6 +92,17 @@ class RecoveryCheckpointTests(unittest.TestCase):
             checkpoint_before_unload(["target:model"], "target:model", root=self.root),
             [],
         )
+
+    def test_dirty_model_is_not_unloaded_after_uncheckpointed_generation(self):
+        saved = save_recovery_checkpoint("task-001", payload(), root=self.root)
+        register_active_model("qwen:test", "task-001", saved["sha256"], root=self.root)
+        mark_active_model_dirty("qwen:test", "task-001", root=self.root)
+        with self.assertRaises(RecoveryCheckpointError):
+            checkpoint_before_unload(["qwen:test"], "target:model", root=self.root)
+
+    def test_generation_cannot_be_marked_dirty_without_a_valid_checkpoint(self):
+        with self.assertRaises(RecoveryCheckpointError):
+            mark_active_model_dirty("qwen:test", "task-001", root=self.root)
 
     def test_registry_hash_mismatch_blocks_unload(self):
         saved = save_recovery_checkpoint("task-001", payload(), root=self.root)
