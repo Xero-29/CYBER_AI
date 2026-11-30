@@ -87,6 +87,31 @@ Solo se consideran adaptadores locales registrados; los que requieren red o aisl
 
 Los adaptadores host usan `HOME`/temporales efímeros y un entorno mínimo que no hereda las variables secretas del proceso invocador. Aun así comparten el UID y el acceso al sistema de archivos del usuario; no equivalen a un sandbox ni imponen aislamiento de red. Para objetivos no confiables utiliza el runner Docker y recuerda que Docker comparte el kernel.
 
+## Biblioteca compartida y entrenamiento controlado
+
+Los agentes recuperan conocimiento compartido por defecto; el orquestador permite desactivarlo por etapa. Consulta [docs/AGENT_LIBRARY_AND_TRAINING.md](docs/AGENT_LIBRARY_AND_TRAINING.md).
+
+El dataset inicial contiene ejemplos sintéticos en estado `draft`; no son todavía material aprobado para entrenar. Valídalo con:
+
+```bash
+python training_dataset.py
+python training_control.py --status
+```
+
+Todos los modos de entrenamiento están apagados por defecto. Para habilitar explícitamente solo el fine-tuning supervisado:
+
+```bash
+python training_control.py --enable --mode supervised_finetuning
+```
+
+Para apagar globalmente todos los entrenamientos:
+
+```bash
+python training_control.py --disable
+```
+
+Estos interruptores son una barrera de autorización; no implican que exista un motor de fine-tuning integrado ni modifican los pesos de los modelos.
+
 ## Ejecutar agentes LLM locales
 
 1. Instala Ollama siguiendo su documentación oficial y arranca el servicio.
