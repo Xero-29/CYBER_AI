@@ -101,6 +101,22 @@ def test_dns_resolution_pins_only_public_addresses(monkeypatch):
     )
 
 
+
+
+def test_dns_resolution_rejects_mixed_public_and_private_answers(monkeypatch):
+    import socket
+
+    monkeypatch.setattr(
+        socket, "getaddrinfo",
+        lambda *args, **kwargs: [
+            _dns_record("93.184.216.34"),
+            _dns_record("192.168.1.10"),
+        ],
+    )
+    with pytest.raises(ValueError, match="no pública"):
+        live._resolve_public_addresses("docs.example.org")
+
+
 def test_download_fails_closed_without_proxy_by_default(monkeypatch, tmp_path):
     from urllib.parse import urlsplit
 
@@ -190,3 +206,84 @@ def test_direct_egress_disables_environment_proxies_and_blocks_redirects(
     assert size == len(payload)
     assert mime == "application/pdf"
     assert destination.read_bytes() == payload
+
+
+
+def test_pinned_https_transport_performs_real_tls_and_checks_hostname(
+    monkeypatch, tmp_path
+):
+    import shutil
+    import socket
+    import ssl
+    import subprocess
+    import threading
+    import urllib.error
+    import urllib.request
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    openssl = shutil.which("openssl")
+    if openssl is None:
+        pytest.skip("openssl no está disponible para generar el certificado TLS de prueba")
+
+    cert_path = tmp_path / "server-cert.pem"
+    key_path = tmp_path / "server-key.pem"
+    subprocess.run(
+        [
+            openssl, "req", "-x509", "-newkey", "rsa:2048", "-nodes",
+            "-keyout", str(key_path), "-out", str(cert_path), "-days", "2",
+            "-subj", "/CN=docs.example.org",
+            "-addext", "subjectAltName=DNS:docs.example.org",
+        ],
+        check=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        timeout=20,
+    )
+
+    server_names = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            body = b"verified-tls-transport"
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server_context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    server_context.load_cert_chain(certfile=str(cert_path), keyfile=str(key_path))
+    server_context.set_servername_callback(
+        lambda sock, server_name, context: server_names.append(server_name)
+    )
+    server.socket = server_context.wrap_socket(server.socket, server_side=True)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    try:
+        client_context = ssl.create_default_context(cafile=str(cert_path))
+        monkeypatch.setattr(live.ssl, "create_default_context", lambda: client_context)
+        handler = live._pinned_https_handler(("127.0.0.1",))
+        opener = urllib.request.build_opener(
+            urllib.request.ProxyHandler({}), handler, live.NoRedirect()
+        )
+        port = server.server_address[1]
+
+        with opener.open(f"https://docs.example.org:{port}/health", timeout=5) as response:
+            assert response.status == 200
+            assert response.read() == b"verified-tls-transport"
+
+        assert server_names[0] == "docs.example.org"
+
+        with pytest.raises(urllib.error.URLError) as error:
+            opener.open(f"https://wrong.example.org:{port}/health", timeout=5)
+        assert isinstance(error.value.reason, ssl.SSLCertVerificationError)
+        assert server_names[-1] == "wrong.example.org"
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
