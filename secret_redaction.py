@@ -3,13 +3,16 @@ import re
 
 
 SECRET_FIELD = re.compile(
-    r"(?:api[_-]?key|client[_-]?secret|access[_-]?key|access[_-]?token|refresh[_-]?token|token|"
-    r"authorization|password|passwd|secret|credential|private[_-]?key|cookie|"
-    r"set[_-]?cookie|session[_-]?(?:id|token|key)|hmac[_-]?key|"
-    r"signing[_-]?key|encryption[_-]?key|signature|\bsig\b|"
-    r"aws[_-]?access[_-]?key[_-]?id|access[_-]?key[_-]?id)",
+    r"^(?:api[_-]?key|apikey|client[_-]?secret|clientsecret|access[_-]?key|accesskey|"
+    r"access[_-]?token|accesstoken|refresh[_-]?token|refreshtoken|token|"
+    r"authorization|password|passwd|secret|credential|private[_-]?key|privatekey|"
+    r"cookie|set[_-]?cookie|setcookie|session[_-]?(?:id|token|key)|"
+    r"session(?:id|token|key)|hmac[_-]?key|hmackey|signing[_-]?key|signingkey|"
+    r"encryption[_-]?key|encryptionkey|signature|sig|"
+    r"aws[_-]?access[_-]?key[_-]?id|awsaccesskeyid|access[_-]?key[_-]?id|accesskeyid)$",
     re.IGNORECASE,
 )
+
 SECRET_ASSIGNMENT = re.compile(
     r'''(?i)(["']?(?:api[_-]?key|access[_-]?key|access[_-]?token|refresh[_-]?token|token|password|'''
     r'''passwd|secret|client[_-]?secret|authorization|credential|private[_-]?key|cookie|'''
