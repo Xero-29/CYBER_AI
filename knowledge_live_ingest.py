@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Descarga e ingesta bajo demanda desde un catálogo curado y con gateway obligatorio.
+"""Descarga e ingesta bajo demanda desde un catálogo curado y con salida restringida.
 
 No rastrea la web, no sigue redirecciones y no descarga fuentes no aprobadas.
 """
