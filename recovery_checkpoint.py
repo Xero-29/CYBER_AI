@@ -11,15 +11,16 @@ import hmac
 import json
 import os
 import re
-import stat
-import tempfile
 from pathlib import Path
 from typing import Any
+
+from safe_io import SafeWriteError, atomic_write_text, ensure_private_directory, read_regular_file
 
 PROJECT = Path(__file__).resolve().parent
 DEFAULT_ROOT = PROJECT / "data" / "recovery_checkpoints"
 SCHEMA = "cyber-ai-recovery-checkpoint-v1"
 REGISTRY_SCHEMA = "cyber-ai-active-model-registry-v1"
+MAX_CHECKPOINT_BYTES = 64 * 1024 * 1024
 _TASK_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 _REQUIRED_FIELDS = {
     "task_id", "objective", "context", "messages", "plan", "decisions",
@@ -34,29 +35,12 @@ class RecoveryCheckpointError(RuntimeError):
 def _root_path(root: str | os.PathLike[str] | None) -> Path:
     path = Path(root) if root is not None else DEFAULT_ROOT
     path = Path(os.path.abspath(os.fspath(path)))
-    # Do not allow a checkpoint path to traverse an existing symlink.
-    for item in (path, *path.parents):
-        try:
-            info = item.lstat()
-        except FileNotFoundError:
-            continue
-        except OSError as error:
-            raise RecoveryCheckpointError("No se pudo inspeccionar el directorio de checkpoints.") from error
-        if stat.S_ISLNK(info.st_mode) or not stat.S_ISDIR(info.st_mode):
-            raise RecoveryCheckpointError("La ruta de checkpoints contiene un componente inseguro.")
     try:
-        path.mkdir(parents=True, exist_ok=True, mode=0o700)
-        if path.is_symlink() or not path.is_dir():
-            raise RecoveryCheckpointError("El directorio de checkpoints no es seguro.")
-        if os.name == "posix":
-            os.chmod(path, 0o700)
-            if stat.S_IMODE(path.stat(follow_symlinks=False).st_mode) != 0o700:
-                raise RecoveryCheckpointError("No se pudieron restringir los permisos del directorio.")
-    except RecoveryCheckpointError:
-        raise
-    except OSError as error:
-        raise RecoveryCheckpointError("No se pudo preparar el directorio privado de checkpoints.") from error
-    return path
+        return ensure_private_directory(path, create=True)
+    except SafeWriteError as error:
+        raise RecoveryCheckpointError(
+            "La ruta de checkpoints no cumple las condiciones de almacenamiento privado."
+        ) from error
 
 
 def _validate_task_id(task_id: str) -> str:
@@ -76,84 +60,34 @@ def _canonical_json(value: Any) -> bytes:
 
 
 def _atomic_write(path: Path, content: bytes) -> None:
-    if path.parent.is_symlink():
-        raise RecoveryCheckpointError("El directorio de destino no puede ser un enlace simbólico.")
+    if len(content) > MAX_CHECKPOINT_BYTES:
+        raise RecoveryCheckpointError("El checkpoint supera el límite máximo de almacenamiento.")
     try:
-        existing = path.lstat()
-    except FileNotFoundError:
-        existing = None
-    except OSError as error:
-        raise RecoveryCheckpointError("No se pudo inspeccionar el checkpoint existente.") from error
-    if existing is not None and (
-        stat.S_ISLNK(existing.st_mode)
-        or not stat.S_ISREG(existing.st_mode)
-        or existing.st_nlink != 1
-    ):
-        raise RecoveryCheckpointError("El destino debe ser un archivo regular sin enlaces.")
-
-    descriptor = -1
-    temporary = None
-    try:
-        descriptor, temporary = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
-        if os.name == "posix":
-            os.fchmod(descriptor, 0o600)
-        with os.fdopen(descriptor, "wb") as stream:
-            descriptor = -1
-            stream.write(content)
-            stream.flush()
-            os.fsync(stream.fileno())
-        # Recheck the destination immediately before replacement.
-        try:
-            current = path.lstat()
-        except FileNotFoundError:
-            current = None
-        if current is not None and (
-            stat.S_ISLNK(current.st_mode)
-            or not stat.S_ISREG(current.st_mode)
-            or current.st_nlink != 1
-        ):
-            raise RecoveryCheckpointError("El destino cambió durante la escritura.")
-        os.replace(temporary, path)
-        temporary = None
-        if os.name == "posix":
-            directory_fd = os.open(path.parent, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
-            try:
-                os.fsync(directory_fd)
-            finally:
-                os.close(directory_fd)
-        if path.read_bytes() != content:
-            raise RecoveryCheckpointError("La verificación posterior a la escritura no coincide.")
-        if os.name == "posix" and stat.S_IMODE(path.stat(follow_symlinks=False).st_mode) != 0o600:
-            raise RecoveryCheckpointError("El checkpoint no conserva permisos privados.")
+        atomic_write_text(
+            path,
+            content.decode("utf-8"),
+            mode=0o600,
+            create_parents=False,
+        )
+        if read_regular_file(path, max_bytes=MAX_CHECKPOINT_BYTES) != content:
+            raise RecoveryCheckpointError(
+                "La verificación posterior a la escritura no coincide."
+            )
     except RecoveryCheckpointError:
         raise
-    except OSError as error:
-        raise RecoveryCheckpointError("No se pudo escribir y sincronizar el checkpoint.") from error
-    finally:
-        if descriptor >= 0:
-            os.close(descriptor)
-        if temporary:
-            try:
-                os.unlink(temporary)
-            except OSError:
-                pass
+    except SafeWriteError as error:
+        raise RecoveryCheckpointError(
+            "No se pudo escribir y sincronizar el checkpoint de forma segura."
+        ) from error
 
 
 def _read_regular_file(path: Path) -> bytes:
     try:
-        info = path.lstat()
-    except OSError as error:
-        raise RecoveryCheckpointError("No existe un checkpoint legible para el modelo activo.") from error
-    if (
-        stat.S_ISLNK(info.st_mode)
-        or not stat.S_ISREG(info.st_mode)
-        or info.st_nlink != 1
-    ):
-        raise RecoveryCheckpointError("El checkpoint no es un archivo regular privado.")
-    try:
-        return path.read_bytes()
-    except OSError as error:
-        raise RecoveryCheckpointError("No se pudo leer el checkpoint persistido.") from error
+        return read_regular_file(path, max_bytes=MAX_CHECKPOINT_BYTES)
+    except SafeWriteError as error:
+        raise RecoveryCheckpointError(
+            "No existe un checkpoint legible, regular y privado para el modelo activo."
+        ) from error
 
 
 def save_recovery_checkpoint(
