@@ -8,6 +8,7 @@ import hashlib
 import ipaddress
 import json
 import os
+import re
 import shutil
 import tempfile
 import time
@@ -42,6 +43,9 @@ def _load_catalog():
     ids = [item.get("id") for item in sources if isinstance(item, dict)]
     if len(ids) != len(sources) or len(ids) != len(set(ids)):
         raise ValueError("El catálogo contiene entradas inválidas o IDs duplicados.")
+    if any(not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", value)
+           for value in ids):
+        raise ValueError("Los IDs del catálogo deben ser identificadores simples de hasta 64 caracteres.")
     return sources
 
 
@@ -51,8 +55,9 @@ def _validate_source(item):
     for key in required:
         if not isinstance(item.get(key), str) or not item[key].strip():
             raise ValueError(f"Fuente sin campo obligatorio: {key}")
-    if item["license_status"] != "verified" or item["validation_status"] != "verified":
-        raise ValueError("Fuente bloqueada: licencia y validación deben estar verificadas.")
+    if (item["license_status"] != "verified" or item["validation_status"] != "verified"
+            or item["license"].strip().casefold() in {"unspecified", "unknown", "desconocida"}):
+        raise ValueError("Fuente bloqueada: licencia identificada y validación deben estar verificadas.")
     parsed = urllib.parse.urlsplit(item["url"])
     hosts = item.get("allowed_hosts")
     if (parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password
@@ -130,7 +135,7 @@ def _download(item, parsed, destination, max_bytes):
             os.fsync(output.fileno())
     actual = digest.hexdigest()
     expected = item.get("expected_sha256")
-    if expected and actual.lower() != expected.lower():
+    if actual.lower() != expected.lower():
         destination.unlink(missing_ok=True)
         raise ValueError("SHA-256 descargado no coincide con expected_sha256.")
     if total == 0:
