@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from training_control import load_config, set_training, training_is_allowed
-from training_dataset import load_dataset, dataset_report
+from training_dataset import load_dataset, dataset_report, export_approved_dataset
 
 
 class TrainingControlTests(unittest.TestCase):
@@ -35,6 +35,25 @@ class TrainingControlTests(unittest.TestCase):
             set_training(enabled=False, path=path)
             self.assertFalse(training_is_allowed("supervised_finetuning", path))
             self.assertFalse(load_config(path)["master_enabled"])
+
+    def test_export_requires_approved_examples_and_strips_metadata(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "examples.jsonl"
+            destination = Path(directory) / "provider.jsonl"
+            examples = load_dataset()
+            with self.assertRaises(ValueError):
+                export_approved_dataset(source=Path(__file__).resolve().parents[1] / "datasets" / "training" / "examples.jsonl",
+                                        destination=destination)
+            examples[0]["quality_status"] = "approved"
+            source.write_text(
+                "\\n".join(json.dumps(item, ensure_ascii=False) for item in examples) + "\\n",
+                encoding="utf-8",
+            )
+            result = export_approved_dataset(source, destination)
+            self.assertEqual(result["exported"], 1)
+            exported = json.loads(destination.read_text(encoding="utf-8"))
+            self.assertEqual(set(exported), {"messages"})
+            self.assertEqual(exported["messages"], examples[0]["messages"])
 
     def test_unknown_mode_rejected(self):
         with self.assertRaises(ValueError):
