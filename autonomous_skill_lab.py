@@ -25,7 +25,10 @@ ROOT = Path(__file__).resolve().parent
 DEFAULT_IMAGE = "cyber-ai-rust-skill-lab:local"
 ALLOWED_FILES = {"Cargo.toml", "src/main.rs", "src/lib.rs"}
 MAX_FILE_BYTES = 64 * 1024
+MAX_RESPONSE_CHARS = 256 * 1024
+DEFAULT_MAX_TOKENS = 2048
 MAX_ROUNDS = 3
+REPETITION_WINDOW = 1024
 
 
 class LabError(RuntimeError):
@@ -48,29 +51,49 @@ def _json_object(text):
     return value
 
 
-def ollama_chat(model, messages, *, base_url=None, timeout=180, think=None):
-    """Llama a Ollama local por NDJSON; nunca expone el canal privado de thinking."""
+def _has_repeated_suffix(content, *, window=REPETITION_WINDOW):
+    """Detecta tres bloques consecutivos idénticos de tamaño significativo."""
+    if len(content) < window * 3:
+        return False
+    last = content[-window:]
+    return content[-window * 2:-window] == last and content[-window * 3:-window * 2] == last
+
+
+def ollama_chat(model, messages, *, base_url=None, timeout=180, think=None,
+                max_tokens=DEFAULT_MAX_TOKENS):
+    """Llama a Ollama por NDJSON con límites duros de tiempo, tokens y tamaño."""
+    if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or timeout <= 0:
+        raise LabError("El timeout de Ollama debe ser positivo.")
+    if isinstance(max_tokens, bool) or not isinstance(max_tokens, int) or not 1 <= max_tokens <= 8192:
+        raise LabError("max_tokens debe estar entre 1 y 8192.")
     base = (base_url or os.environ.get("CYBER_AI_OLLAMA_URL", "http://127.0.0.1:11434")).rstrip("/")
     if not re.fullmatch(r"http://(?:127\.0\.0\.1|localhost|\[::1\])(?::\d{1,5})?", base):
         raise LabError("Por seguridad, Ollama debe estar en loopback HTTP.")
     payload = {"model": model, "messages": messages, "stream": True, "keep_alive": 0,
-               "format": "json", "options": {"temperature": 0.1, "num_predict": -1}}
+               "format": "json", "options": {"temperature": 0.1, "num_predict": max_tokens}}
     if think is not None:
         payload["think"] = bool(think)
     request = urllib.request.Request(base + "/api/chat", data=json.dumps(payload).encode("utf-8"),
         headers={"Content-Type": "application/json"}, method="POST")
-    _log(f"Ollama {model}: solicitud iniciada; streaming activo; keep_alive=0 solicita descargar el modelo al terminar.")
+    _log(f"Ollama {model}: solicitud iniciada; límite={timeout:.0f}s; tokens máximos={max_tokens}; streaming activo.")
     started = time.monotonic()
+    deadline = started + timeout
     stop_heartbeat = threading.Event()
+
     def heartbeat():
         while not stop_heartbeat.wait(10):
-            _log(f"Ollama {model}: sigue procesando ({time.monotonic() - started:.0f}s).")
+            _log(f"Ollama {model}: stream activo ({time.monotonic() - started:.0f}s); límite duro {timeout:.0f}s.")
+
     heartbeat_thread = threading.Thread(target=heartbeat, daemon=True)
     heartbeat_thread.start()
-    chunks, done = [], False
+    chunks, done, char_count = [], False, 0
     try:
+        # El timeout de socket limita esperas inactivas; deadline limita también
+        # streams que siguen transmitiendo datos sin terminar.
         with urllib.request.urlopen(request, timeout=timeout) as response:
             for raw_line in response:
+                if time.monotonic() >= deadline:
+                    raise LabError(f"Ollama superó el límite total de {timeout:.0f}s; stream cancelado.")
                 if not raw_line.strip():
                     continue
                 try:
@@ -85,7 +108,13 @@ def ollama_chat(model, messages, *, base_url=None, timeout=180, think=None):
                 if isinstance(message, dict):
                     content = message.get("content")
                     if isinstance(content, str) and content:
+                        char_count += len(content)
+                        if char_count > MAX_RESPONSE_CHARS:
+                            raise LabError(f"Ollama excedió el máximo de {MAX_RESPONSE_CHARS} caracteres; stream cancelado.")
                         chunks.append(content)
+                        accumulated = "".join(chunks)
+                        if _has_repeated_suffix(accumulated):
+                            raise LabError("Ollama generó tres bloques consecutivos idénticos; posible repetición, stream cancelado.")
                         sys.stderr.write(content)
                         sys.stderr.flush()
                 if event.get("done") is True:
@@ -99,7 +128,10 @@ def ollama_chat(model, messages, *, base_url=None, timeout=180, think=None):
         _log(f"Ollama {model}: HTTP {exc.code} tras {time.monotonic() - started:.1f}s.")
         raise LabError(f"Ollama HTTP {exc.code}: {detail}") from exc
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
-        _log(f"Ollama {model}: error tras {time.monotonic() - started:.1f}s.")
+        elapsed = time.monotonic() - started
+        _log(f"Ollama {model}: error tras {elapsed:.1f}s.")
+        if elapsed >= timeout:
+            raise LabError(f"Ollama superó el límite total de {timeout:.0f}s; stream cancelado.") from exc
         raise LabError("No se pudo completar la llamada local a Ollama: " + str(exc)[:500]) from exc
     finally:
         stop_heartbeat.set()
@@ -272,11 +304,11 @@ def run_rust_lab(files, *, image=DEFAULT_IMAGE, timeout=180, docker_bin="docker"
             "network": "disabled",
         }
 
-def _ask_json(model, system, user, *, base_url=None, timeout=180, think=None):
+def _ask_json(model, system, user, *, base_url=None, timeout=180, think=None, max_tokens=DEFAULT_MAX_TOKENS):
     raw = ollama_chat(
         model,
         [{"role": "system", "content": system}, {"role": "user", "content": user}],
-        base_url=base_url, timeout=timeout, think=think,
+        base_url=base_url, timeout=timeout, think=think, max_tokens=max_tokens,
     )
     try:
         return _json_object(raw)
@@ -363,7 +395,7 @@ def run_learning_cycle(task, *, planner_model="qwen3.5:9b",
         "Devuelve JSON con objective, hypothesis, acceptance_criteria y safety_notes. "
         "No incluyas comandos ejecutables. Si el índice es usize, nunca propongas un índice "
         "negativo: usa usize::MAX para probar un índice fuera de rango.",
-        task, base_url=base_url, timeout=timeout, think=True,
+        task, base_url=base_url, timeout=timeout, think=True, max_tokens=768,
     )
     for round_number in range(1, max_rounds + 1):
         _log(f"Fase 2: generación de artefactos, ronda {round_number}/{max_rounds}, modelo {executor_model}.")
@@ -381,7 +413,7 @@ def run_learning_cycle(task, *, planner_model="qwen3.5:9b",
             "fuera de rango; nunca un índice negativo. procedure debe ser una lista de pasos textuales "
             "y expected_result una cadena.",
             json.dumps({"task": task, "plan": plan, "previous_attempts": history, "relevant_skill_candidates": remembered}, ensure_ascii=False),
-            base_url=base_url, timeout=timeout,
+            base_url=base_url, timeout=timeout, max_tokens=2048,
         )
         try:
             if not isinstance(execution, dict):
@@ -417,7 +449,7 @@ def run_learning_cycle(task, *, planner_model="qwen3.5:9b",
                 "sin inventar evidencia y revisa la hipótesis o el diseño. Devuelve el mismo esquema "
                 "JSON. No propongas comandos ejecutables.",
                 json.dumps({"task": task, "previous_plan": plan, "attempts": history}, ensure_ascii=False),
-                base_url=base_url, timeout=timeout, think=True,
+                base_url=base_url, timeout=timeout, think=True, max_tokens=768,
             )
 
     passed = bool(history and history[-1]["evidence"].get("status") == "passed")
@@ -474,7 +506,17 @@ def main(argv=None):
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0 if result["status"] == "passed" else 1
     except (LabError, OSError, ValueError) as exc:
-        print(json.dumps({"status": "inconclusive", "error": str(exc)}, ensure_ascii=False, indent=2))
+        failure = {"schema_version": "1.0", "status": "inconclusive", "error": str(exc),
+                   "phase": "runtime_or_model", "created_at": datetime.now(timezone.utc).isoformat()}
+        try:
+            output = ROOT / args.output
+            output.parent.mkdir(parents=True, exist_ok=True)
+            temporary = output.with_name(output.name + ".tmp")
+            temporary.write_text(json.dumps(failure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            os.replace(temporary, output)
+        except OSError as write_error:
+            _log(f"No se pudo persistir el informe de error: {write_error}")
+        print(json.dumps(failure, ensure_ascii=False, indent=2))
         return 2
 
 
