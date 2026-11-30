@@ -44,19 +44,49 @@ Cada evento incluye `weights_modified: false` en las decisiones de refuerzo.
 - Las contribuciones se registran automáticamente como pendientes.
 - Las recompensas verificadas se incorporan mediante la API
   `record_feedback`; no se generan a partir de la opinión de otro LLM.
-- Esta fase no ejecuta comandos ni pruebas externas automáticamente. Las
-  pruebas de laboratorio continúan sujetas a la autorización explícita y a
+- Los flujos pueden declarar un bloque `verification` por etapa con
+  `test_path`, `hypothesis` y `timeout`. Para ejecutarlo durante el flujo
+  se requiere pasar `--verify-each-stage`; sin esa opción no se ejecuta.
+- Los tests se restringen a archivos `test_*.py` dentro de `tests/` mediante
+  el motor de experimentos existente. El resultado queda disponible para
+  los agentes siguientes. Un fallo no se interpreta automáticamente como
+  vulnerabilidad y permanece en el informe hasta que una comprobación
+  posterior del mismo test pase.
+- Las pruebas de laboratorio externas continúan sujetas a autorización y a
   los mecanismos de ejecución existentes.
 - El diario orienta prompts futuros; no entrena ni modifica el modelo.
 - Los registros corruptos se omiten al recuperar lecciones, pero no se
   reescriben ni se eliminan.
+
+## Configurar una verificación por etapa
+
+En un paso de `config/workflows.json`, el bloque opcional tiene esta forma:
+
+```json
+{
+  "verification": {
+    "test_path": "tests/test_regression_example.py",
+    "hypothesis": "La corrección satisface la regresión definida.",
+    "timeout": 60
+  }
+}
+```
+
+El test debe existir en `tests/`. La ejecución se habilita explícitamente:
+
+```bash
+.venv/bin/python cyber_ai.py --workflow investigacion --verify-each-stage "Objetivo"
+```
+
+Si no hay bloque `verification`, el informe indica `not_configured`; no
+inventa ni genera pruebas.
 
 ## Validación
 
 Ejecutar las pruebas específicas:
 
 ```bash
-.venv/bin/python -m unittest tests.test_progressive_learning tests.test_progressive_learning_orchestration -v
+.venv/bin/python -m unittest tests.test_progressive_learning tests.test_progressive_learning_orchestration tests.test_progressive_verification_contract tests.test_progressive_stage_verification -v
 ```
 
 Después ejecutar la suite oficial:
