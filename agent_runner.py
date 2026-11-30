@@ -1330,34 +1330,35 @@ def run_agent(*args, **kwargs):
     try:
         return _run_agent_impl(*args, **kwargs)
     except Exception as execution_error:
-        # Conservar la última versión íntegra del estado, incluso si la
-        # generación falla después de una respuesta parcial.
-        try:
-            saved = load_recovery_checkpoint(invocation_task_id)
-            recovery_payload = saved["payload"]
-            recovery_payload["decisions"]["failure"] = {
-                "type": type(execution_error).__name__,
-                "message": str(execution_error)[:2000],
-            }
-            recovery_payload["decisions"]["checkpoint_status"] = "failed"
-            recovery_payload["metadata"]["status"] = "failed"
-            recovery_payload["pending"] = [
-                "Revisar el error y reanudar la tarea con el mismo task_id."
-            ]
-            updated = save_recovery_checkpoint(
-                invocation_task_id, recovery_payload
-            )
-            if recovery_payload["metadata"].get("provider_protocol") == "ollama":
-                register_active_model(
-                    recovery_payload["metadata"]["model"],
-                    invocation_task_id,
-                    updated["sha256"],
+        # Si existe un checkpoint, conservar la última versión íntegra del
+        # estado. Las tareas antiguas sin checkpoint siguen usando su ledger.
+        if recovery_checkpoint_exists(invocation_task_id):
+            try:
+                saved = load_recovery_checkpoint(invocation_task_id)
+                recovery_payload = saved["payload"]
+                recovery_payload["decisions"]["failure"] = {
+                    "type": type(execution_error).__name__,
+                    "message": str(execution_error)[:2000],
+                }
+                recovery_payload["decisions"]["checkpoint_status"] = "failed"
+                recovery_payload["metadata"]["status"] = "failed"
+                recovery_payload["pending"] = [
+                    "Revisar el error y reanudar la tarea con el mismo task_id."
+                ]
+                updated = save_recovery_checkpoint(
+                    invocation_task_id, recovery_payload
                 )
-        except RecoveryCheckpointError as checkpoint_error:
-            print(
-                f"ERROR: no se pudo verificar el checkpoint de recuperación: {checkpoint_error}",
-                file=sys.stderr,
-            )
+                if recovery_payload["metadata"].get("provider_protocol") == "ollama":
+                    register_active_model(
+                        recovery_payload["metadata"]["model"],
+                        invocation_task_id,
+                        updated["sha256"],
+                    )
+            except RecoveryCheckpointError as checkpoint_error:
+                print(
+                    f"ERROR: no se pudo verificar el checkpoint de recuperación: {checkpoint_error}",
+                    file=sys.stderr,
+                )
         ledger_required = os.environ.get("CYBER_AI_LEDGER_REQUIRED") == "1"
         try:
             config = load_config()
