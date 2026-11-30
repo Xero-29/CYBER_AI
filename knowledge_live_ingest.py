@@ -5,8 +5,10 @@ No rastrea la web, no sigue redirecciones y no descarga fuentes no aprobadas.
 """
 import argparse
 import hashlib
+import ipaddress
 import json
 import os
+import shutil
 import tempfile
 import time
 import urllib.error
@@ -56,6 +58,15 @@ def _validate_source(item):
     if (parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password
             or parsed.port not in (None, 443)):
         raise ValueError("Solo se permiten URLs HTTPS estándar, sin credenciales ni puertos alternativos.")
+    host = parsed.hostname.lower().rstrip(".")
+    if host in {"localhost", "localhost.localdomain"} or host.endswith((".local", ".internal")):
+        raise ValueError("No se permiten nombres locales o internos.")
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        address = None
+    if address is not None and not address.is_global:
+        raise ValueError("No se permiten direcciones IP no públicas.")
     if not isinstance(hosts, list) or parsed.hostname.lower() not in {
         str(host).lower() for host in hosts
     }:
@@ -64,8 +75,14 @@ def _validate_source(item):
     if suffix not in ALLOWED_SUFFIXES:
         raise ValueError(f"Extensión no permitida: {suffix or '(sin extensión)'}")
     expected = item.get("expected_sha256")
-    if expected is not None and (not isinstance(expected, str) or len(expected) != 64):
-        raise ValueError("expected_sha256 inválido.")
+    if not isinstance(expected, str) or len(expected) != 64:
+        raise ValueError("expected_sha256 obligatorio: fija el hash esperado antes de descargar.")
+    try:
+        int(expected, 16)
+    except ValueError as error:
+        raise ValueError("expected_sha256 debe ser hexadecimal.") from error
+    if not isinstance(item.get("validation_evidence"), str) or not item["validation_evidence"].strip():
+        raise ValueError("validation_evidence es obligatorio para el catálogo curado.")
     return parsed
 
 
@@ -149,11 +166,17 @@ def ingest_source(source_id):
             digest, size, mime = _download(
                 item, parsed, temporary_path, config["limits"]["max_download_bytes"]
             )
-            path = source_dir / f"{digest}{suffix}"
-            if path.exists():
+            archive_path = source_dir / f"{digest}{suffix}"
+            if archive_path.exists():
                 temporary_path.unlink(missing_ok=True)
             else:
-                os.replace(temporary_path, path)
+                os.replace(temporary_path, archive_path)
+            path = source_dir / f"current{suffix}"
+            current_temp = source_dir / f".current-{os.getpid()}{suffix}"
+            shutil.copyfile(archive_path, current_temp)
+            with current_temp.open("rb") as stream:
+                os.fsync(stream.fileno())
+            os.replace(current_temp, path)
             resource = register_resource(
                 path, sha256=digest, file_size=size,
                 resource_type="external_reference", title=item["title"],
