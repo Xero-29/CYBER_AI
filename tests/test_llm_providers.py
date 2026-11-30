@@ -19,6 +19,37 @@ class ProviderTests(unittest.TestCase):
 
 
 
+class OllamaHttpMethodTests(unittest.TestCase):
+    def test_installed_models_uses_get_and_validates_catalog(self):
+        provider = {"name": "local", "protocol": "ollama",
+                    "base_url": "http://127.0.0.1:11434"}
+        with patch.object(llm_providers, "_http_json",
+                          return_value={"models": [{"name": "qwen-test"}]}) as call:
+            self.assertEqual(llm_providers.installed_models(provider), {"qwen-test"})
+        self.assertEqual(call.call_args.args[0],
+                         "http://127.0.0.1:11434/api/tags")
+        self.assertIsNone(call.call_args.args[1])
+
+    def test_ollama_model_listing_uses_get_without_payload(self):
+        provider = {"name": "local", "protocol": "ollama",
+                    "base_url": "http://127.0.0.1:11434"}
+        with patch.object(llm_providers, "_http_json",
+                          return_value={"models": []}) as call:
+            llm_providers.request(provider, "api/ps")
+        self.assertEqual(call.call_args.args[0],
+                         "http://127.0.0.1:11434/api/ps")
+        self.assertIsNone(call.call_args.args[1])
+
+    def test_ollama_chat_keeps_post_payload(self):
+        provider = {"name": "local", "protocol": "ollama",
+                    "base_url": "http://127.0.0.1:11434"}
+        body = {"model": "qwen-test", "messages": [{"role": "user", "content": "hi"}]}
+        with patch.object(llm_providers, "_http_json",
+                          return_value={"message": {"content": "ok"}}) as call:
+            llm_providers.request(provider, "api/chat", body)
+        self.assertEqual(call.call_args.args[1], body)
+
+
 class ResolveModelTests(unittest.TestCase):
     def test_provider_role_mapping_wins(self):
         provider = {"name": "cloud", "models": {"NEXO": "remote-reasoner"}}
