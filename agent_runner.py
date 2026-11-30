@@ -223,7 +223,7 @@ def persist_model_recovery_checkpoint(
     task_id, session_id, original_task, prompt, effective_prompt,
     system, chat_payload, mode, agent_name, model, provider,
     matched_skills, retrieved_knowledge, options, status,
-    answer="", generated_this_run="", usage_totals=None,
+    answer="", generated_this_run="", raw_response=None, usage_totals=None,
     generation_requests=0, continuation_count=0, done_reason=None,
     repetition_detected=False, last_completed_step=None, next_action=None,
     register_active=True,
@@ -265,6 +265,7 @@ def persist_model_recovery_checkpoint(
         "results": {
             "response": answer,
             "response_this_run": generated_this_run,
+            "last_raw_response": raw_response,
             "usage": usage_totals,
             "generation_requests": generation_requests,
             "continuation_count": continuation_count,
@@ -897,6 +898,7 @@ def _run_agent_impl(
             repetition_detected = False
             rejected_repeated_fragment = ""
             result = {}
+            last_raw_response = None
 
             if resuming_existing and answer:
                 # El objetivo original y la cola de la respuesta son elementos
@@ -946,6 +948,26 @@ def _run_agent_impl(
                     mark_active_model_dirty(model, task_id)
                 result = request_json("api/chat", chat_payload, provider=provider)
                 generation_requests += 1
+                last_raw_response = result
+
+                # Guardar la respuesta cruda inmediatamente después de recibirla.
+                # Si falla el parseo o la normalización, no se pierde el payload.
+                persist_model_recovery_checkpoint(
+                    task_id=task_id, session_id=session_id,
+                    original_task=original_task, prompt=prompt,
+                    effective_prompt=effective_prompt, system=payload["system"],
+                    chat_payload=chat_payload, mode=mode, agent_name=name,
+                    model=model, provider=provider, matched_skills=matched_skills,
+                    retrieved_knowledge=retrieved_knowledge, options=options,
+                    status="response_received", answer=answer,
+                    generated_this_run=generated_this_run,
+                    raw_response=last_raw_response,
+                    usage_totals=usage_totals,
+                    generation_requests=generation_requests,
+                    continuation_count=continuation_count,
+                    done_reason=result.get("done_reason"),
+                    repetition_detected=repetition_detected,
+                )
 
                 message = result.get("message") or {}
                 chunk_answer = str(message.get("content") or "")
@@ -1028,6 +1050,7 @@ def _run_agent_impl(
                     retrieved_knowledge=retrieved_knowledge, options=options,
                     status="running", answer=answer,
                     generated_this_run=generated_this_run,
+                    raw_response=last_raw_response,
                     usage_totals=usage_totals,
                     generation_requests=generation_requests,
                     continuation_count=continuation_count,
@@ -1157,6 +1180,7 @@ def _run_agent_impl(
                 retrieved_knowledge=retrieved_knowledge, options=options,
                 status=status, answer=answer,
                 generated_this_run=generated_this_run,
+                raw_response=last_raw_response,
                 usage_totals=usage_totals,
                 generation_requests=generation_requests,
                 continuation_count=continuation_count,
