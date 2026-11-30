@@ -86,7 +86,7 @@ inventa ni genera pruebas.
 Ejecutar las pruebas específicas:
 
 ```bash
-.venv/bin/python -m unittest tests.test_progressive_learning tests.test_progressive_learning_orchestration tests.test_progressive_verification_contract tests.test_progressive_stage_verification -v
+.venv/bin/python -m unittest tests.test_progressive_learning tests.test_progressive_learning_orchestration tests.test_progressive_verification_contract tests.test_progressive_stage_verification tests.test_cyber_ai_team_verification_cli -v
 ```
 
 Después ejecutar la suite oficial:
