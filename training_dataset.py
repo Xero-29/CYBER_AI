@@ -67,7 +67,7 @@ def load_dataset(path=DEFAULT_DATASET):
             refs = item["evidence_refs"]
             if not isinstance(refs, list) or any(not isinstance(ref, str) or not ref.strip() for ref in refs):
                 raise ValueError(f"evidence_refs inválido en línea {line_number}.")
-            if "outcome" in item and item["outcome"] not in {"works", "failed"}:
+            if "outcome" in item and (not isinstance(item["outcome"], str) or item["outcome"] not in {"works", "failed"}):
                 raise ValueError(f"outcome inválido en línea {line_number}.")
             for field in ("source_task_id", "reviewer", "review_evidence"):
                 if field in item and (not isinstance(item[field], str) or not item[field].strip()):
