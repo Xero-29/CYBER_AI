@@ -135,8 +135,9 @@ class AutonomousSkillLabTests(unittest.TestCase):
 
     def test_ollama_chat_enforces_token_budget_and_total_deadline(self):
         event = json.dumps({"message": {"content": "{}"}, "done": False}).encode() + b"\\n"
+        done_event = json.dumps({"done": True}).encode() + b"\\n"
         with patch.object(lab.urllib.request, "urlopen") as open_url:
-            open_url.return_value.__enter__.return_value.__iter__.return_value = iter([event])
+            open_url.return_value.__enter__.return_value.__iter__.return_value = iter([event, done_event])
             self.assertEqual(lab.ollama_chat("bounded", [], max_tokens=321), "{}")
         body = json.loads(open_url.call_args.args[0].data.decode())
         self.assertEqual(body["options"]["num_predict"], 321)
