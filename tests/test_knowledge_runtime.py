@@ -11,10 +11,13 @@ def test_feature_switches_are_independent_and_default_safe(tmp_path, monkeypatch
     state = runtime.load_config()
     assert state["features"]["library"]["enabled"] is True
     assert state["features"]["index"]["enabled"] is True
-    assert state["features"]["ingestor"]["enabled"] is False
+    assert state["features"]["ingestor"]["enabled"] is True
 
+    assert runtime.require_enabled("ingestor")["features"]["ingestor"]["enabled"] is True
+    runtime.set_feature("ingestor", False)
+    with pytest.raises(RuntimeError, match="APAGADO"):
+        runtime.require_enabled("ingestor")
     runtime.set_feature("ingestor", True)
-    assert runtime.require_enabled("ingestor")["features"]["ingestor"]["enabled"]
     runtime.set_feature("library", False)
     assert runtime.load_config()["features"]["ingestor"]["enabled"] is True
     with pytest.raises(RuntimeError, match="APAGADO"):
@@ -61,7 +64,7 @@ def test_library_retrieval_is_blocked_when_library_switch_is_off(tmp_path, monke
     config.write_text(json.dumps({
         "features": {
             "library": {"enabled": False},
-            "ingestor": {"enabled": False},
+            "ingestor": {"enabled": True},
             "index": {"enabled": True}
         },
         "limits": runtime.LIMITS
