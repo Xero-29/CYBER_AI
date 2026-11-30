@@ -884,6 +884,30 @@ def step_uses_knowledge(step, workflow):
     return value
 
 
+def verify_workflow_stage(step, *, enabled):
+    """Ejecuta solo la verificación declarada y autorizada para una etapa."""
+    if not enabled:
+        return None
+    verification = step.get("verification")
+    if verification is None:
+        return {"status": "not_configured", "executed": False}
+    if not isinstance(verification, dict):
+        raise ValueError("verification debe ser un objeto.")
+    test_path = verification.get("test_path")
+    hypothesis = verification.get("hypothesis")
+    timeout = verification.get("timeout", 60)
+    if not isinstance(test_path, str) or not test_path.strip():
+        raise ValueError("verification.test_path es obligatorio.")
+    if not isinstance(hypothesis, str) or not hypothesis.strip():
+        raise ValueError("verification.hypothesis es obligatorio.")
+    return experiment_engine.run_experiment(
+        hypothesis=hypothesis,
+        test_path=test_path,
+        timeout=timeout,
+        execute=True,
+    )
+
+
 def execute_workflow(
     task, workflow_name, dry_run=False, *,
     supervise_objectives=False, acceptance_criteria=None, review_rounds=2,
@@ -1258,61 +1282,48 @@ def execute_workflow(
             "attempts": attempts,
         }
 
-        verification = step.get("verification")
-        if verify_each_stage and verification is not None:
-            verification_result = None
+        if verify_each_stage:
             try:
-                if not isinstance(verification, dict):
-                    raise ValueError("verification debe ser un objeto.")
-                test_path = verification.get("test_path")
-                hypothesis = verification.get("hypothesis")
-                timeout = verification.get("timeout", 60)
-                verification_result = experiment_engine.run_experiment(
-                    hypothesis=hypothesis,
-                    test_path=test_path,
-                    timeout=timeout,
-                    execute=True,
+                verification_result = verify_workflow_stage(
+                    step, enabled=True
                 )
                 step_record["verification"] = verification_result
-                failure_key = verification_result.get("test_path")
-                if verification_result.get("status") == "passed":
+                if verification_result.get("status") not in {"passed", "not_configured"}:
+                    report["verification_failures"].append({
+                        "agent": agent,
+                        "test_path": verification_result.get("test_path"),
+                        "status": verification_result.get("status"),
+                        "report_path": verification_result.get("report_path"),
+                    })
+                elif verification_result.get("status") == "passed":
+                    failure_key = verification_result.get("test_path")
                     report["verification_failures"] = [
                         item for item in report["verification_failures"]
                         if item.get("test_path") != failure_key
                     ]
-                else:
-                    report["verification_failures"].append({
-                        "agent": agent,
-                        "test_path": failure_key,
-                        "status": verification_result.get("status"),
-                        "report_path": verification_result.get("report_path"),
+                if verification_result.get("executed"):
+                    history.append({
+                        "agent": "VERIFICATION_EVIDENCE",
+                        "response": (
+                            "RESULTADO DE VERIFICACIÓN DE ESTA ETAPA. "
+                            "Interpreta el resultado dentro del alcance del test; "
+                            "un test fallido no demuestra por sí solo una vulnerabilidad.\\n"
+                            + json.dumps(verification_result, ensure_ascii=False, indent=2)
+                        ),
                     })
-                history.append({
-                    "agent": "VERIFICATION_EVIDENCE",
-                    "response": (
-                        "RESULTADO DE VERIFICACIÓN DE ESTA ETAPA. "
-                        "Interpreta el resultado dentro del alcance del test; "
-                        "un test fallido no demuestra por sí solo una vulnerabilidad.\\n"
-                        + json.dumps(verification_result, ensure_ascii=False, indent=2)
-                    ),
-                })
-            except (OSError, ValueError, RuntimeError) as verification_error:
+            except (OSError, ValueError, RuntimeError, TypeError) as verification_error:
                 step_record["verification"] = {
                     "status": "configuration_or_execution_error",
                     "error": str(verification_error)[:1000],
                 }
                 report["verification_failures"].append({
                     "agent": agent,
-                    "test_path": verification.get("test_path")
-                    if isinstance(verification, dict) else None,
+                    "test_path": (
+                        step.get("verification", {}).get("test_path")
+                        if isinstance(step.get("verification"), dict) else None
+                    ),
                     "status": "configuration_or_execution_error",
                 })
-
-        elif verify_each_stage:
-            step_record["verification"] = {
-                "status": "not_configured",
-                "executed": False,
-            }
         if objective_supervision is not None:
             step_record["objective_supervision"] = {
                 key: value
