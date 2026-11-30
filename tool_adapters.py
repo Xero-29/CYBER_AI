@@ -680,6 +680,7 @@ def run_local_tool(tool_id, target, *, config_path=None, plugin=None, timeout=No
         "elapsed_seconds": round(time.monotonic() - started, 3),
         "status": status,
         "return_code": returncode,
+        "accepted_exit_codes": spec.get("accepted_exit_codes", [0]),
         "tool_reported_success": (
             returncode in spec.get("accepted_exit_codes", [0])
             and not binary_modified and not target_modified
