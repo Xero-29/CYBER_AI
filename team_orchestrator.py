@@ -20,6 +20,7 @@ from model_memory_manager import load_config
 from workflow_contracts import WorkflowContractError, validate_workflow_definition
 import experiment_engine
 import objective_controller
+import progressive_learning
 
 PROJECT = Path(__file__).resolve().parent
 WORKFLOW_FILE = PROJECT / "config" / "workflows.json"
@@ -83,8 +84,8 @@ def latest_record_after(offset):
     return None
 
 
-def build_prompt(task, objective, history, max_chars):
-    """Entrega la tarea y las respuestas anteriores sin exceder el límite."""
+def build_prompt(task, objective, history, max_chars, agent=None):
+    """Entrega objetivo, historial y experiencias evidenciadas del agente."""
     base = (
         f"TAREA PRINCIPAL:\n{task}\n\n"
         f"OBJETIVO DE TU ETAPA:\n{objective}\n\n"
@@ -107,6 +108,19 @@ def build_prompt(task, objective, history, max_chars):
             return candidate
         history.pop(0)
 
+    if agent:
+        try:
+            learning_context = progressive_learning.learning_prompt_context(
+                agent, max_chars=min(1800, max_chars // 3)
+            )
+        except (OSError, ValueError) as error:
+            print(
+                f"Advertencia: no se pudo recuperar experiencia de {agent}: {error}",
+                file=sys.stderr,
+            )
+            learning_context = ""
+        if learning_context:
+            base += "\n\n" + learning_context + "\n"
     return base[:max_chars]
 
 
@@ -1003,7 +1017,7 @@ def execute_workflow(
 
     for number, step in enumerate(steps, start=1):
         agent = step["agent"]
-        prompt = build_prompt(task, step["objective"], history, max_chars)
+        prompt = build_prompt(task, step["objective"], history, max_chars, agent=agent)
 
         print(f"\n=== ETAPA {number}/{len(steps)}: {agent} ===", flush=True)
         offset = TASK_LOG.stat().st_size if TASK_LOG.exists() else 0
@@ -1246,6 +1260,24 @@ def execute_workflow(
                 for key, value in objective_supervision.items()
                 if key != "record"
             }
+
+        # Cada etapa queda registrada como contribución pendiente. La
+        # coincidencia entre agentes nunca se convierte en recompensa ni evidencia.
+        try:
+            learning_event = progressive_learning.record_stage(
+                agent=agent,
+                objective=step["objective"],
+                response=response,
+                workflow_id=start_event["event_id"],
+            )
+            step_record["learning"] = {
+                "event_id": learning_event["event_id"],
+                "verification_status": learning_event["verification_status"],
+                "reward": learning_event["reward"],
+                "weights_modified": False,
+            }
+        except (OSError, ValueError) as learning_error:
+            step_record["learning_warning"] = str(learning_error)[:500]
 
         report["steps"].append(step_record)
         save_report(report_path, report)
