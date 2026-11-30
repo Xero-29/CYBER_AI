@@ -42,8 +42,13 @@ Cada evento incluye `weights_modified: false` en las decisiones de refuerzo.
 ## Límites de esta fase
 
 - Las contribuciones se registran automáticamente como pendientes.
-- Las recompensas verificadas se incorporan mediante la API
-  `record_feedback`; no se generan a partir de la opinión de otro LLM.
+- Un test de etapa ejecutado y aprobado genera refuerzo positivo para el
+  agente responsable, con el informe del experimento como referencia. Un test
+  fallido, timeout o error de ejecución se registra como inconcluso y no
+  penaliza al agente.
+- Las penalizaciones por evidencia fabricada o contradicciones ignoradas
+  requieren registrar una referencia verificable mediante `record_feedback`;
+  no se deducen del desacuerdo entre modelos.
 - Los flujos pueden declarar un bloque `verification` por etapa con
   `test_path`, `hypothesis` y `timeout`. Para ejecutarlo durante el flujo
   se requiere pasar `--verify-each-stage`; sin esa opción no se ejecuta.
@@ -86,7 +91,7 @@ inventa ni genera pruebas.
 Ejecutar las pruebas específicas:
 
 ```bash
-.venv/bin/python -m unittest tests.test_progressive_learning tests.test_progressive_learning_orchestration tests.test_progressive_verification_contract tests.test_progressive_stage_verification tests.test_cyber_ai_team_verification_cli -v
+.venv/bin/python -m unittest tests.test_progressive_learning tests.test_progressive_learning_orchestration tests.test_progressive_verification_contract tests.test_progressive_stage_verification tests.test_stage_verification_feedback tests.test_cyber_ai_team_verification_cli -v
 ```
 
 Después ejecutar la suite oficial:
