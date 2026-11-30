@@ -1174,10 +1174,16 @@ def main():
         "--context-task-id", action="append", default=[],
         help="Tarea previa de la misma sesión que se autoriza como contexto; puede repetirse",
     )
-    ask.add_argument(
-        "--knowledge", action="store_true",
-        help="Recuperar conocimientos compartidos antes de generar",
+    knowledge_group = ask.add_mutually_exclusive_group()
+    knowledge_group.add_argument(
+        "--knowledge", dest="use_knowledge", action="store_true",
+        help="Activar recuperación de la biblioteca compartida (predeterminado)",
     )
+    knowledge_group.add_argument(
+        "--no-knowledge", dest="use_knowledge", action="store_false",
+        help="Desactivar explícitamente la recuperación de la biblioteca",
+    )
+    ask.set_defaults(use_knowledge=True)
     ask.add_argument(
         "--knowledge-top-k", type=int, default=3,
         help="Máximo de fragmentos recuperados (1-5)",
@@ -1252,7 +1258,7 @@ def main():
                 think_override=args.think,
                 num_predict_override=args.num_predict,
                 mode=args.mode,
-                use_knowledge=args.knowledge,
+                use_knowledge=args.use_knowledge,
                 knowledge_top_k=args.knowledge_top_k,
                 knowledge_min_score=args.knowledge_min_score,
                 knowledge_categories=args.knowledge_category or None,
