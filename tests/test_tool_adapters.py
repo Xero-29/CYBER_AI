@@ -38,8 +38,16 @@ class ToolAdapterTests(unittest.TestCase):
         (self.root / "sample.py").write_text("print('safe')\n", encoding="utf-8")
         self.root_patch = patch.object(tool_adapters, "PROJECT_ROOT", self.root)
         self.root_patch.start()
+        # These tests isolate adapter behavior; signed allowlist enforcement is
+        # covered independently by test_tool_allowlist and allowlist integration tests.
+        self.allowlist_patch = patch.object(
+            tool_adapters, "verify_tool_allowed",
+            return_value={"enforced": True, "allowed": True},
+        )
+        self.allowlist_patch.start()
 
     def tearDown(self):
+        self.allowlist_patch.stop()
         self.root_patch.stop()
         self.temp.cleanup()
 
