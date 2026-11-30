@@ -70,6 +70,26 @@ def _kill_container(docker, container_id, env):
     )
 
 
+def _container_is_stopped(docker, container_id, env):
+    if not re.fullmatch(r"[0-9a-f]{64}", container_id or ""):
+        return False
+    try:
+        result = run_bounded_process(
+            [docker, "inspect", "--format", "{{.State.Running}}", container_id],
+            cwd=str(PROJECT_ROOT), env=env, timeout=10,
+            max_output_bytes=MAX_DOCKER_OUTPUT,
+        )
+    except (ProcessIsolationError, OSError, ValueError):
+        return False
+    return (
+        not result["timed_out"]
+        and not result["output_truncated"]
+        and result["returncode"] == 0
+        and result["stdout"].strip().lower() == "false"
+        and result["output_capture_complete"] is True
+    )
+
+
 def run_isolated_tool(
     tool_id, target, *, config_path=None, timeout=180, allow_external=False
 ):
@@ -159,8 +179,9 @@ def run_isolated_tool(
                 container_id = cidfile.read_text(encoding="ascii").strip()
             except (OSError, UnicodeError):
                 container_id = ""
-            container_termination_confirmed = _kill_container(
-                docker, container_id, env
+            container_termination_confirmed = (
+                _kill_container(docker, container_id, env)
+                and _container_is_stopped(docker, container_id, env)
             )
 
     after = _hash_target(path)
