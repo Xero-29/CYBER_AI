@@ -10,6 +10,7 @@ import uuid
 from pathlib import Path
 
 from tool_adapters import TOOL_SPECS, ToolExecutionError, _confined_path, PROJECT_ROOT
+from safe_io import SafeWriteError, ensure_private_directory
 
 
 DEFAULT_IMAGE = "cyber-ai-tool-sandbox:local"
@@ -18,6 +19,10 @@ SANDBOX_TOOLS = frozenset({"ruff", "bandit"})
 
 
 def build_docker_command(tool_id, target, evidence_dir, image=DEFAULT_IMAGE, timeout=None, config=None):
+    if os.name != "posix" or not hasattr(os, "getuid") or not hasattr(os, "getgid"):
+        raise ToolExecutionError(
+            "El sandbox Docker requiere POSIX y coincidencia de UID/GID con el host."
+        )
     if tool_id not in TOOL_SPECS:
         raise ToolExecutionError("Herramienta no registrada.")
     if tool_id not in SANDBOX_TOOLS:
@@ -35,7 +40,12 @@ def build_docker_command(tool_id, target, evidence_dir, image=DEFAULT_IMAGE, tim
         raise ToolExecutionError("La ruta de evidencias contiene caracteres no permitidos para Docker --mount.")
     if evidence.is_symlink():
         raise ToolExecutionError("La carpeta de evidencias no puede ser un enlace simbólico.")
-    evidence.mkdir(parents=True, exist_ok=True)
+    try:
+        evidence = ensure_private_directory(evidence, create=True)
+    except SafeWriteError as error:
+        raise ToolExecutionError(
+            "La carpeta de evidencias debe ser privada, regular y propiedad del usuario."
+        ) from error
     evidence = evidence.resolve(strict=True)
     try:
         evidence.relative_to(PROJECT_ROOT.resolve())
