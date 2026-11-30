@@ -59,7 +59,10 @@ def _evidence_digests(evidence_refs):
             raise LearningJournalError("La evidencia debe usar una ruta relativa al proyecto.")
         if ".." in candidate.parts:
             raise LearningJournalError("La ruta de evidencia no puede salir del proyecto.")
-        resolved = (root / candidate).resolve(strict=True)
+        unresolved = root / candidate
+        if unresolved.is_symlink():
+            raise LearningJournalError("La evidencia no puede ser un enlace simbólico.")
+        resolved = unresolved.resolve(strict=True)
         try:
             resolved.relative_to(root)
         except ValueError as error:
@@ -74,6 +77,22 @@ def _evidence_digests(evidence_refs):
                 digest.update(chunk)
         digests[ref] = digest.hexdigest()
     return digests
+
+
+def _validate_verified_reports(evidence_refs):
+    """Un éxito verificado debe apuntar a un informe de ejecución realmente aprobado."""
+    for ref in evidence_refs:
+        target = (PROJECT.resolve() / ref).resolve(strict=True)
+        try:
+            target.relative_to(PROJECT.resolve())
+        except ValueError as error:
+            raise LearningJournalError("El informe está fuera del proyecto.") from error
+        try:
+            report = json.loads(target.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError) as error:
+            raise LearningJournalError("El informe de verificación no es JSON legible.") from error
+        if not isinstance(report, dict) or report.get("executed") is not True or report.get("status") != "passed":
+            raise LearningJournalError("El informe no acredita una ejecución aprobada.")
 
 
 def _evidence_still_valid(event):
@@ -172,6 +191,8 @@ def record_feedback(*, agent, outcome, reason, evidence_refs, capability="genera
         if not refs:
             raise LearningJournalError("El refuerzo requiere referencias de evidencia.")
         evidence_sha256 = _evidence_digests(refs)
+        if outcome == "verified_success":
+            _validate_verified_reports(refs)
     reward = REWARDS.get(outcome, 0)
     event = {
         "schema_version": 1,
