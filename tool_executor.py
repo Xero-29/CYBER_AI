@@ -92,11 +92,6 @@ def main(argv=None):
         "--authorized-network", action="store_true",
         help="Confirma autorización explícita para un objetivo Nmap dentro de la allowlist CIDR",
     )
-    parser.add_argument("--plugin", help="Plugin explícito de Volatility 3 (allowlist del adaptador)")
-    parser.add_argument(
-        "--authorized-network", action="store_true",
-        help="Confirma autorización explícita para un objetivo Nmap dentro de la allowlist CIDR",
-    )
     parser.add_argument("--timeout", type=int)
     parser.add_argument("--execute", action="store_true", help="Confirma la ejecución local")
     ledger_policy = parser.add_mutually_exclusive_group()
