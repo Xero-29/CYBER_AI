@@ -6,13 +6,18 @@ from pathlib import Path
 from unittest.mock import patch
 
 import team_orchestrator
+import progressive_learning
 
 
 class TestStageVerificationFeedback(unittest.TestCase):
     def test_passed_verification_rewards_only_with_report_reference(self):
         with tempfile.TemporaryDirectory() as directory:
             journal = Path(directory) / "learning.jsonl"
-            with patch.dict("os.environ", {"CYBER_AI_LEARNING_JOURNAL": str(journal)}):
+            project = Path(directory) / "project"
+            report = project / "reports" / "experiments" / "verified.json"
+            report.parent.mkdir(parents=True)
+            report.write_text('{"executed": true, "status": "passed"}\\n', encoding="utf-8")
+            with patch.object(progressive_learning, "PROJECT", project), patch.dict("os.environ", {"CYBER_AI_LEARNING_JOURNAL": str(journal)}):
                 feedback = team_orchestrator.record_stage_verification_feedback(
                     "FORJA",
                     {
