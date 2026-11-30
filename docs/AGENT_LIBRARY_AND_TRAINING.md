@@ -97,3 +97,46 @@ El apagado global revoca todos los modos. El motor vuelve a comprobar el interru
 - No hay aprendizaje automático continuo de pesos durante tareas. La captura de experiencias es automática; su clasificación, aprobación y entrenamiento son procesos separados.
 - Antes de aprobar ejemplos se requiere revisar exactitud, evidencia, seguridad, licencias y ausencia de secretos/datos personales.
 - Los resultados de entrenamiento deben compararse con el modelo base en un conjunto de prueba reservado antes de usar el adaptador en producción.
+
+
+## Biblioteca, ingesta en caliente e índice verificable
+
+La biblioteca SQLite, el registro de recursos/versiones y el pipeline de extracción
+ya existían. Se añadieron controles independientes y una descarga externa
+explícita; no se crea una segunda biblioteca paralela.
+
+Consulta el estado y cambia módulos por separado:
+
+```bash
+python knowledge_runtime.py status
+python knowledge_runtime.py set library on
+python knowledge_runtime.py set ingestor off
+python knowledge_runtime.py set index on
+python knowledge_runtime.py index
+```
+
+El índice genera `KNOWLEDGE_INDEX.md` y `data/knowledge_index.json`. Compara
+SHA-256 y tamaño de cada archivo registrado con el valor almacenado, enumera
+versiones, clasificación, estado de validación, documentos, fragmentos y
+espacios de embeddings, e informa la integridad SQLite. Un índice es una
+fotografía: vuelve a generarlo tras ingerir o actualizar fuentes.
+
+La descarga externa se activa solo para una fuente curada incluida en
+`knowledge/live_sources.json`. Requiere HTTPS, host exacto en allowlist,
+licencia identificada y revisada, evidencia de validación, SHA-256 esperado
+fijado y gateway obligatorio en `CYBER_AI_KNOWLEDGE_EGRESS_PROXY`. No sigue
+redirecciones ni hace crawling. Los snapshots por hash se conservan y el
+registro mantiene una ruta estable para detectar cambios de versión.
+
+```bash
+python knowledge_runtime.py set ingestor on
+python knowledge_live_ingest.py ID_DE_FUENTE
+python knowledge_runtime.py set ingestor off
+python knowledge_runtime.py index
+```
+
+Configuración inicial: biblioteca ON, índice ON e ingestor OFF. Los trabajos
+pesados usan un bloqueo exclusivo de proceso, embeddings en lotes de uno y
+prioridad CPU reducida en POSIX. No existe una cuota dura de RAM/CPU del modelo
+ECO: el proveedor puede consumir memoria fuera del proceso ingestor. No ejecutar
+en paralelo otros procesos Ollama durante estas pruebas.
