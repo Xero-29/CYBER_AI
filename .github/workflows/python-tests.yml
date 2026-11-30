@@ -38,6 +38,13 @@ jobs:
           if [[ -d data && ! -L data ]]; then
             find data -type d -exec chmod 700 {} +
           fi
+      - name: Run targeted allowlist environment regression
+        env:
+          CYBER_AI_TOOL_ALLOWLIST_REQUIRED: "1"
+        run: |
+          PYTHONPATH=tests python -m unittest \
+            test_tool_execution_pipeline.ToolExecutionPipelineTests.test_returns_structured_evidence_and_ledger_reference \
+            -v
       - name: Run complete local verification
         env:
           # CI validates code without executing host tools; allowlist enforcement
