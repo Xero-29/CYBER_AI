@@ -55,13 +55,19 @@ class ToolExecutionPipelineTests(unittest.TestCase):
             "CYBER_AI_TOOL_ALLOWLIST_PATH": "/tmp/allowlist.json",
             "CYBER_AI_TOOL_ALLOWLIST_HMAC_KEY": "k" * 64,
         }
+        previous_required = os.environ.get("CYBER_AI_TOOL_ALLOWLIST_REQUIRED")
         with patch.dict(os.environ, env, clear=True):
             result = execute_tool_plan(self.plan, "tests", confirmed=True)
         self.assertEqual(result["status"], "completed")
         self.assertEqual(result["results"][0]["tool"], "ruff")
         self.assertEqual(result["results"][0]["ledger_event_id"], "event-123")
         self.assertEqual(run_tool.call_args.args, ("ruff", "tests"))
-        self.assertEqual(os.environ.get("CYBER_AI_TOOL_ALLOWLIST_REQUIRED"), None)
+        # The execution pipeline must restore the caller's environment, including
+        # the hardened CI value, rather than assuming the variable was absent.
+        self.assertEqual(
+            os.environ.get("CYBER_AI_TOOL_ALLOWLIST_REQUIRED"),
+            previous_required,
+        )
 
 
     @patch("tool_execution_pipeline.ExecutionLedger")
