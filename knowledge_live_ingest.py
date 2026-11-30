@@ -315,6 +315,24 @@ def ingest_source(source_id):
         job.close()
 
 
+def _append_request_event(event):
+    """Añade un evento JSONL completo y durable al registro de solicitudes."""
+    REQUEST_LOG.parent.mkdir(parents=True, exist_ok=True)
+    payload = (json.dumps(event, ensure_ascii=False) + "\n").encode("utf-8")
+    flags = os.O_APPEND | os.O_CREAT | os.O_WRONLY
+    descriptor = os.open(REQUEST_LOG, flags, 0o600)
+    try:
+        remaining = memoryview(payload)
+        while remaining:
+            written = os.write(descriptor, remaining)
+            if written <= 0:
+                raise OSError("No se pudo completar la escritura del registro de ingesta.")
+            remaining = remaining[written:]
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
 def request_from_agent(agent_name, source_id, reason):
     """Interfaz auditable para solicitudes de ingesta emitidas por agentes habilitados."""
     from model_memory_manager import load_config, resolve_agent
@@ -324,21 +342,23 @@ def request_from_agent(agent_name, source_id, reason):
         raise RuntimeError(f"El agente {name} está deshabilitado.")
     if not isinstance(reason, str) or len(reason.strip()) < 8:
         raise ValueError("La solicitud del agente debe incluir una justificación de al menos 8 caracteres.")
-    REQUEST_LOG.parent.mkdir(parents=True, exist_ok=True)
     event = {"requested_at": runtime._now(), "requested_by": name,
              "agent_id": agent.get("id", name.lower()), "source_id": source_id,
              "reason": reason.strip()[:1000], "status": "requested"}
-    with REQUEST_LOG.open("a", encoding="utf-8") as stream:
-        stream.write(json.dumps(event, ensure_ascii=False) + "\n")
-        stream.flush()
-        os.fsync(stream.fileno())
-    result = ingest_source(source_id)
-    event["status"] = result["status"]
-    event["completed_at"] = runtime._now()
-    with REQUEST_LOG.open("a", encoding="utf-8") as stream:
-        stream.write(json.dumps(event, ensure_ascii=False) + "\\n")
-        stream.flush()
-        os.fsync(stream.fileno())
+    _append_request_event(event)
+    try:
+        result = ingest_source(source_id)
+    except Exception as error:
+        event.update(status="failed", completed_at=runtime._now(),
+                     error_type=type(error).__name__, error=str(error)[:1000])
+        try:
+            _append_request_event(event)
+        except OSError as log_error:
+            if hasattr(error, "add_note"):
+                error.add_note(f"No se pudo persistir el estado fallido de la solicitud: {log_error}")
+        raise
+    event.update(status=result["status"], completed_at=runtime._now())
+    _append_request_event(event)
     return {"requested_by": name, "reason": reason.strip(), **result}
 
 def main():
