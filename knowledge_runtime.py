@@ -147,12 +147,28 @@ def build_index():
             integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
         entries = []
         for row in resources:
+            source_path = Path(row["source_path"])
+            exists = source_path.is_file()
+            actual_hash = None
+            actual_size = None
+            if exists:
+                digest = hashlib.sha256()
+                actual_size = 0
+                with source_path.open("rb") as stream:
+                    for block in iter(lambda: stream.read(1024 * 1024), b""):
+                        digest.update(block)
+                        actual_size += len(block)
+                actual_hash = digest.hexdigest()
             entries.append({
                 "resource_id": row["resource_id"], "title": row["title"],
                 "source_path": row["source_path"], "canonical_uri": row["canonical_uri"],
                 "resource_type": row["resource_type"], "area_id": row["area_id"],
                 "topic_id": row["topic_id"], "subtopic_id": row["subtopic_id"],
-                "sha256": row["current_sha256"], "file_size": row["file_size"],
+                "sha256": row["current_sha256"], "actual_sha256": actual_hash,
+                "file_size": row["file_size"], "actual_file_size": actual_size,
+                "file_exists": exists,
+                "hash_matches": bool(exists and actual_hash == row["current_sha256"]
+                                     and actual_size == row["file_size"]),
                 "versions": row["versions"], "processing_status": row["processing_status"],
                 "validation_status": row["validation_status"],
                 "classification_status": row["classification_status"],
@@ -162,7 +178,9 @@ def build_index():
             "database_integrity": integrity,
             "summary": {"registered_resources": len(entries),
                         "indexed_documents": totals["documents"],
-                        "indexed_chunks": totals["chunks"]},
+                        "indexed_chunks": totals["chunks"],
+                        "resource_files_verified": sum(1 for x in entries if x["hash_matches"]),
+                        "resource_files_mismatched": sum(1 for x in entries if not x["hash_matches"])},
             "embedding_spaces": spaces, "resources": entries,
         }
         raw = json.dumps(payload, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
@@ -179,6 +197,8 @@ def build_index():
             f"- Recursos registrados: {len(entries)}",
             f"- Documentos indexados: {totals['documents']}",
             f"- Fragmentos indexados: {totals['chunks']}",
+            f"- Archivos fuente con hash/tamaño coincidente: {payload['summary']['resource_files_verified']}",
+            f"- Archivos fuente ausentes o modificados: {payload['summary']['resource_files_mismatched']}",
             f"- Integridad SQLite: **{integrity}**",
             f"- SHA-256 del índice JSON: `{digest}`", "",
             "## Espacios de embeddings", "",
