@@ -100,7 +100,7 @@ def export_approved_dataset(source=DEFAULT_DATASET, destination=None):
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as stream:
             for item in approved:
-                stream.write(json.dumps({"messages": item["messages"]}, ensure_ascii=False) + "\\n")
+                stream.write(json.dumps({"messages": item["messages"]}, ensure_ascii=False) + "\n")
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary, target)
