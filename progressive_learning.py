@@ -115,7 +115,7 @@ def read_verified_report(evidence_ref, *, agent=None):
 def _evidence_still_valid(event):
     refs = event.get("evidence_refs")
     expected = event.get("evidence_sha256")
-    if not isinstance(refs, list) or not refs or not isinstance(expected, dict):
+    if (\n        not isinstance(refs, list)\n        or not refs\n        or any(not isinstance(ref, str) for ref in refs)\n        or not isinstance(expected, dict)\n    ):
         return False
     try:
         return _evidence_digests(refs) == expected
