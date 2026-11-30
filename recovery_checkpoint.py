@@ -263,7 +263,11 @@ def _read_registry(root: Path) -> dict[str, str]:
             or not isinstance(entry.get("sha256"), str)
         ):
             raise RecoveryCheckpointError("El registro contiene una asociación inválida.")
-        cleaned[model] = entry
+        cleaned[model] = {
+            "task_id": entry["task_id"],
+            "sha256": entry["sha256"],
+            "dirty": bool(entry.get("dirty", False)),
+        }
     return cleaned
 
 
@@ -291,7 +295,38 @@ def register_active_model(
         raise RecoveryCheckpointError("El modelo del checkpoint no coincide con el modelo activo.")
     directory = _root_path(root)
     entries = _read_registry(directory)
-    entries[model] = {"task_id": task_id, "sha256": saved["sha256"]}
+    entries[model] = {
+        "task_id": task_id,
+        "sha256": saved["sha256"],
+        "dirty": False,
+    }
+    _write_registry(directory, entries)
+
+
+def mark_active_model_dirty(
+    model: str,
+    task_id: str,
+    *,
+    root: str | os.PathLike[str] | None = None,
+) -> None:
+    """Mark a model unsafe to unload before sending the next generation request."""
+    directory = _root_path(root)
+    entries = _read_registry(directory)
+    entry = entries.get(model)
+    if not entry or entry.get("task_id") != task_id:
+        raise RecoveryCheckpointError(
+            "No se puede iniciar generación: el modelo no tiene checkpoint registrado."
+        )
+    saved = load_recovery_checkpoint(task_id, root=directory)
+    if not hmac.compare_digest(saved["sha256"], entry["sha256"]):
+        raise RecoveryCheckpointError(
+            "No se puede iniciar generación: el checkpoint registrado no coincide."
+        )
+    entries[model] = {
+        "task_id": task_id,
+        "sha256": saved["sha256"],
+        "dirty": True,
+    }
     _write_registry(directory, entries)
 
 
@@ -328,6 +363,10 @@ def checkpoint_before_unload(
                 "Guarda o cierra esa sesión manualmente antes de continuar."
             )
         saved = load_recovery_checkpoint(entry["task_id"], root=directory)
+        if entry.get("dirty", False):
+            raise RecoveryCheckpointError(
+                f"No se descargará {model}: existe una generación sin checkpoint confirmado."
+            )
         if not hmac.compare_digest(saved["sha256"], entry["sha256"]):
             raise RecoveryCheckpointError(f"No se descargará {model}: su checkpoint no coincide con el registro.")
         if saved["payload"]["metadata"].get("model") != model:
@@ -342,6 +381,7 @@ __all__ = [
     "load_recovery_checkpoint",
     "recovery_checkpoint_exists",
     "register_active_model",
+    "mark_active_model_dirty",
     "unregister_active_model",
     "checkpoint_before_unload",
 ]
