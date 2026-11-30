@@ -16,6 +16,9 @@ REQUIRED_FILES = (
     "cyber_ai.py",
     "requirements.txt",
     "requirements.lock",
+    "tool_allowlist.py",
+    "template_integrity.py",
+    "safe_io.py",
     "config/model_roles.json",
     "tests",
 )
@@ -404,6 +407,65 @@ def collect_checks(root=PROJECT, python_version=None, module_lookup=None,
         add(f"optional:{executable}", "ok" if available else "warning",
             "Detectado en PATH." if available else "No detectado; solo necesario para esa integración.")
 
+    allowlist_path = str(environ.get("CYBER_AI_TOOL_ALLOWLIST_PATH", "")).strip()
+    allowlist_key = environ.get("CYBER_AI_TOOL_ALLOWLIST_HMAC_KEY", "")
+    allowlist_required_value = environ.get("CYBER_AI_TOOL_ALLOWLIST_REQUIRED")
+    allowlist_required = (
+        allowlist_required_value is None
+        or str(allowlist_required_value).strip().lower()
+        not in {"0", "false", "no", "off"}
+    )
+    if not allowlist_path and not allowlist_key:
+        add(
+            "tool_allowlist",
+            "error" if allowlist_required else "warning",
+            "La ejecución exige una allowlist firmada, pero no está configurada."
+            if allowlist_required else
+            "Sin allowlist firmada; solo se permite compatibilidad por opt-out explícito.",
+        )
+    elif not allowlist_path or not allowlist_key:
+        add(
+            "tool_allowlist", "error",
+            "Configura conjuntamente la ruta y la clave HMAC de la allowlist.",
+        )
+    else:
+        try:
+            from tool_allowlist import ToolAllowlistError, load_signed_tool_allowlist
+            candidate = Path(allowlist_path)
+            if not candidate.is_absolute():
+                candidate = root / candidate
+            approved_tools = load_signed_tool_allowlist(
+                candidate, str(allowlist_key).encode("utf-8")
+            )
+            executable_count = sum(
+                not identifier.startswith("nuclei_template_")
+                for identifier in approved_tools
+            )
+            template_count = sum(
+                identifier.startswith("nuclei_template_")
+                for identifier in approved_tools
+            )
+            add(
+                "tool_allowlist", "ok",
+                f"Firma HMAC válida; {executable_count} ejecutables y "
+                f"{template_count} plantillas Nuclei aprobadas.",
+            )
+        except ToolAllowlistError:
+            add(
+                "tool_allowlist", "error",
+                "No se pudo validar la allowlist firmada; no se expone la clave.",
+            )
+
+    allow_unlogged = str(
+        environ.get("CYBER_AI_ALLOW_UNLOGGED_EXECUTION", "")
+    ).strip().lower() in {"1", "true", "yes"}
+    add(
+        "ledger_policy",
+        "warning" if allow_unlogged else "ok",
+        "La ejecución sin ledger está habilitada explícitamente."
+        if allow_unlogged else
+        "El ledger es obligatorio por defecto en los ejecutores.",
+    )
     ledger_path = Path(environ.get(
         "CYBER_AI_LEDGER_PATH", root / "data/execution_ledger.sqlite3"
     ))
