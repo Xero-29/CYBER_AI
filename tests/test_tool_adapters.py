@@ -117,8 +117,10 @@ class ToolAdapterTests(unittest.TestCase):
         self.assertFalse(evidence["tool_reported_success"])
 
     def test_semgrep_requires_local_config(self):
+        provenance = {"resolved_path": "/usr/bin/semgrep", "sha256": "d" * 64}
         with (
             patch.object(tool_adapters.shutil, "which", return_value="/usr/bin/semgrep"),
+            patch.object(tool_adapters, "_hash_binary", return_value=provenance),
             patch.object(
                 tool_adapters, "run_bounded_process",
                 return_value=capture(stdout="semgrep 1.0"),
@@ -298,7 +300,7 @@ class ToolAdapterTests(unittest.TestCase):
             self.assertRaisesRegex(ToolExecutionError, "no se inició el escaneo"),
         ):
             run_local_tool("osv_scanner", ".")
-        self.assertEqual(runner.call_count, 1)
+        runner.assert_not_called()
 
     def test_grype_stale_database_blocks_scan_after_version_probe(self):
         provenance = {"resolved_path": "/usr/bin/grype", "sha256": "b" * 64}
