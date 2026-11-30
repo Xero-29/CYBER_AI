@@ -18,7 +18,7 @@ class TestStageVerificationFeedback(unittest.TestCase):
             report.parent.mkdir(parents=True)
             report.write_text(json.dumps({
                 "executed": True, "status": "passed",
-                "experiment_id": "experiment-1",
+                "experiment_id": "experiment-1", "agent": "FORJA",
                 "report_path": "reports/experiments/verified.json",
             }) + "\n", encoding="utf-8")
             with patch.object(progressive_learning, "PROJECT", project), patch.dict("os.environ", {"CYBER_AI_LEARNING_JOURNAL": str(journal)}):
@@ -68,6 +68,31 @@ class TestStageVerificationFeedback(unittest.TestCase):
             "FORJA",
             {"executed": False, "status": "passed", "report_path": "fake.json"},
         ))
+
+    def test_passed_report_for_another_agent_cannot_reward(self):
+        with tempfile.TemporaryDirectory() as directory:
+            journal = Path(directory) / "learning.jsonl"
+            project = Path(directory) / "project"
+            report = project / "reports" / "experiments" / "verified.json"
+            report.parent.mkdir(parents=True)
+            report.write_text(json.dumps({
+                "executed": True, "status": "passed",
+                "experiment_id": "experiment-1", "agent": "NEXO",
+                "report_path": "reports/experiments/verified.json",
+            }) + "\n", encoding="utf-8")
+            with patch.object(progressive_learning, "PROJECT", project), patch.dict(
+                "os.environ", {"CYBER_AI_LEARNING_JOURNAL": str(journal)}
+            ):
+                feedback = team_orchestrator.record_stage_verification_feedback(
+                    "FORJA",
+                    {
+                        "executed": True, "status": "passed",
+                        "experiment_id": "experiment-1",
+                        "report_path": "reports/experiments/verified.json",
+                    },
+                )
+            self.assertIsNone(feedback)
+            self.assertFalse(journal.exists())
 
 
 if __name__ == "__main__":
