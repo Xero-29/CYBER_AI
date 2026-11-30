@@ -19,6 +19,9 @@ from training_control import CONFIG_PATH, load_config, training_is_allowed
 from training_dataset import load_dataset
 
 ROOT = Path(__file__).resolve().parent
+# El motor es estrictamente offline: no permite que Transformers consulte hubs remotos.
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 
 
 def _sha256(path):
@@ -282,8 +285,6 @@ def train(*, model_path, output_dir=None, config_path=CONFIG_PATH, dataset_path=
     else:
         trainer_kwargs["tokenizer"] = tokenizer
     trainer = Trainer(**trainer_kwargs)
-    os.environ["HF_HUB_OFFLINE"] = "1"
-    os.environ["TRANSFORMERS_OFFLINE"] = "1"
     train_result = trainer.train()
     validation_metrics = trainer.evaluate(eval_dataset=validation_data, metric_key_prefix="validation")
     test_metrics = trainer.evaluate(eval_dataset=test_data, metric_key_prefix="holdout_test")
