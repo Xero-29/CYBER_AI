@@ -80,7 +80,7 @@ def _evidence_digests(evidence_refs):
     return digests
 
 
-def _validate_verified_reports(evidence_refs):
+def _validate_verified_reports(evidence_refs, *, agent=None):
     """Un éxito verificado debe apuntar a un informe de ejecución realmente aprobado."""
     for ref in evidence_refs:
         target = (PROJECT.resolve() / ref).resolve(strict=True)
@@ -97,11 +97,11 @@ def _validate_verified_reports(evidence_refs):
             raise LearningJournalError("El informe no acredita una ejecución aprobada.")
 
 
-def read_verified_report(evidence_ref):
+def read_verified_report(evidence_ref, *, agent=None):
     """Lee un informe aprobado tras validar ruta, tipo, tamaño y contenido."""
     ref = _required(evidence_ref, "evidence_ref", 500)
     _evidence_digests([ref])
-    _validate_verified_reports([ref])
+    _validate_verified_reports([ref], agent=agent)
     return json.loads((PROJECT.resolve() / ref).read_text(encoding="utf-8"))
 
 
@@ -162,7 +162,7 @@ def record_stage(
         if not refs:
             raise LearningJournalError("Una contribución verificada requiere evidencia.")
         evidence_sha256 = _evidence_digests(refs)
-        _validate_verified_reports(refs)
+        _validate_verified_reports(refs, agent=agent)
     event = {
         "schema_version": 1,
         "event_id": uuid.uuid4().hex,
@@ -204,7 +204,7 @@ def record_feedback(*, agent, outcome, reason, evidence_refs, capability="genera
             raise LearningJournalError("El refuerzo requiere referencias de evidencia.")
         evidence_sha256 = _evidence_digests(refs)
         if outcome == "verified_success":
-            _validate_verified_reports(refs)
+            _validate_verified_reports(refs, agent=agent)
     reward = REWARDS.get(outcome, 0)
     event = {
         "schema_version": 1,
