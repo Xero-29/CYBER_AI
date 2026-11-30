@@ -142,7 +142,7 @@ def _interpret_outcome(status):
     return interpretations[status]
 
 
-def run_experiment(*, hypothesis, test_path, timeout=60, execute=False):
+def run_experiment(*, hypothesis, test_path, timeout=60, execute=False, agent=None):
     """Prepara un experimento o lo ejecuta y registra sus resultados reales."""
     plan = build_plan(hypothesis, test_path, timeout=timeout)
 
