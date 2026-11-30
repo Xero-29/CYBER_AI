@@ -1,5 +1,4 @@
 import json
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -7,7 +6,6 @@ from unittest.mock import patch
 
 import sandbox_runner
 import tool_adapters
-from process_isolation import ProcessIsolationError
 from tool_adapters import ToolExecutionError
 from sandbox_runner import SANDBOX_TOOLS
 
