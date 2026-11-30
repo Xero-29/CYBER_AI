@@ -79,6 +79,90 @@ class TestKnowledgeIngest(unittest.TestCase):
                     ingest.extract_document_text(path)
             self.assertEqual(csv.field_size_limit(), original_limit)
 
+    def test_extracts_real_docx_when_optional_dependency_is_installed(self):
+        try:
+            from docx import Document
+        except ImportError:
+            self.skipTest("python-docx opcional no instalado")
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "fixture.docx"
+            document = Document()
+            document.add_paragraph("DOCX integration fixture")
+            document.save(path)
+            text = ingest.extract_document_text(path)
+        self.assertIn("DOCX integration fixture", text)
+
+    def test_extracts_real_xlsx_when_optional_dependency_is_installed(self):
+        try:
+            from openpyxl import Workbook
+        except ImportError:
+            self.skipTest("openpyxl opcional no instalado")
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "fixture.xlsx"
+            workbook = Workbook()
+            workbook.active["A1"] = "XLSX integration fixture"
+            workbook.save(path)
+            text = ingest.extract_document_text(path)
+        self.assertIn("XLSX integration fixture", text)
+
+    def test_extracts_real_pptx_when_optional_dependency_is_installed(self):
+        try:
+            from pptx import Presentation
+            from pptx.util import Inches
+        except ImportError:
+            self.skipTest("python-pptx opcional no instalado")
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "fixture.pptx"
+            presentation = Presentation()
+            slide = presentation.slides.add_slide(presentation.slide_layouts[6])
+            shape = slide.shapes.add_textbox(
+                Inches(1), Inches(1), Inches(5), Inches(1)
+            )
+            shape.text_frame.text = "PPTX integration fixture"
+            presentation.save(path)
+            text = ingest.extract_document_text(path)
+        self.assertIn("PPTX integration fixture", text)
+
+    def test_extracts_real_pdf_when_optional_dependency_is_installed(self):
+        try:
+            from pypdf import PdfReader
+        except ImportError:
+            self.skipTest("pypdf opcional no instalado")
+
+        stream = b"BT /F1 12 Tf 72 720 Td (PDF integration fixture) Tj ET"
+        objects = [
+            b"<< /Type /Catalog /Pages 2 0 R >>",
+            b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+            b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+            b"<< /Length " + str(len(stream)).encode("ascii")
+            + b" >>\nstream\n" + stream + b"\nendstream",
+        ]
+        pdf = bytearray(b"%PDF-1.4\n")
+        offsets = [0]
+        for number, obj in enumerate(objects, 1):
+            offsets.append(len(pdf))
+            pdf.extend(f"{number} 0 obj\n".encode("ascii"))
+            pdf.extend(obj)
+            pdf.extend(b"\nendobj\n")
+        xref_offset = len(pdf)
+        pdf.extend(f"xref\n0 {len(objects) + 1}\n".encode("ascii"))
+        pdf.extend(b"0000000000 65535 f \n")
+        for offset in offsets[1:]:
+            pdf.extend(f"{offset:010d} 00000 n \n".encode("ascii"))
+        pdf.extend(
+            f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\n"
+            f"startxref\n{xref_offset}\n%%EOF\n".encode("ascii")
+        )
+
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "fixture.pdf"
+            path.write_bytes(pdf)
+            self.assertEqual(len(PdfReader(str(path), strict=True).pages), 1)
+            text = ingest.extract_document_text(path)
+        self.assertIn("[PDF page 1]", text)
+        self.assertIn("PDF integration fixture", text)
+
     def test_pdf_extraction_preserves_page_markers_for_chunk_citations(self):
         class FakePage:
             def __init__(self, content):
