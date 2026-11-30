@@ -8,7 +8,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from binary_integrity import hash_executable
+from binary_integrity import BinaryIntegrityError, hash_executable
 from process_isolation import ProcessIsolationError, run_bounded_process
 from secret_redaction import redact_sensitive_data, redact_text
 from tool_adapters import ToolExecutionError, _confined_path, _hash_target
@@ -120,7 +120,7 @@ def run_isolated_tool(
         raise ToolExecutionError("Docker no está instalado o no está en PATH; ejecución aislada bloqueada.")
     try:
         docker_provenance = hash_executable(docker)
-    except (OSError, ValueError) as error:
+    except (BinaryIntegrityError, OSError, ValueError) as error:
         raise ToolExecutionError("No se pudo verificar el binario Docker.") from error
     docker_allowlist = verify_tool_allowed("docker", docker_provenance["sha256"])
     docker = docker_provenance["resolved_path"]
@@ -188,7 +188,7 @@ def run_isolated_tool(
     modified = before != after
     try:
         docker_after = hash_executable(docker)["sha256"]
-    except (OSError, ValueError):
+    except (BinaryIntegrityError, OSError, ValueError):
         docker_after = None
     docker_modified = docker_after != docker_provenance["sha256"]
 
