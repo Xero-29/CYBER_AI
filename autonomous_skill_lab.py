@@ -86,7 +86,7 @@ def ollama_chat(model, messages, *, base_url=None, timeout=180, think=None,
 
     heartbeat_thread = threading.Thread(target=heartbeat, daemon=True)
     heartbeat_thread.start()
-    chunks, done, char_count = [], False, 0
+    chunks, done, char_count, tail = [], False, 0, ""
     try:
         # El timeout de socket limita esperas inactivas; deadline limita también
         # streams que siguen transmitiendo datos sin terminar.
@@ -112,8 +112,8 @@ def ollama_chat(model, messages, *, base_url=None, timeout=180, think=None,
                         if char_count > MAX_RESPONSE_CHARS:
                             raise LabError(f"Ollama excedió el máximo de {MAX_RESPONSE_CHARS} caracteres; stream cancelado.")
                         chunks.append(content)
-                        accumulated = "".join(chunks)
-                        if _has_repeated_suffix(accumulated):
+                        tail = (tail + content)[-REPETITION_WINDOW * 3:]
+                        if _has_repeated_suffix(tail):
                             raise LabError("Ollama generó tres bloques consecutivos idénticos; posible repetición, stream cancelado.")
                         sys.stderr.write(content)
                         sys.stderr.flush()
