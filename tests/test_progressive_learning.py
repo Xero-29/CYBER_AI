@@ -31,7 +31,10 @@ class TestProgressiveLearning(unittest.TestCase):
     def write_evidence(self, relative="reports/evidence.json"):
         target = self.project / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text('{"executed": true, "status": "passed"}\n', encoding="utf-8")
+        target.write_text(json.dumps({
+            "executed": True, "status": "passed",
+            "experiment_id": "test-experiment", "report_path": relative,
+        }) + "\n", encoding="utf-8")
         return relative
 
     def events(self):
