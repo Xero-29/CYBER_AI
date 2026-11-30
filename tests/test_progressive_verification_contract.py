@@ -58,6 +58,28 @@ class TestProgressiveVerificationContract(unittest.TestCase):
                 "timeout": True,
             }))
 
+    def test_capability_defaults_to_general_and_is_normalized(self):
+        steps = validate_workflow_definition(self.workflow(None))
+        self.assertEqual(steps[0]["capability"], "general")
+        steps = validate_workflow_definition({
+            "steps": [{
+                "agent": "NEXO", "objective": "Investigar.",
+                "capability": "  application_security  ",
+            }]
+        })
+        self.assertEqual(steps[0]["capability"], "application_security")
+
+    def test_rejects_invalid_capability(self):
+        for capability in ("", " " * 3, "x" * 129, 42):
+            with self.subTest(capability=capability):
+                with self.assertRaises(WorkflowContractError):
+                    validate_workflow_definition({
+                        "steps": [{
+                            "agent": "NEXO", "objective": "Investigar.",
+                            "capability": capability,
+                        }]
+                    })
+
 
 if __name__ == "__main__":
     unittest.main()
