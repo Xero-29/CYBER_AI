@@ -888,7 +888,7 @@ def execute_workflow(
     task, workflow_name, dry_run=False, *,
     supervise_objectives=False, acceptance_criteria=None, review_rounds=2,
     execute_tools=False, confirm_tool_execution=False, tool_target=None,
-    allow_external_targets=False
+    allow_external_targets=False, verify_each_stage=False
 ):
     """Ejecuta el flujo de forma secuencial y registra cada respuesta."""
     workflow_started = time.monotonic()
@@ -965,6 +965,7 @@ def execute_workflow(
         "started_at": datetime.now(timezone.utc).isoformat(),
         "status": "running",
         "steps": [],
+        "verification_failures": [],
         "ledger_start_event_id": start_event["event_id"],
         "capability_plan": {
             "path": str(capability_plan_path),
@@ -1256,6 +1257,62 @@ def execute_workflow(
             "response": response,
             "attempts": attempts,
         }
+
+        verification = step.get("verification")
+        if verify_each_stage and verification is not None:
+            verification_result = None
+            try:
+                if not isinstance(verification, dict):
+                    raise ValueError("verification debe ser un objeto.")
+                test_path = verification.get("test_path")
+                hypothesis = verification.get("hypothesis")
+                timeout = verification.get("timeout", 60)
+                verification_result = experiment_engine.run_experiment(
+                    hypothesis=hypothesis,
+                    test_path=test_path,
+                    timeout=timeout,
+                    execute=True,
+                )
+                step_record["verification"] = verification_result
+                failure_key = verification_result.get("test_path")
+                if verification_result.get("status") == "passed":
+                    report["verification_failures"] = [
+                        item for item in report["verification_failures"]
+                        if item.get("test_path") != failure_key
+                    ]
+                else:
+                    report["verification_failures"].append({
+                        "agent": agent,
+                        "test_path": failure_key,
+                        "status": verification_result.get("status"),
+                        "report_path": verification_result.get("report_path"),
+                    })
+                history.append({
+                    "agent": "VERIFICATION_EVIDENCE",
+                    "response": (
+                        "RESULTADO DE VERIFICACIÓN DE ESTA ETAPA. "
+                        "Interpreta el resultado dentro del alcance del test; "
+                        "un test fallido no demuestra por sí solo una vulnerabilidad.\\n"
+                        + json.dumps(verification_result, ensure_ascii=False, indent=2)
+                    ),
+                })
+            except (OSError, ValueError, RuntimeError) as verification_error:
+                step_record["verification"] = {
+                    "status": "configuration_or_execution_error",
+                    "error": str(verification_error)[:1000],
+                }
+                report["verification_failures"].append({
+                    "agent": agent,
+                    "test_path": verification.get("test_path")
+                    if isinstance(verification, dict) else None,
+                    "status": "configuration_or_execution_error",
+                })
+
+        elif verify_each_stage:
+            step_record["verification"] = {
+                "status": "not_configured",
+                "executed": False,
+            }
         if objective_supervision is not None:
             step_record["objective_supervision"] = {
                 key: value
@@ -1288,6 +1345,9 @@ def execute_workflow(
 
     else:
         report["status"] = "completed"
+
+    if report.get("status") == "completed" and report.get("verification_failures"):
+        report["status"] = "completed_with_verification_failures"
 
     if (
         report.get("status") == "completed"
@@ -1356,6 +1416,14 @@ def main(argv=None):
         default=2,
         choices=range(0, 3),
         help="Máximo de rondas de corrección (0-2)",
+    )
+    parser.add_argument(
+        "--verify-each-stage",
+        action="store_true",
+        help=(
+            "Ejecutar los tests declarados en verification después de cada etapa; "
+            "requiere configuración explícita en el flujo."
+        ),
     )
     parser.add_argument(
         "--execute-tools", action="store_true",
@@ -1449,6 +1517,8 @@ def main(argv=None):
                 "tool_target": args.tool_target,
                 "allow_external_targets": args.allow_external_targets,
             })
+        if args.verify_each_stage:
+            workflow_options["verify_each_stage"] = True
         if args.supervise_objectives:
             workflow_options.update({
                 "supervise_objectives": True,
