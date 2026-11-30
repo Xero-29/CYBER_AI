@@ -950,6 +950,15 @@ def _run_agent_impl(
                 "response_chars_this_run": len(generated_this_run),
             }
             save_jsonl(TASK_LOG, event)
+            # Capturar la experiencia como pendiente de revisión; generación terminada
+            # no equivale a tarea correcta ni autoriza entrenamiento.
+            try:
+                from experience_bank import capture_task
+                capture_result = capture_task(task_id)
+                if capture_result.get("captured"):
+                    print("Experiencia registrada: pendiente de revisión humana.", flush=True)
+            except (OSError, ValueError, RuntimeError) as experience_error:
+                print(f"AVISO: no se pudo registrar la experiencia: {experience_error}", flush=True)
             # Registrar el resultado del agente como evidencia auditable.
             try:
                 ledger_status = "completed" if finished else "failed"
