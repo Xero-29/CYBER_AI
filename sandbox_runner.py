@@ -6,6 +6,7 @@ import os
 import re
 import secrets
 import shutil
+import sys
 import tempfile
 import uuid
 from pathlib import Path
@@ -251,7 +252,7 @@ def main(argv=None):
             if result["stdout"]:
                 print(redact_text(result["stdout"]), end="")
             if result["stderr"]:
-                print(redact_text(result["stderr"]), file=__import__("sys").stderr, end="")
+                print(redact_text(result["stderr"]), file=sys.stderr, end="")
 
             if result["timed_out"]:
                 cleanup_ok = True
@@ -297,5 +298,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    import sys
     raise SystemExit(main())
