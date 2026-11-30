@@ -108,6 +108,7 @@ def main():
     group.add_argument("--scan", help="Escanear una URL HTTP/HTTPS autorizada con Nuclei.")
     parser.add_argument("--agent", help="Especialista opcional para --ask.")
     parser.add_argument("--workflow", help="Flujo de config/workflows.json para --team.")
+    parser.add_argument("--verify-each-stage", action="store_true", help="Ejecutar verificaciones declaradas después de cada etapa de --team.")
     parser.add_argument("--execute-tools", action="store_true", help="Ejecutar adaptadores locales planificados.")
     parser.add_argument("--confirm-tool-execution", action="store_true", help="Confirmación explícita para ejecutar adaptadores.")
     parser.add_argument("--tool-target", help="Ruta del archivo o directorio que se analizará.")
@@ -155,6 +156,8 @@ def main():
         ]
         if args.workflow:
             command.extend(["--workflow", args.workflow])
+        if args.verify_each_stage:
+            command.append("--verify-each-stage")
         if args.execute_tools:
             command.extend([
                 "--execute-tools", "--confirm-tool-execution",
@@ -166,7 +169,7 @@ def main():
         result = subprocess.run(command, cwd=Path(__file__).resolve().parent, check=False)
         return result.returncode
 
-    if args.workflow or args.execute_tools or args.confirm_tool_execution or args.tool_target or args.allow_external_targets or args.tool_profile:
+    if args.workflow or args.verify_each_stage or args.execute_tools or args.confirm_tool_execution or args.tool_target or args.allow_external_targets or args.tool_profile:
         parser.error("--workflow y las opciones de ejecución solo pueden utilizarse junto con --team.")
 
     if args.ask:
