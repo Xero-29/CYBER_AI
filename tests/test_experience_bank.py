@@ -7,6 +7,7 @@ from experience_bank import (
     capture_task, capture_failure, review_task, approve_task, experience_report,
     export_approved_to_dataset,
 )
+from training_dataset import load_dataset, export_preference_dataset
 
 
 class ExperienceBankTests(unittest.TestCase):
@@ -60,6 +61,13 @@ class ExperienceBankTests(unittest.TestCase):
         item = json.loads(self.dataset.read_text(encoding="utf-8"))
         self.assertEqual(item["outcome"], "failed")
         self.assertIn("Ejecución falló", item["rejected_response"])
+        self.assertEqual(load_dataset(self.dataset)[0]["quality_status"], "approved")
+        preference_path = self.root / "preferences.jsonl"
+        result = export_preference_dataset(self.dataset, preference_path)
+        self.assertEqual(result["exported_pairs"], 1)
+        pair = json.loads(preference_path.read_text(encoding="utf-8"))
+        self.assertIn("chosen", pair)
+        self.assertIn("rejected", pair)
 
     def test_failed_experience_requires_correction(self):
         capture_task("task-1", task_log=self.tasks, experience_log=self.events)
