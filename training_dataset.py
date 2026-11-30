@@ -2,6 +2,8 @@
 """Validador de ejemplos de entrenamiento conversacional en formato JSONL."""
 import argparse
 import json
+import os
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -82,11 +84,47 @@ def dataset_report(path=DEFAULT_DATASET):
     }
 
 
+def export_approved_dataset(source=DEFAULT_DATASET, destination=None):
+    """Exporta solo conversaciones aprobadas al formato estándar messages JSONL."""
+    examples = load_dataset(source)
+    approved = [item for item in examples if item["quality_status"] == "approved"]
+    if not approved:
+        raise ValueError("No hay ejemplos aprobados; no se genera un dataset de entrenamiento.")
+    if destination is None:
+        raise ValueError("Se requiere una ruta de salida explícita.")
+    target = Path(destination)
+    if target.exists() and target.is_symlink():
+        raise ValueError("La salida no puede ser un enlace simbólico.")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary = tempfile.mkstemp(prefix=target.name + ".", suffix=".tmp", dir=target.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            for item in approved:
+                stream.write(json.dumps({"messages": item["messages"]}, ensure_ascii=False) + "\\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, target)
+    except Exception:
+        try:
+            os.unlink(temporary)
+        except FileNotFoundError:
+            pass
+        raise
+    return {"exported": len(approved), "path": str(target)}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", default=str(DEFAULT_DATASET))
+    parser.add_argument("--export-approved", help="Exportar solo ejemplos aprobados a JSONL messages.")
     args = parser.parse_args()
-    print(json.dumps(dataset_report(args.dataset), ensure_ascii=False, indent=2))
+    if args.export_approved:
+        print(json.dumps(
+            export_approved_dataset(args.dataset, args.export_approved),
+            ensure_ascii=False, indent=2,
+        ))
+    else:
+        print(json.dumps(dataset_report(args.dataset), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
