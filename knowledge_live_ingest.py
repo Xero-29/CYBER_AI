@@ -139,13 +139,21 @@ def ingest_source(source_id):
         quarantine = PROJECT / "data" / "knowledge_quarantine"
         quarantine.mkdir(parents=True, exist_ok=True)
         suffix = Path(parsed.path).suffix.lower()
+        source_dir = PROJECT / "data" / "knowledge_sources" / source_id
+        source_dir.mkdir(parents=True, exist_ok=True)
         fd, name = tempfile.mkstemp(prefix="download-", suffix=suffix, dir=quarantine)
         os.close(fd)
-        path = Path(name)
+        temporary_path = Path(name)
+        path = None
         try:
             digest, size, mime = _download(
-                item, parsed, path, config["limits"]["max_download_bytes"]
+                item, parsed, temporary_path, config["limits"]["max_download_bytes"]
             )
+            path = source_dir / f"{digest}{suffix}"
+            if path.exists():
+                temporary_path.unlink(missing_ok=True)
+            else:
+                os.replace(temporary_path, path)
             resource = register_resource(
                 path, sha256=digest, file_size=size,
                 resource_type="external_reference", title=item["title"],
@@ -166,7 +174,6 @@ def ingest_source(source_id):
                 reason="Fuente externa validada en catálogo; clasificación provisional.",
             )
             if resource["status"] == "unchanged":
-                path.unlink(missing_ok=True)
                 return {"status": "already_registered", "source_id": source_id,
                         "sha256": digest, "resource_id": resource["resource_id"]}
             update_resource_processing_status(resource["resource_id"], "processing")
@@ -185,7 +192,12 @@ def ingest_source(source_id):
                     "bytes": size, "mime": mime, "chunks": result["chunks"],
                     "document_id": result["document_id"], "resource_id": resource["resource_id"]}
         except Exception:
-            path.unlink(missing_ok=True)
+            temporary_path.unlink(missing_ok=True)
+            if path is not None and path.exists():
+                try:
+                    update_resource_processing_status(resource["resource_id"], "failed")
+                except Exception:
+                    pass
             raise
     finally:
         job.close()
