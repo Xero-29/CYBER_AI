@@ -59,7 +59,7 @@ class TestProgressiveVerificationContract(unittest.TestCase):
             }))
 
     def test_capability_defaults_to_general_and_is_normalized(self):
-        steps = validate_workflow_definition(self.workflow(None))
+        steps = validate_workflow_definition({\n            "steps": [{"agent": "NEXO", "objective": "Investigar."}]\n        })
         self.assertEqual(steps[0]["capability"], "general")
         steps = validate_workflow_definition({
             "steps": [{
