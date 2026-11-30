@@ -92,7 +92,8 @@ def _validate_verified_reports(evidence_refs):
             report = json.loads(target.read_text(encoding="utf-8"))
         except (OSError, UnicodeError, json.JSONDecodeError) as error:
             raise LearningJournalError("El informe de verificación no es JSON legible.") from error
-        if (\n            not isinstance(report, dict)\n            or report.get("executed") is not True\n            or report.get("status") != "passed"\n            or report.get("report_path") != ref\n            or not isinstance(report.get("experiment_id"), str)\n            or not report["experiment_id"].strip()\n        ):
+        if (
+            not isinstance(report, dict)\n            or report.get("executed") is not True\n            or report.get("status") != "passed"\n            or report.get("report_path") != ref\n            or not isinstance(report.get("experiment_id"), str)\n            or not report["experiment_id"].strip()\n        ):
             raise LearningJournalError("El informe no acredita una ejecución aprobada.")
 
 
