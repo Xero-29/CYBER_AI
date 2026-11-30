@@ -328,6 +328,8 @@ def search_knowledge_hybrid(
     rrf_constant=60,
 ):
     """Combina similitud vectorial y FTS5 mediante Reciprocal Rank Fusion."""
+    from knowledge_runtime import require_enabled
+    require_enabled("library")
     if not isinstance(query_text, str) or not query_text.strip():
         raise ValueError("query_text es obligatorio.")
     if isinstance(top_k, bool) or not isinstance(top_k, int) or not 1 <= top_k <= 50:
@@ -540,6 +542,8 @@ def search_knowledge(
     Para bibliotecas enormes se podrá sustituir por un índice vectorial
     especializado sin cambiar la interfaz pública de búsqueda.
     """
+    from knowledge_runtime import require_enabled
+    require_enabled("library")
     query_vector = validate_vector(query_embedding)
 
     if not isinstance(embedding_model, str) or not embedding_model.strip():
