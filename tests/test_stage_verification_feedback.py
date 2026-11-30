@@ -30,12 +30,14 @@ class TestStageVerificationFeedback(unittest.TestCase):
                         "experiment_id": "experiment-1",
                         "report_path": "reports/experiments/verified.json",
                     },
+                    capability="application_security",
                 )
             self.assertEqual(feedback["outcome"], "verified_success")
             self.assertEqual(feedback["reward"], 5)
             self.assertFalse(feedback["weights_modified"])
             stored = json.loads(journal.read_text(encoding="utf-8").strip())
             self.assertEqual(stored["evidence_refs"], ["reports/experiments/verified.json"])
+            self.assertEqual(stored["capability"], "application_security")
 
     def test_failed_test_is_neutral_not_a_penalty(self):
         with tempfile.TemporaryDirectory() as directory:
