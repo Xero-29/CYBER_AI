@@ -69,6 +69,15 @@ def _resolve_local_model(model_path):
     return path
 
 
+def _available_memory_bytes():
+    try:
+        pages = os.sysconf("SC_AVPHYS_PAGES")
+        page_size = os.sysconf("SC_PAGE_SIZE")
+        return int(pages * page_size)
+    except (AttributeError, OSError, ValueError):
+        return None
+
+
 def preflight(model_path, *, config_path=CONFIG_PATH, dataset_path=None):
     config = load_config(config_path)
     engine = config.get("engine") or {}
@@ -98,6 +107,13 @@ def preflight(model_path, *, config_path=CONFIG_PATH, dataset_path=None):
             f"Modelo estimado en {estimated:,} parámetros; límite configurado {maximum:,}. "
             "Aumentarlo requiere revisar primero la RAM disponible."
         )
+    available_memory = _available_memory_bytes()
+    estimated_ram = int(estimated * 4 * 3.5 + 512 * 1024 * 1024)
+    if available_memory is not None and available_memory < estimated_ram:
+        raise ValueError(
+            f"RAM disponible insuficiente: {available_memory // (1024 ** 3)} GiB; "
+            f"estimación conservadora de entrenamiento: {estimated_ram // (1024 ** 3)} GiB."
+        )
     return {
         "ready": True,
         "backend": engine.get("backend", "huggingface_peft_lora"),
@@ -105,6 +121,8 @@ def preflight(model_path, *, config_path=CONFIG_PATH, dataset_path=None):
         "model_type": getattr(model_config, "model_type", "unknown"),
         "estimated_parameters": estimated,
         "max_parameters": maximum,
+        "available_memory_bytes": available_memory,
+        "estimated_training_memory_bytes": estimated_ram,
         "approved_examples": len(approved),
         "minimum_examples": minimum,
         "dataset_path": str(dataset_file),
