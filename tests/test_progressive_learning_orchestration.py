@@ -15,7 +15,7 @@ class TestProgressiveLearningOrchestration(unittest.TestCase):
             project = Path(directory) / "project"
             evidence = project / "reports" / "experiment.json"
             evidence.parent.mkdir(parents=True)
-            evidence.write_text('{"executed": true, "status": "passed"}\\n', encoding="utf-8")
+            evidence.write_text('{"executed": true, "status": "passed"}\n', encoding="utf-8")
             with patch.object(progressive_learning, "PROJECT", project), patch.dict("os.environ", {"CYBER_AI_LEARNING_JOURNAL": str(journal)}):
                 progressive_learning.record_stage(
                     agent="NEXO",
