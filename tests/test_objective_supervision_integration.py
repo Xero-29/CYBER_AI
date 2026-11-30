@@ -260,6 +260,35 @@ class TestObjectiveSupervisionIntegration(unittest.TestCase):
             result["reviews"][0]["status"], "ungrounded_review"
         )
 
+    def test_uses_independent_fallback_when_primary_review_stays_ungrounded(self):
+        ungrounded = json.dumps({
+            "status": "requires_correction",
+            "deviations": [{
+                "criterion": "Un criterio inventado.",
+                "observed": "Una cita que no existe en la respuesta.",
+                "why": "La respuesta debe cumplir una exigencia ajena.",
+            }],
+            "evidence": ["La respuesta carece de evidencia."],
+            "corrections": ["Añadir resultados que no se solicitaron."],
+        })
+        result, invoke = self.run_supervision([
+            record(ungrounded),
+            record(ungrounded),
+            record(review("compliant")),
+        ])
+
+        self.assertEqual(result["status"], "compliant")
+        self.assertEqual(invoke.call_count, 3)
+        self.assertIn(
+            "persistent_review_errors",
+            [item.get("status") for item in result["reviews"]],
+        )
+        self.assertEqual(result["reviews"][-1]["reviewer"], "FILTRO")
+        self.assertEqual(
+            result["reviews"][-1]["review"]["status"],
+            "compliant",
+        )
+
     def test_second_agent_is_different_from_original_agent(self):
         result, invoke = self.run_supervision([
             record(review("compliant")),
