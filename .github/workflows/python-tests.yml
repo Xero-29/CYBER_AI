@@ -42,7 +42,7 @@ jobs:
         env:
           # CI validates code without executing host tools; allowlist enforcement
           # remains mandatory by default in normal installations.
-          CYBER_AI_TOOL_ALLOWLIST_REQUIRED: "0"
+          CYBER_AI_CI_COMPATIBILITY_MODE: "1"
         run: bash verify.sh
       - name: Capture hashes for resolved dependency wheels
         run: |
