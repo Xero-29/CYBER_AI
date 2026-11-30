@@ -906,6 +906,7 @@ def verify_workflow_stage(step, *, enabled):
         test_path=test_path,
         timeout=timeout,
         execute=True,
+        agent=step.get("agent"),
     )
 
 
@@ -920,7 +921,7 @@ def record_stage_verification_feedback(agent, verification_result):
     if status == "passed":
         experiment_id = verification_result.get("experiment_id")
         try:
-            report = progressive_learning.read_verified_report(evidence_ref)
+            report = progressive_learning.read_verified_report(evidence_ref, agent=agent)
         except (OSError, ValueError, UnicodeError, json.JSONDecodeError):
             return None
         if (
