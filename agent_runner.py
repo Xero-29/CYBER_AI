@@ -39,6 +39,7 @@ from recovery_checkpoint import (
     load_recovery_checkpoint,
     recovery_checkpoint_exists,
     register_active_model,
+    mark_active_model_dirty,
     save_recovery_checkpoint,
     unregister_active_model,
 )
@@ -281,19 +282,10 @@ def persist_model_recovery_checkpoint(
             "status": status,
         },
     }
-    try:
-        saved = save_recovery_checkpoint(task_id, payload)
-        if register_active and provider.get("protocol") == "ollama":
-            register_active_model(model, task_id, saved["sha256"])
-        return saved
-    except Exception:
-        # No se permitirá descargar este modelo usando un checkpoint anterior.
-        if register_active and provider.get("protocol") == "ollama":
-            try:
-                unregister_active_model(model)
-            except Exception:
-                pass
-        raise
+    saved = save_recovery_checkpoint(task_id, payload)
+    if register_active and provider.get("protocol") == "ollama":
+        register_active_model(model, task_id, saved["sha256"])
+    return saved
 
 
 def save_jsonl(path, event):
@@ -947,6 +939,11 @@ def _run_agent_impl(
                 unload_other_models(model)
 
             while True:
+                # Marcar la generación como pendiente ANTES de enviar el prompt.
+                # Si el proceso cae o el SSD no acepta la respuesta, el siguiente
+                # cambio de modelo quedará bloqueado por el registro dirty.
+                if provider["protocol"] == "ollama":
+                    mark_active_model_dirty(model, task_id)
                 result = request_json("api/chat", chat_payload, provider=provider)
                 generation_requests += 1
 
