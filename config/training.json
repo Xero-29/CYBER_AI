@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "master_enabled": false,
+  "default_mode": "supervised_finetuning",
+  "modes": {
+    "supervised_finetuning": {"enabled": false},
+    "preference_optimization": {"enabled": false},
+    "online_learning": {"enabled": false}
+  },
+  "dataset": {
+    "path": "datasets/training/examples.jsonl",
+    "require_approved_examples": true,
+    "allow_draft_examples": false
+  },
+  "safety": {
+    "require_validation": true,
+    "require_holdout_split": true,
+    "never_train_from_live_task_logs": true,
+    "require_explicit_model_selection": true,
+    "preserve_base_model": true
+  }
+}
