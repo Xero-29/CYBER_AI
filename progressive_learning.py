@@ -96,6 +96,7 @@ def record_stage(
         "response_sha256": hashlib.sha256(response.encode("utf-8")).hexdigest(),
         "verification_status": verification_status,
         "reward": 0,
+        "weights_modified": False,
         "reason": (
             "La contribución no recibe recompensa automática; el estado refleja "
             "solo la verificación documentada de esta etapa."
