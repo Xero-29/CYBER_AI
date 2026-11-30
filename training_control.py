@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Control seguro de los modos de entrenamiento de CYBER_AI.
 
-Este módulo administra interruptores y valida el permiso de entrenamiento.
-No ejecuta fine-tuning ni modifica pesos de modelos.
+Este módulo administra interruptores y valida el permiso del motor LoRA.
+Los modos sin motor implementado permanecen bloqueados.
 """
 import argparse
 import json
