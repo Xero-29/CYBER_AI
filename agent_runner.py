@@ -223,7 +223,8 @@ def persist_model_recovery_checkpoint(
     task_id, session_id, original_task, prompt, effective_prompt,
     system, chat_payload, mode, agent_name, model, provider,
     matched_skills, retrieved_knowledge, options, status,
-    answer="", generated_this_run="", raw_response=None, usage_totals=None,
+    answer="", generated_this_run="", raw_response=None,
+    raw_response_pending=False, usage_totals=None,
     generation_requests=0, continuation_count=0, done_reason=None,
     repetition_detected=False, last_completed_step=None, next_action=None,
     register_active=True,
@@ -266,6 +267,7 @@ def persist_model_recovery_checkpoint(
             "response": answer,
             "response_this_run": generated_this_run,
             "last_raw_response": raw_response,
+            "raw_response_pending": bool(raw_response_pending),
             "usage": usage_totals,
             "generation_requests": generation_requests,
             "continuation_count": continuation_count,
@@ -352,6 +354,17 @@ def restore_recovery_checkpoint_to_graph(task_id, session_id=None):
             mode = "standard"
         results = payload.get("results") or {}
         response = results.get("response") or results.get("response_this_run") or ""
+        if results.get("raw_response_pending"):
+            raw = results.get("last_raw_response") or {}
+            raw_message = raw.get("message") if isinstance(raw, dict) else {}
+            raw_content = (
+                str(raw_message.get("content") or "")
+                if isinstance(raw_message, dict) else ""
+            )
+            if raw_content:
+                response = str(response) + remove_exact_overlap(
+                    str(response), raw_content
+                )
         decisions = payload.get("decisions") or {}
         save_checkpoint(
             task_id=task_id,
@@ -962,6 +975,7 @@ def _run_agent_impl(
                     status="response_received", answer=answer,
                     generated_this_run=generated_this_run,
                     raw_response=last_raw_response,
+                    raw_response_pending=True,
                     usage_totals=usage_totals,
                     generation_requests=generation_requests,
                     continuation_count=continuation_count,
@@ -1051,6 +1065,7 @@ def _run_agent_impl(
                     status="running", answer=answer,
                     generated_this_run=generated_this_run,
                     raw_response=last_raw_response,
+                    raw_response_pending=False,
                     usage_totals=usage_totals,
                     generation_requests=generation_requests,
                     continuation_count=continuation_count,
@@ -1181,6 +1196,7 @@ def _run_agent_impl(
                 status=status, answer=answer,
                 generated_this_run=generated_this_run,
                 raw_response=last_raw_response,
+                raw_response_pending=False,
                 usage_totals=usage_totals,
                 generation_requests=generation_requests,
                 continuation_count=continuation_count,
