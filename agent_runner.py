@@ -319,6 +319,11 @@ def restore_recovery_checkpoint_to_graph(task_id, session_id=None):
         if recovered_session and existing["session_id"] != recovered_session:
             raise ValueError("El checkpoint SSD y SQLite pertenecen a sesiones diferentes.")
         recovered_session = existing["session_id"]
+    elif existing and recovered_session:
+        raise ValueError(
+            "El checkpoint SQLite antiguo no conserva session_id; "
+            "no se reconstruirá sobre otra sesión."
+        )
 
     if recovered_session:
         if not get_session(recovered_session):
@@ -332,6 +337,7 @@ def restore_recovery_checkpoint_to_graph(task_id, session_id=None):
         recovered_session = create_session(
             "Recuperada: " + str(payload["objective"])[:60]
         )
+    if metadata.get("session_id") != recovered_session:
         metadata["session_id"] = recovered_session
         saved = save_recovery_checkpoint(task_id, payload)
         if metadata.get("provider_protocol") == "ollama":
