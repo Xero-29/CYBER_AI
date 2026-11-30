@@ -200,20 +200,38 @@ def _hash_binary(binary):
 
 
 def _probe_tool_version(binary, tool_id, env):
-    """Obtiene la versión instalada sin shell ni acceso de red intencional."""
+    """Obtiene una versión acotada sin shell ni egress intencional."""
     arguments = TOOL_SPECS[tool_id].get("version_args", ["--version"])
-    try:
-        result = subprocess.run(
-            [binary, *arguments], cwd=str(PROJECT_ROOT), env=env,
-            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT, text=True, timeout=5,
-            shell=False, check=False,
-        )
-    except (OSError, subprocess.TimeoutExpired):
+    if os.name == "posix":
+        try:
+            capture = run_bounded_process(
+                [binary, *arguments], cwd=str(PROJECT_ROOT), env=env,
+                timeout=5, max_output_bytes=4096,
+            )
+        except (ProcessIsolationError, OSError, ValueError):
+            return "unknown"
+        if (
+            capture["timed_out"] or capture["output_truncated"]
+            or capture["returncode"] != 0
+        ):
+            return "unknown"
+        output = redact_text(capture["stdout"] + "\\n" + capture["stderr"])
+    else:
+        try:
+            result = subprocess.run(
+                [binary, *arguments], cwd=str(PROJECT_ROOT), env=env,
+                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT, text=True, timeout=5,
+                shell=False, check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return "unknown"
+        if result.returncode != 0 or not result.stdout.strip():
+            return "unknown"
+        output = redact_text(result.stdout)
+    if not output.strip():
         return "unknown"
-    if result.returncode != 0 or not result.stdout.strip():
-        return "unknown"
-    return result.stdout.strip().splitlines()[0][:256]
+    return output.strip().splitlines()[0][:256]
 
 
 
@@ -665,6 +683,7 @@ def run_local_tool(tool_id, target, *, config_path=None, plugin=None, timeout=No
         "tool_reported_success": (
             returncode in spec.get("accepted_exit_codes", [0])
             and not binary_modified and not target_modified
+            and output_capture_complete and not truncated
         ),
         "findings_present": (
             bool(parsed) if isinstance(parsed, (list, dict)) else None
