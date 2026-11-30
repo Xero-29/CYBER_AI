@@ -55,6 +55,13 @@ class TrainingControlTests(unittest.TestCase):
             self.assertEqual(set(exported), {"messages"})
             self.assertEqual(exported["messages"], examples[0]["messages"])
 
+    def test_unimplemented_modes_cannot_be_enabled(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = self.make_config(directory)
+            with self.assertRaisesRegex(ValueError, "todavía no está implementado"):
+                set_training(enabled=True, mode="preference_optimization", path=path)
+            self.assertFalse(training_is_allowed("preference_optimization", path))
+
     def test_unknown_mode_rejected(self):
         with self.assertRaises(ValueError):
             training_is_allowed("unknown", "unused.json")
