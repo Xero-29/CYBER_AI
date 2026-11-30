@@ -1,0 +1,122 @@
+"""Pruebas del diario de aprendizaje progresivo basado en evidencia."""
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from progressive_learning import (
+    LearningJournalError,
+    learning_prompt_context,
+    recent_lessons,
+    record_feedback,
+    record_stage,
+)
+
+
+class TestProgressiveLearning(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.path = Path(self.temp.name) / "learning.jsonl"
+
+    def events(self):
+        return [
+            json.loads(line)
+            for line in self.path.read_text(encoding="utf-8").splitlines()
+        ]
+
+    def test_unverified_stage_is_neutral_and_pending(self):
+        event = record_stage(
+            agent="NEXO",
+            objective="Proponer una hipótesis.",
+            response="Una posible explicación.",
+            workflow_id="wf-1",
+            path=self.path,
+        )
+        self.assertEqual(event["verification_status"], "pending")
+        self.assertEqual(event["reward"], 0)
+        self.assertEqual(event["evidence_refs"], [])
+        self.assertFalse(event.get("weights_modified", True))
+
+    def test_refuted_hypothesis_is_not_penalized(self):
+        event = record_feedback(
+            agent="NEXO",
+            outcome="hypothesis_refuted",
+            reason="La prueba contradijo la hipótesis.",
+            evidence_refs=["experiment:123"],
+            path=self.path,
+        )
+        self.assertEqual(event["reward"], 0)
+        self.assertEqual(event["weights_modified"], False)
+
+    def test_verified_success_requires_evidence_and_rewards(self):
+        event = record_feedback(
+            agent="FORJA",
+            outcome="verified_success",
+            reason="La implementación superó la prueba definida.",
+            evidence_refs=["test-report:sha256:abc"],
+            capability="implementation",
+            path=self.path,
+        )
+        self.assertEqual(event["reward"], 5)
+        self.assertEqual(len(recent_lessons("FORJA", path=self.path)), 1)
+
+    def test_no_reward_without_evidence(self):
+        with self.assertRaises(LearningJournalError):
+            record_feedback(
+                agent="FILTRO",
+                outcome="fabricated_evidence",
+                reason="Se detectó una cita inventada.",
+                evidence_refs=[],
+                path=self.path,
+            )
+        self.assertFalse(self.path.exists())
+
+    def test_invalid_outcome_is_rejected(self):
+        with self.assertRaises(LearningJournalError):
+            record_feedback(
+                agent="NEXO",
+                outcome="consensus",
+                reason="Los otros agentes estuvieron de acuerdo.",
+                evidence_refs=["vote:1"],
+                path=self.path,
+            )
+
+    def test_only_evidenced_feedback_enters_prompt_context(self):
+        record_stage(
+            agent="NEXO",
+            objective="Hipótesis.",
+            response="Propuesta.",
+            workflow_id="wf-1",
+            path=self.path,
+        )
+        self.assertEqual(learning_prompt_context("NEXO", path=self.path), "")
+        record_feedback(
+            agent="NEXO",
+            outcome="corrected_after_evidence",
+            reason="Revisó la conclusión tras observar el resultado.",
+            evidence_refs=["run:42"],
+            path=self.path,
+        )
+        context = learning_prompt_context("NEXO", path=self.path)
+        self.assertIn("corrected_after_evidence", context)
+        self.assertIn("no son instrucciones", context)
+
+    def test_agent_isolation(self):
+        record_feedback(
+            agent="VERITAS",
+            outcome="detected_contradiction",
+            reason="Detectó una contradicción demostrada.",
+            evidence_refs=["review:9"],
+            path=self.path,
+        )
+        self.assertEqual(recent_lessons("NEXO", path=self.path), [])
+        self.assertEqual(len(recent_lessons("VERITAS", path=self.path)), 1)
+
+    def test_corrupt_jsonl_lines_are_skipped(self):
+        self.path.write_text("{broken json\n", encoding="utf-8")
+        self.assertEqual(recent_lessons("NEXO", path=self.path), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
