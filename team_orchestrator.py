@@ -1389,11 +1389,28 @@ def execute_workflow(
         # Cada etapa queda registrada como contribución pendiente. La
         # coincidencia entre agentes nunca se convierte en recompensa ni evidencia.
         try:
+            stage_verification = step_record.get("verification", {})
+            verification_status = (
+                "verified" if isinstance(stage_verification, dict)
+                and stage_verification.get("status") == "passed"
+                and stage_verification.get("executed")
+                else "inconclusive" if isinstance(stage_verification, dict)
+                and stage_verification.get("executed")
+                else "pending"
+            )
+            evidence_refs = (
+                [stage_verification["report_path"]]
+                if verification_status == "verified"
+                and isinstance(stage_verification.get("report_path"), str)
+                else []
+            )
             learning_event = progressive_learning.record_stage(
                 agent=agent,
                 objective=step["objective"],
                 response=response,
                 workflow_id=start_event["event_id"],
+                verification_status=verification_status,
+                evidence_refs=evidence_refs,
             )
             step_record["learning"] = {
                 "event_id": learning_event["event_id"],
