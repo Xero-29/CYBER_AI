@@ -102,7 +102,6 @@ def test_dns_resolution_pins_only_public_addresses(monkeypatch):
 
 
 
-
 def test_dns_resolution_rejects_mixed_public_and_private_answers(monkeypatch):
     import socket
 
@@ -208,12 +207,10 @@ def test_direct_egress_disables_environment_proxies_and_blocks_redirects(
     assert destination.read_bytes() == payload
 
 
-
 def test_pinned_https_transport_performs_real_tls_and_checks_hostname(
     monkeypatch, tmp_path
 ):
     import shutil
-    import socket
     import ssl
     import subprocess
     import threading
