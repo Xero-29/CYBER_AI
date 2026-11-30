@@ -214,7 +214,12 @@ def main(argv=None):
                                 isinstance(evidence.get("return_code"), int)
                                 and not isinstance(evidence.get("return_code"), bool)
                                 and _tool_succeeded(evidence)
-                                and evidence.get("output_capture_complete") is True
+                            ),
+                        },
+                        {
+                            "name": "output_capture_integrity",
+                            "passed": (
+                                evidence.get("output_capture_complete") is True
                                 and evidence.get("output_truncated") is False
                                 and evidence.get("output_limit_exceeded") is False
                                 and evidence.get("output_limit_termination_failed") is False
