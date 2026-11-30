@@ -215,16 +215,25 @@ def approve_task(task_id, *, reviewer, evidence, experience_log=EXPERIENCE_LOG):
 def experience_report(experience_log=EXPERIENCE_LOG):
     grouped = _latest_by_task(_read_jsonl(experience_log))
     counts = {"pending": 0, "works": 0, "failed": 0, "approved": 0}
-    for records in grouped.values():
+    items = []
+    for task_id, records in grouped.items():
+        captured = next((item for item in records if item.get("event") == "captured"), None)
         review = next((item for item in reversed(records) if item.get("event") == "reviewed"), None)
         approved = any(item.get("event") == "approved" for item in records)
+        if review:
+            counts[review["outcome"]] += 1
+        elif captured:
+            counts["pending"] += 1
         if approved:
             counts["approved"] += 1
-        elif review:
-            counts[review["outcome"]] += 1
-        elif any(item.get("event") == "captured" for item in records):
-            counts["pending"] += 1
-    return {"tasks": len(grouped), "counts": counts}
+        if captured:
+            items.append({
+                "task_id": task_id,
+                "generation_status": captured.get("generation_status"),
+                "outcome": review.get("outcome") if review else "pending",
+                "approved": approved,
+            })
+    return {"tasks": len(grouped), "counts": counts, "items": items[-50:]}
 
 
 def export_approved_to_dataset(*, dataset=DATASET, experience_log=EXPERIENCE_LOG):
