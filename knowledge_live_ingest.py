@@ -54,7 +54,7 @@ def _resolve_public_addresses(host, port=443):
             raise ValueError("DNS devolvió una dirección IP inválida.") from error
         if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped:
             address = address.ipv4_mapped
-        if not address.is_global:
+        if not address.is_global or address.is_multicast:
             raise ValueError(
                 f"DNS del host autorizado devolvió una IP no pública: {address}"
             )
