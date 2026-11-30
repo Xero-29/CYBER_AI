@@ -99,9 +99,13 @@ def capture_task(task_id, *, task_log=TASK_LOG, experience_log=EXPERIENCE_LOG):
     task = tasks[-1]
     events = _read_jsonl(experience_log)
     current = _latest_by_task(events).get(task_id, [])
-    if any(item.get("event") == "captured" for item in current):
-        return {"captured": False, "reason": "task_already_captured", "task_id": task_id}
+    if any(item.get("event") in {"reviewed", "approved"} for item in current):
+        return {"captured": False, "reason": "task_already_reviewed", "task_id": task_id}
     response = _safe_text(task.get("response", ""), 12000)
+    previous_capture = next((item for item in reversed(current) if item.get("event") == "captured"), None)
+    response_hash = hashlib.sha256(response.encode()).hexdigest()
+    if previous_capture and previous_capture.get("response_sha256") == response_hash:
+        return {"captured": False, "reason": "same_result_already_captured", "task_id": task_id}
     prompt = _safe_text(task.get("task", ""), 8000)
     if not prompt:
         raise ValueError("La ejecución no conserva la tarea original.")
@@ -114,7 +118,7 @@ def capture_task(task_id, *, task_log=TASK_LOG, experience_log=EXPERIENCE_LOG):
         "model": _safe_text(task.get("model"), 256),
         "generation_status": _safe_text(task.get("generation_status") or task.get("done_reason"), 64),
         "task_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
-        "response_sha256": hashlib.sha256(response.encode()).hexdigest(),
+        "response_sha256": response_hash,
         "task": prompt,
         "response": response,
         "review_status": "pending",
@@ -132,8 +136,8 @@ def capture_failure(task_id, task, error, *, experience_log=EXPERIENCE_LOG):
     if not prompt:
         raise ValueError("La tarea original es obligatoria.")
     current = _latest_by_task(_read_jsonl(experience_log)).get(task_id, [])
-    if any(item.get("event") == "captured" for item in current):
-        return {"captured": False, "reason": "task_already_captured", "task_id": task_id}
+    if any(item.get("event") in {"reviewed", "approved"} for item in current):
+        return {"captured": False, "reason": "task_already_reviewed", "task_id": task_id}
     response = ""
     _append({
         "schema": "cyber-ai-experience-v1",
@@ -166,7 +170,7 @@ def review_task(task_id, *, verdict, evidence, reviewer, correction=None,
     if verdict == "failed" and (not isinstance(correction, str) or not correction.strip()):
         raise ValueError("Para un fallo se requiere una respuesta o procedimiento corregido.")
     records = _latest_by_task(_read_jsonl(experience_log)).get(task_id, [])
-    captured_event = next((item for item in records if item.get("event") == "captured"), None)
+    captured_event = next((item for item in reversed(records) if item.get("event") == "captured"), None)
     if captured_event is None:
         raise ValueError("Primero captura la ejecución.")
     if verdict == "works" and not captured_event.get("response"):
@@ -193,7 +197,7 @@ def approve_task(task_id, *, reviewer, evidence, experience_log=EXPERIENCE_LOG):
     if not isinstance(evidence, str) or not evidence.strip():
         raise ValueError("Se requiere evidencia de aprobación.")
     records = _latest_by_task(_read_jsonl(experience_log)).get(task_id, [])
-    captured = next((item for item in records if item.get("event") == "captured"), None)
+    captured = next((item for item in reversed(records) if item.get("event") == "captured"), None)
     review = next((item for item in reversed(records) if item.get("event") == "reviewed"), None)
     if not captured or not review or review.get("outcome") not in {"works", "failed"}:
         raise ValueError("La experiencia necesita una revisión works/failed antes de aprobarse.")
@@ -217,7 +221,7 @@ def experience_report(experience_log=EXPERIENCE_LOG):
     counts = {"pending": 0, "works": 0, "failed": 0, "approved": 0}
     items = []
     for task_id, records in grouped.items():
-        captured = next((item for item in records if item.get("event") == "captured"), None)
+        captured = next((item for item in reversed(records) if item.get("event") == "captured"), None)
         review = next((item for item in reversed(records) if item.get("event") == "reviewed"), None)
         approved = any(item.get("event") == "approved" for item in records)
         if review:
