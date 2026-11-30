@@ -15,6 +15,10 @@ class ToolExecutorLedgerIntegrationTests(unittest.TestCase):
             "elapsed_seconds": 0.25, "tool_version": "1.0",
             "target": "sample.py", "target_sha256": "a" * 64,
             "target_modified": False,
+            "output_capture_complete": True,
+            "output_truncated": False,
+            "output_limit_exceeded": False,
+            "output_limit_termination_failed": False,
         }
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "evidence.json"
