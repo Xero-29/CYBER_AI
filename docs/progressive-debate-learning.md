@@ -75,7 +75,7 @@ En un paso de `config/workflows.json`, el bloque opcional tiene esta forma:
 El test debe existir en `tests/`. La ejecución se habilita explícitamente:
 
 ```bash
-.venv/bin/python cyber_ai.py --workflow investigacion --verify-each-stage "Objetivo"
+.venv/bin/python cyber_ai.py --team "Objetivo" --workflow investigacion --verify-each-stage
 ```
 
 Si no hay bloque `verification`, el informe indica `not_configured`; no
