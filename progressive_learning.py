@@ -138,6 +138,8 @@ def append_event(event, path=None):
     target = _journal_path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
     with _LOCK:
+        if not hasattr(os, "O_NOFOLLOW") and target.is_symlink():
+            raise OSError("El diario de aprendizaje no puede ser un enlace simbólico.")
         flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND
         if hasattr(os, "O_NOFOLLOW"):
             flags |= os.O_NOFOLLOW
@@ -145,9 +147,12 @@ def append_event(event, path=None):
         try:
             if hasattr(os, "fchmod"):
                 os.fchmod(descriptor, 0o600)
-            written = os.write(descriptor, encoded)
-            if written != len(encoded):
-                raise OSError("Escritura incompleta del registro de aprendizaje.")
+            remaining = memoryview(encoded)
+            while remaining:
+                written = os.write(descriptor, remaining)
+                if written <= 0:
+                    raise OSError("Escritura incompleta del registro de aprendizaje.")
+                remaining = remaining[written:]
             os.fsync(descriptor)
         finally:
             os.close(descriptor)
