@@ -100,6 +100,23 @@ class RecoveryCheckpointTests(unittest.TestCase):
         with self.assertRaises(RecoveryCheckpointError):
             checkpoint_before_unload(["qwen:test"], "target:model", root=self.root)
 
+    def test_checkpoint_saved_before_registry_crash_reconciles_dirty_state(self):
+        original = payload()
+        saved = save_recovery_checkpoint("task-001", original, root=self.root)
+        register_active_model("qwen:test", "task-001", saved["sha256"], root=self.root)
+        mark_active_model_dirty("qwen:test", "task-001", root=self.root)
+
+        updated = payload()
+        updated["results"]["partial_output"] = "new response safely persisted"
+        save_recovery_checkpoint("task-001", updated, root=self.root)
+
+        verified = checkpoint_before_unload(
+            ["qwen:test"], "target:model", root=self.root
+        )
+        self.assertEqual(verified[0]["sha256"], load_recovery_checkpoint(
+            "task-001", root=self.root
+        )["sha256"])
+
     def test_generation_cannot_be_marked_dirty_without_a_valid_checkpoint(self):
         with self.assertRaises(RecoveryCheckpointError):
             mark_active_model_dirty("qwen:test", "task-001", root=self.root)
