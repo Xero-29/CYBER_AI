@@ -953,7 +953,7 @@ def record_stage_verification_feedback(agent, verification_result, *, capability
                 "penaliza al agente: el fallo requiere diagnóstico adicional."
             ),
             evidence_refs=[evidence_ref],
-            capability="stage_verification",
+            capability=capability,
         )
     return None
 
