@@ -37,7 +37,7 @@ class TestProgressiveStageVerification(unittest.TestCase):
             return_value=expected,
         ) as run:
             result = team_orchestrator.verify_workflow_stage(
-                {"verification": {
+                {"agent": "NEXO", "verification": {
                     "test_path": "tests/test_example.py",
                     "hypothesis": "La corrección supera la regresión.",
                     "timeout": 25,
@@ -50,6 +50,7 @@ class TestProgressiveStageVerification(unittest.TestCase):
             test_path="tests/test_example.py",
             timeout=25,
             execute=True,
+            agent="NEXO",
         )
 
     def test_invalid_verification_is_rejected_before_execution(self):
