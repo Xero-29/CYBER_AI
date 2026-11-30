@@ -134,15 +134,15 @@ class AutonomousSkillLabTests(unittest.TestCase):
         self.assertNotIn("think", body)
 
     def test_ollama_chat_enforces_token_budget_and_total_deadline(self):
-        event = json.dumps({"message": {"content": "{}"}, "done": False}).encode() + b"\\n"
-        done_event = json.dumps({"done": True}).encode() + b"\\n"
+        event = json.dumps({"message": {"content": "{}"}, "done": False}).encode() + b"\n"
+        done_event = json.dumps({"done": True}).encode() + b"\n"
         with patch.object(lab.urllib.request, "urlopen") as open_url:
             open_url.return_value.__enter__.return_value.__iter__.return_value = iter([event, done_event])
             self.assertEqual(lab.ollama_chat("bounded", [], max_tokens=321), "{}")
         body = json.loads(open_url.call_args.args[0].data.decode())
         self.assertEqual(body["options"]["num_predict"], 321)
 
-        with patch.object(lab.urllib.request, "urlopen") as open_url, \\
+        with patch.object(lab.urllib.request, "urlopen") as open_url, \
              patch.object(lab.time, "monotonic", side_effect=[0.0, 2.0]):
             open_url.return_value.__enter__.return_value.__iter__.return_value = iter([event])
             with self.assertRaisesRegex(lab.LabError, "límite total"):
@@ -188,7 +188,7 @@ class AutonomousSkillLabTests(unittest.TestCase):
     def test_main_persists_interrupted_run_report(self):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "interrupted.json"
-            with patch.object(lab, "run_learning_cycle", side_effect=KeyboardInterrupt()), \\
+            with patch.object(lab, "run_learning_cycle", side_effect=KeyboardInterrupt()), \
                  contextlib.redirect_stdout(io.StringIO()):
                 result = lab.main(["--task", "Prueba interrumpida", "--output", str(output)])
             self.assertEqual(result, 130)
