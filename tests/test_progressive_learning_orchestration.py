@@ -12,7 +12,11 @@ class TestProgressiveLearningOrchestration(unittest.TestCase):
     def test_prompt_uses_only_evidence_backed_agent_lessons(self):
         with tempfile.TemporaryDirectory() as directory:
             journal = Path(directory) / "learning.jsonl"
-            with patch.dict("os.environ", {"CYBER_AI_LEARNING_JOURNAL": str(journal)}):
+            project = Path(directory) / "project"
+            evidence = project / "reports" / "experiment.json"
+            evidence.parent.mkdir(parents=True)
+            evidence.write_text('{"executed": true, "status": "passed"}\\n', encoding="utf-8")
+            with patch.object(progressive_learning, "PROJECT", project), patch.dict("os.environ", {"CYBER_AI_LEARNING_JOURNAL": str(journal)}):
                 progressive_learning.record_stage(
                     agent="NEXO",
                     objective="Proponer.",
@@ -27,7 +31,7 @@ class TestProgressiveLearningOrchestration(unittest.TestCase):
                     agent="NEXO",
                     outcome="corrected_after_evidence",
                     reason="Corrigió una inferencia tras revisar el resultado.",
-                    evidence_refs=["experiment:sha256:abc"],
+                    evidence_refs=["reports/experiment.json"],
                 )
                 prompt = team_orchestrator.build_prompt(
                     "Tarea", "Objetivo local", [], 5000, agent="NEXO"
