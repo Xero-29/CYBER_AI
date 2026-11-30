@@ -18,6 +18,10 @@ class ToolExecutorTests(unittest.TestCase):
                 "return_code": 1,
                 "tool_reported_success": True,
                 "findings_present": True,
+                "output_capture_complete": True,
+                "output_truncated": False,
+                "output_limit_exceeded": False,
+                "output_limit_termination_failed": False,
             }),
             "completed",
         )
