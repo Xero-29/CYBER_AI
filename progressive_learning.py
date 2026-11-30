@@ -99,6 +99,7 @@ def _validate_verified_reports(evidence_refs, *, agent=None):
             or report.get("report_path") != ref
             or not isinstance(report.get("experiment_id"), str)
             or not report["experiment_id"].strip()
+            or (agent is not None and report.get("agent") != agent)
         ):
             raise LearningJournalError("El informe no acredita una ejecución aprobada.")
 
