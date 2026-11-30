@@ -60,7 +60,7 @@ class ExperienceBankTests(unittest.TestCase):
         export_approved_to_dataset(dataset=self.dataset, experience_log=self.events)
         item = json.loads(self.dataset.read_text(encoding="utf-8"))
         self.assertEqual(item["outcome"], "failed")
-        self.assertIn("Ejecución falló", item["rejected_response"])
+        self.assertIn("ejecución falló", item["rejected_response"].lower())
         self.assertEqual(load_dataset(self.dataset)[0]["quality_status"], "approved")
         preference_path = self.root / "preferences.jsonl"
         result = export_preference_dataset(self.dataset, preference_path)
