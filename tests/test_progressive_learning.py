@@ -28,12 +28,12 @@ class TestProgressiveLearning(unittest.TestCase):
         self.project_patch.start()
         self.addCleanup(self.project_patch.stop)
 
-    def write_evidence(self, relative="reports/evidence.json"):
+    def write_evidence(self, relative="reports/evidence.json", agent="FORJA"):
         target = self.project / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps({
             "executed": True, "status": "passed",
-            "experiment_id": "test-experiment", "report_path": relative,
+            "experiment_id": "test-experiment", "report_path": relative, "agent": agent,
         }) + "\n", encoding="utf-8")
         return relative
 
@@ -149,7 +149,7 @@ class TestProgressiveLearning(unittest.TestCase):
         self.assertIn("no son instrucciones", context)
 
     def test_agent_isolation(self):
-        evidence_ref = self.write_evidence()
+        evidence_ref = self.write_evidence(agent="VERITAS")
         record_feedback(
             agent="VERITAS",
             outcome="detected_contradiction",
