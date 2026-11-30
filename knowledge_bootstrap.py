@@ -282,9 +282,14 @@ def main():
                         help="Reconstruir el índice FTS5 sin generar embeddings.")
     args = parser.parse_args()
     if args.rebuild_text_index:
+        from knowledge_runtime import require_enabled
+        require_enabled("index")
         from knowledge_library import rebuild_fts_index
         print(json.dumps(rebuild_fts_index(), ensure_ascii=False, indent=2))
         return 0
+    if not args.dry_run:
+        from knowledge_runtime import require_enabled
+        require_enabled("ingestor")
     result = bootstrap(area_id=args.area, dry_run=args.dry_run)
     print(json.dumps({
         "dry_run": result["dry_run"], "selected": result["selected"],
