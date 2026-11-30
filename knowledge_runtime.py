@@ -5,7 +5,6 @@ Todos los trabajos costosos están apagados por defecto. Se ejecuta una sola
 operación pesada a la vez; no inicia modelos ni descarga nada por sí solo.
 """
 import argparse
-import fcntl
 import hashlib
 import json
 import os
@@ -83,7 +82,7 @@ def exclusive_job():
     try:
         if os.name == "nt":
             import msvcrt
-            handle.seek(0)
+            handle.seek(0, os.SEEK_END)
             if handle.tell() == 0:
                 handle.write("0")
                 handle.flush()
@@ -115,7 +114,7 @@ def _lock_active():
         try:
             if os.name == "nt":
                 import msvcrt
-                handle.seek(0)
+                handle.seek(0, os.SEEK_END)
                 if handle.tell() == 0:
                     handle.write("0")
                     handle.flush()
