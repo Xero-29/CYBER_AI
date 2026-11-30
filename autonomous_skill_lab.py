@@ -513,7 +513,7 @@ def main(argv=None):
             output = ROOT / args.output
             output.parent.mkdir(parents=True, exist_ok=True)
             temporary = output.with_name(output.name + ".tmp")
-            temporary.write_text(json.dumps(failure, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+            temporary.write_text(json.dumps(failure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             os.replace(temporary, output)
         except OSError as write_error:
             _log(f"No se pudo persistir el informe de interrupción: {write_error}")
