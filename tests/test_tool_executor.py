@@ -28,6 +28,10 @@ class ToolExecutorTests(unittest.TestCase):
                 "status": "completed",
                 "return_code": 2,
                 "tool_reported_success": False,
+                "output_capture_complete": True,
+                "output_truncated": False,
+                "output_limit_exceeded": False,
+                "output_limit_termination_failed": False,
             }),
             "failed",
         )
@@ -63,6 +67,10 @@ class ToolExecutorTests(unittest.TestCase):
                 "tool_binary_sha256": "b" * 64,
                 "tool_binary_sha256_after": "b" * 64,
                 "target_modified": None,
+                "output_capture_complete": True,
+                "output_truncated": False,
+                "output_limit_exceeded": False,
+                "output_limit_termination_failed": False,
             }
             with (
                 patch.object(tool_executor, "ExecutionLedger", return_value=ledger),
