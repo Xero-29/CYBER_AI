@@ -5,6 +5,7 @@ Entrena adaptadores sobre modelos Hugging Face locales. No entrena modelos GGUF
 directamente, no descarga modelos y nunca modifica los pesos base.
 """
 import argparse
+import fcntl
 import hashlib
 import inspect
 import json
@@ -19,6 +20,7 @@ from training_control import CONFIG_PATH, load_config, training_is_allowed
 from training_dataset import load_dataset
 
 ROOT = Path(__file__).resolve().parent
+TRAINING_RUN_LOG = ROOT / "data" / "training_runs.jsonl"
 # El motor es estrictamente offline: no permite que Transformers consulte hubs remotos.
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
@@ -165,7 +167,7 @@ def _split_examples(examples):
     )
 
 
-def train(*, model_path, output_dir=None, config_path=CONFIG_PATH, dataset_path=None):
+def _train_impl(*, model_path, output_dir=None, config_path=CONFIG_PATH, dataset_path=None):
     if not training_is_allowed("supervised_finetuning", config_path):
         raise PermissionError("Fine-tuning desactivado. Activa explícitamente supervised_finetuning.")
     report = preflight(model_path, config_path=config_path, dataset_path=dataset_path)
@@ -180,7 +182,7 @@ def train(*, model_path, output_dir=None, config_path=CONFIG_PATH, dataset_path=
         import transformers
         import peft
         from transformers import (
-            AutoModelForCausalLM, AutoTokenizer, Trainer, TrainingArguments,
+            AutoModelForCausalLM, AutoTokenizer, Trainer, TrainingArguments, TrainerCallback,
         )
         from peft import LoraConfig, TaskType, get_peft_model
     except ImportError as error:
@@ -284,8 +286,22 @@ def train(*, model_path, output_dir=None, config_path=CONFIG_PATH, dataset_path=
         trainer_kwargs["processing_class"] = tokenizer
     else:
         trainer_kwargs["tokenizer"] = tokenizer
+    class TrainingSwitch(TrainerCallback):
+        def __init__(self):
+            self.disabled = False
+
+        def on_step_end(self, args, state, control, **kwargs):
+            if not training_is_allowed("supervised_finetuning", config_path):
+                self.disabled = True
+                control.should_training_stop = True
+            return control
+
+    training_switch = TrainingSwitch()
+    trainer_kwargs["callbacks"] = [training_switch]
     trainer = Trainer(**trainer_kwargs)
     train_result = trainer.train()
+    if training_switch.disabled:
+        raise RuntimeError("Entrenamiento interrumpido porque se apagó el interruptor global.")
     validation_metrics = trainer.evaluate(eval_dataset=validation_data, metric_key_prefix="validation")
     test_metrics = trainer.evaluate(eval_dataset=test_data, metric_key_prefix="holdout_test")
     adapter_dir = run_dir / "adapter"
@@ -337,6 +353,56 @@ def train(*, model_path, output_dir=None, config_path=CONFIG_PATH, dataset_path=
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return {"status": "completed", "run_dir": str(run_dir), "adapter_dir": str(adapter_dir),
             "manifest": str(manifest_path), "metrics": manifest["metrics"]}
+
+
+def _record_training_run(record):
+    TRAINING_RUN_LOG.parent.mkdir(parents=True, exist_ok=True)
+    lock_path = TRAINING_RUN_LOG.with_suffix(".jsonl.lock")
+    if lock_path.is_symlink() or TRAINING_RUN_LOG.is_symlink():
+        raise OSError("El registro de entrenamientos no puede ser un enlace simbólico.")
+    flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(lock_path, flags, 0o600)
+    with os.fdopen(fd, "r+") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        fd = os.open(TRAINING_RUN_LOG, os.O_CREAT | os.O_APPEND | os.O_WRONLY |
+                     getattr(os, "O_NOFOLLOW", 0), 0o600)
+        with os.fdopen(fd, "a", encoding="utf-8") as stream:
+            stream.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        fcntl.flock(lock, fcntl.LOCK_UN)
+
+
+def train(*, model_path, output_dir=None, config_path=CONFIG_PATH, dataset_path=None):
+    started = datetime.now(timezone.utc).isoformat()
+    try:
+        result = _train_impl(
+            model_path=model_path, output_dir=output_dir,
+            config_path=config_path, dataset_path=dataset_path,
+        )
+        _record_training_run({
+            "schema": "cyber-ai-training-run-event-v1",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "started_at": started,
+            "status": "completed",
+            "backend": "huggingface_transformers_peft_lora",
+            "model_path": str(model_path),
+            "run_dir": result.get("run_dir"),
+            "metrics": result.get("metrics"),
+        })
+        return result
+    except Exception as error:
+        _record_training_run({
+            "schema": "cyber-ai-training-run-event-v1",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "started_at": started,
+            "status": "failed",
+            "backend": "huggingface_transformers_peft_lora",
+            "model_path": str(model_path),
+            "error_type": type(error).__name__,
+            "error": str(error)[:2000],
+        })
+        raise
 
 
 def main():
