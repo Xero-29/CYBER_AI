@@ -54,6 +54,9 @@ jobs:
       - name: Run complete local verification
         env:
           CYBER_AI_RUN_DOCKER_SANDBOX_TESTS: "1"
+          # CI uses explicit compatibility mode for preflight; runtime defaults
+          # still require a signed allowlist before launching host tools.
+          CYBER_AI_TOOL_ALLOWLIST_REQUIRED: "0"
         run: bash verify.sh
 
       - name: Run Ruff inside hardened sandbox
