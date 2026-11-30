@@ -1,8 +1,9 @@
 # Pruebas en caliente de biblioteca, ingestor e índice
 
-Los tres módulos tienen interruptores independientes. El estado inicial evita
-descargas e ingestas automáticas: biblioteca e índice están habilitados; el
-ingestor está apagado. El sistema nunca arranca una descarga por instalarlo.
+Los tres módulos tienen interruptores independientes. El ingestor está DISPONIBLE por defecto, pero no trabaja en segundo plano ni
+mantiene modelos cargados. Solo empieza una ingesta cuando un agente habilitado
+emite una solicitud explícita. Biblioteca e índice también tienen controles
+independientes.
 
 ## Control de módulos
 
@@ -14,8 +15,9 @@ python knowledge_runtime.py set index on
 ```
 
 - `library`: permite el acceso de consulta de agentes a la biblioteca ya indexada.
-- `ingestor`: autoriza la ingesta local desde CLI, el bootstrap offline y la
-  descarga/ingesta externa bajo demanda. La activación no descarga nada por sí sola.
+- `ingestor`: queda disponible por defecto. No realiza trabajo mientras está
+  ocioso; una solicitud explícita de un agente habilitado dispara una única
+  ingesta. Apagarlo manualmente funciona como interruptor de emergencia.
 - `index`: permite generar el inventario verificable.
 
 ## Índice e inventario
@@ -39,7 +41,7 @@ cada ingesta o actualización.
 - No activa modelos ni los mantiene residentes.
 - No cambia límites del sistema operativo ni puede garantizar un consumo fijo de
   RAM/CPU de los proveedores externos.
-- El módulo `ingestor` permanece apagado hasta que el usuario lo active.
+- El módulo `ingestor` permanece disponible, pero inactivo hasta una solicitud de agente.
 - Los entrypoints CLI `knowledge_ingest.py` y `knowledge_bootstrap.py` respetan
   el interruptor ingestor; el bootstrap `--dry-run` no necesita activarlo.
 - La recuperación de `knowledge_library.py` respeta el interruptor library.
@@ -97,9 +99,10 @@ usa el proxy. Sin gateway, host exacto, HTTPS y hash fijado, la descarga falla
 cerrada. No se siguen redirecciones.
 
 ```bash
-python knowledge_runtime.py set ingestor on
-python knowledge_live_ingest.py vendor-advisory-001
+python knowledge_live_ingest.py agent-request ECO vendor-advisory-001 --reason "Falta una referencia técnica actual para responder la tarea"
+# Interruptor de emergencia, si se necesita detener nuevas solicitudes:
 python knowledge_runtime.py set ingestor off
+python knowledge_runtime.py set ingestor on
 python knowledge_runtime.py index
 ```
 
@@ -110,3 +113,8 @@ ECO debe estar configurado y disponible para crear embeddings. Tras la prueba,
 revisa el índice y el estado de licencia/procedencia antes de considerar el
 material conocimiento verificado. La clasificación inicial sigue siendo
 provisional.
+
+
+## Solicitud desde agentes
+
+El runtime expone `knowledge_live_ingest.request_from_agent(agent_name, source_id, reason)` para que el orquestador invoque la ingesta en nombre de un agente. Valida que el agente exista y esté habilitado, exige justificación y registra la solicitud en `data/knowledge_agent_requests.jsonl`. La interfaz CLI equivalente es `agent-request`. El ingestor no permanece ejecutando procesos: procesa la solicitud y termina. El interruptor `ingestor off` bloquea todas las solicitudes como kill switch.
