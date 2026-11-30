@@ -95,6 +95,11 @@ def exclusive_job():
     except (BlockingIOError, OSError):
         handle.close()
         raise RuntimeError("Otro trabajo de conocimiento está activo; se evita concurrencia.")
+    if os.name == "posix":
+        try:
+            os.nice(10)
+        except OSError:
+            pass
     return handle
 
 
