@@ -69,12 +69,22 @@ def append_event(event, path=None):
     return event["event_id"]
 
 
-def record_stage(*, agent, objective, response, workflow_id, path=None):
-    """Registra una contribución como pendiente, nunca como verificada."""
+def record_stage(
+    *, agent, objective, response, workflow_id,
+    verification_status="pending", evidence_refs=(), path=None
+):
+    """Registra una contribución y su estado de verificación observable."""
     agent = _required(agent, "agent", 128)
     objective = _required(objective, "objective")
     response = _required(response, "response")
     workflow_id = _required(workflow_id, "workflow_id", 128)
+    if verification_status not in {"pending", "verified", "inconclusive"}:
+        raise LearningJournalError("verification_status no permitido.")
+    if isinstance(evidence_refs, (str, bytes)) or not isinstance(evidence_refs, (list, tuple)):
+        raise LearningJournalError("evidence_refs debe ser una lista.")
+    refs = [_required(ref, "evidence_ref", 500) for ref in evidence_refs]
+    if verification_status == "verified" and not refs:
+        raise LearningJournalError("Una contribución verificada requiere evidencia.")
     event = {
         "schema_version": 1,
         "event_id": uuid.uuid4().hex,
@@ -84,10 +94,13 @@ def record_stage(*, agent, objective, response, workflow_id, path=None):
         "workflow_id": workflow_id,
         "objective": objective[:2000],
         "response_sha256": hashlib.sha256(response.encode("utf-8")).hexdigest(),
-        "verification_status": "pending",
+        "verification_status": verification_status,
         "reward": 0,
-        "reason": "Una propuesta sin verificación no se premia ni penaliza.",
-        "evidence_refs": [],
+        "reason": (
+            "La contribución no recibe recompensa automática; el estado refleja "
+            "solo la verificación documentada de esta etapa."
+        ),
+        "evidence_refs": refs,
     }
     append_event(event, path=path)
     return event
