@@ -1094,7 +1094,10 @@ def execute_workflow(
 
     for number, step in enumerate(steps, start=1):
         agent = step["agent"]
-        prompt = build_prompt(\n            task, step["objective"], history, max_chars, agent=agent,\n            capability=step.get("capability", "general"),\n        )
+        prompt = build_prompt(
+            task, step["objective"], history, max_chars, agent=agent,
+            capability=step.get("capability", "general"),
+        )
 
         print(f"\n=== ETAPA {number}/{len(steps)}: {agent} ===", flush=True)
         offset = TASK_LOG.stat().st_size if TASK_LOG.exists() else 0
