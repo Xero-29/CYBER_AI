@@ -49,6 +49,12 @@ def validate_workflow_definition(workflow: dict[str, Any]) -> list[dict[str, Any
         if not isinstance(objective, str) or not objective.strip():
             raise WorkflowContractError(f"El paso {index} no tiene objetivo válido.")
 
+        capability = step.get("capability", "general")
+        if not isinstance(capability, str) or not capability.strip() or len(capability.strip()) > 128:
+            raise WorkflowContractError(
+                f"Paso {index}: capability debe contener entre 1 y 128 caracteres."
+            )
+
         mode = step.get("mode", workflow_mode)
         if not isinstance(mode, str) or mode not in {"standard", "technical"}:
             raise WorkflowContractError(f"El modo del paso {index} no es válido.")
@@ -123,6 +129,7 @@ def validate_workflow_definition(workflow: dict[str, Any]) -> list[dict[str, Any
             "agent": agent.strip(),
             "objective": objective.strip(),
             "mode": mode,
+            "capability": capability.strip(),
             "required_output_prefix": prefix,
             "required_output_sections": list(sections),
         })
