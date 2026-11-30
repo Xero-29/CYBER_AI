@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import tempfile
 import unittest
@@ -181,6 +183,16 @@ class AutonomousSkillLabTests(unittest.TestCase):
             self.assertEqual(found[0]["candidate_sha256"], digest)
             self.assertEqual(memory.parent.stat().st_mode & 0o777, 0o700)
             self.assertEqual(memory.stat().st_mode & 0o777, 0o600)
+
+    def test_main_persists_interrupted_run_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "interrupted.json"
+            with patch.object(lab, "run_learning_cycle", side_effect=KeyboardInterrupt()), \\
+                 contextlib.redirect_stdout(io.StringIO()):
+                result = lab.main(["--task", "Prueba interrumpida", "--output", str(output)])
+            self.assertEqual(result, 130)
+            report = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(report["status"], "interrupted")
 
     def test_failed_or_inconclusive_execution_is_not_promoted(self):
         plan = {"objective": "safe demonstration"}
