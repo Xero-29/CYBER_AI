@@ -193,7 +193,7 @@ def ingest_source(source_id):
                     "document_id": result["document_id"], "resource_id": resource["resource_id"]}
         except Exception:
             temporary_path.unlink(missing_ok=True)
-            if path is not None and path.exists():
+            if path is not None and path.exists() and "resource" in locals():
                 try:
                     update_resource_processing_status(resource["resource_id"], "failed")
                 except Exception:
