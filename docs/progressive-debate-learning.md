@@ -15,7 +15,9 @@ de los modelos.
 4. La contribución comienza siempre en estado `pending`; el acuerdo entre
    agentes no la verifica.
 5. Los pasos posteriores pueden recibir experiencias verificadas del mismo
-   agente como contexto orientativo, nunca como hechos ni instrucciones.
+   agente y de la misma capacidad como contexto orientativo, nunca como hechos
+   ni instrucciones. La capacidad se configura con `capability` en cada paso
+   del flujo; si se omite, se usa `general`.
 
 ## Estados y refuerzo
 
@@ -29,15 +31,21 @@ de los modelos.
   negativo, solo con referencias de evidencia.
 
 El diario rechaza recompensas no reconocidas y cualquier refuerzo sin
-referencias. Las referencias son identificadores de informes, pruebas,
-eventos o evidencias; no se acepta el consenso como evidencia.
+referencias. Para conceder una recompensa, cada referencia debe ser una ruta
+relativa a un archivo regular existente dentro del repositorio. Se calcula y
+guarda su SHA-256; si el archivo desaparece o cambia, la lección deja de
+inyectarse en prompts. `verified_success` y las contribuciones `verified`
+exigen además un informe JSON con `executed: true` y `status: "passed"`.
+No se aceptan rutas absolutas, escapes del repositorio ni enlaces simbólicos.
 
 ## Persistencia y privacidad
 
 Por defecto, los eventos se guardan en `data/agent_learning.jsonl`. La ruta
 se puede cambiar mediante `CYBER_AI_LEARNING_JOURNAL`. El archivo se escribe
-en modo append, con permisos restrictivos, y se fuerza a disco con `fsync`.
-Cada evento incluye `weights_modified: false` en las decisiones de refuerzo.
+en modo append, se fuerza a disco con `fsync` y en sistemas POSIX se fuerza
+a permisos `0600` incluso si el archivo ya existía con permisos más abiertos.
+Cada evento incluye `weights_modified: false`; no se modifican pesos del modelo.
+La integridad de cada artefacto referenciado se conserva mediante SHA-256.
 
 ## Límites de esta fase
 
@@ -60,6 +68,8 @@ Cada evento incluye `weights_modified: false` en las decisiones de refuerzo.
 - Las pruebas de laboratorio externas continúan sujetas a autorización y a
   los mecanismos de ejecución existentes.
 - El diario orienta prompts futuros; no entrena ni modifica el modelo.
+- Las lecciones se aíslan por agente y por `capability`; no se mezclan
+  automáticamente capacidades distintas.
 - Los registros corruptos se omiten al recuperar lecciones, pero no se
   reescriben ni se eliminan.
 
