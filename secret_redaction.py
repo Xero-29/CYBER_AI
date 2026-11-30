@@ -9,7 +9,9 @@ SECRET_FIELD = re.compile(
     r"cookie|set[_-]?cookie|setcookie|session[_-]?(?:id|token|key)|"
     r"session(?:id|token|key)|hmac[_-]?key|hmackey|signing[_-]?key|signingkey|"
     r"encryption[_-]?key|encryptionkey|signature|sig|"
-    r"aws[_-]?access[_-]?key[_-]?id|awsaccesskeyid|access[_-]?key[_-]?id|accesskeyid)$",
+    r"aws[_-]?access[_-]?key[_-]?id|awsaccesskeyid|access[_-]?key[_-]?id|accesskeyid|"
+    r"x[_-]?amz[_-]?(?:signature|credential|security[_-]?token)|"
+    r"x[_-]?goog[_-]?(?:signature|credential|security[_-]?token))$",
     re.IGNORECASE,
 )
 
@@ -17,7 +19,9 @@ SECRET_ASSIGNMENT = re.compile(
     r'''(?i)(["']?(?:api[_-]?key|access[_-]?key|access[_-]?token|refresh[_-]?token|token|password|'''
     r'''passwd|secret|client[_-]?secret|authorization|credential|private[_-]?key|cookie|'''
     r'''set[_-]?cookie|session[_-]?(?:id|token|key)|hmac[_-]?key|signing[_-]?key|encryption[_-]?key|signature|\bsig\b|'''
-    r'''aws[_-]?access[_-]?key[_-]?id|access[_-]?key[_-]?id)'''
+    r'''aws[_-]?access[_-]?key[_-]?id|access[_-]?key[_-]?id|'''
+    r'''x[_-]?amz[_-]?(?:signature|credential|security[_-]?token)|'''
+    r'''x[_-]?goog[_-]?(?:signature|credential|security[_-]?token))'''
     r'''["']?\s*[:=]\s*)(\\"(?:[^"\\]|\\.)*\\"|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s,&;}\]"']+)'''
 )
 
