@@ -82,9 +82,11 @@ class TestExperimentEngine(unittest.TestCase):
                 test_path="tests/test_sample.py",
                 timeout=10,
                 execute=True,
+                agent="NEXO",
             )
 
         self.assertEqual(report["status"], "passed")
+        self.assertEqual(report["agent"], "NEXO")
         self.assertEqual(report["return_code"], 0)
         self.assertEqual(report["security_conclusion"], "not_determined_by_test_runner")
         self.assertTrue(report["stdout_sha256"])
