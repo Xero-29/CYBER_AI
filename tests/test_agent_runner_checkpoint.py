@@ -312,5 +312,207 @@ class TestAutomaticContinuation(unittest.TestCase):
             ) = original_paths
 
 
+
+    def test_continues_when_only_thinking_reaches_token_limit(self):
+        original_paths = (
+            graph.DB_PATH,
+            runner.LOCK_FILE,
+            runner.TASK_LOG,
+            compressed_store.DB_PATH,
+        )
+        try:
+            with tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                graph.DB_PATH = root / "graph.sqlite3"
+                runner.LOCK_FILE = root / "runner.lock"
+                runner.TASK_LOG = root / "tasks.jsonl"
+                compressed_store.DB_PATH = root / "compressed.sqlite3"
+
+                agent = {
+                    "model": "test-model",
+                    "parameters": {},
+                    "memory": {},
+                    "context": {"enabled": False},
+                    "instructions": "Agente simulado de pruebas.",
+                }
+                final_text = "Recibí la solicitud. Soy NEXO. La inyección SQL ocurre cuando datos no confiables alteran una consulta SQL."
+                responses = [
+                    {
+                        "message": {
+                            "content": "",
+                            "thinking": "Análisis parcial que alcanzó el límite.",
+                        },
+                        "done_reason": "length",
+                        "prompt_eval_count": 100,
+                        "eval_count": 100,
+                    },
+                    {
+                        "message": {
+                            "content": final_text,
+                            "thinking": "Razonamiento adicional.",
+                        },
+                        "done_reason": "stop",
+                        "prompt_eval_count": 120,
+                        "eval_count": 80,
+                    },
+                ]
+                requests = []
+
+                def fake_response(endpoint, payload=None, timeout=600, provider=None):
+                    self.assertEqual(endpoint, "api/chat")
+                    requests.append(payload)
+                    if not responses:
+                        self.fail("Se solicitó una continuación inesperada.")
+                    return responses.pop(0)
+
+                with (
+                    patch.object(runner, "load_config", return_value={"resource_policy": {}}),
+                    patch.object(runner, "resolve_agent", return_value=("TEST", agent)),
+                    patch.object(
+                        runner, "resolve_provider",
+                        return_value={
+                            "name": "test",
+                            "protocol": "ollama",
+                            "base_url": "http://127.0.0.1:11434",
+                        },
+                    ),
+                    patch.object(runner, "provider_models", return_value={"test-model"}),
+                    patch.object(runner, "installed_models", return_value={"test-model"}),
+                    patch.object(runner, "unload_other_models"),
+                    patch.object(runner, "request_json", side_effect=fake_response),
+                    patch.object(runner, "record"),
+                    patch.object(runner, "build_memory_context", return_value=""),
+                    patch("builtins.print"),
+                ):
+                    runner.run_agent(
+                        "TEST",
+                        "Responde brevemente a la solicitud.",
+                        think_override="on",
+                        num_predict_override=100,
+                        task_id="thinking-only-continuation-test",
+                    )
+
+                self.assertEqual(len(requests), 2)
+                second_messages = requests[1]["messages"]
+                self.assertFalse(any(
+                    message.get("role") == "assistant" and not message.get("content")
+                    for message in second_messages
+                ))
+                self.assertIn("respuesta final", second_messages[-1]["content"])
+
+                checkpoint = graph.get_checkpoint("thinking-only-continuation-test")
+                self.assertIsNotNone(checkpoint)
+                self.assertEqual(checkpoint["status"], "generation_finished")
+                self.assertEqual(
+                    compressed_checkpoint.restore_partial_output(
+                        checkpoint["partial_output"], checkpoint["session_id"]
+                    ),
+                    final_text,
+                )
+
+                events = [
+                    json.loads(line)
+                    for line in runner.TASK_LOG.read_text(encoding="utf-8").splitlines()
+                    if line.strip()
+                ]
+                self.assertIn("Análisis parcial", events[-1]["thinking"])
+                self.assertEqual(events[-1]["response"], final_text)
+                self.assertEqual(events[-1]["continuations"], 1)
+        finally:
+            (
+                graph.DB_PATH,
+                runner.LOCK_FILE,
+                runner.TASK_LOG,
+                compressed_store.DB_PATH,
+            ) = original_paths
+
+    def test_thinking_only_continuations_remain_bounded_and_incomplete(self):
+        original_paths = (
+            graph.DB_PATH,
+            runner.LOCK_FILE,
+            runner.TASK_LOG,
+            compressed_store.DB_PATH,
+        )
+        try:
+            with tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                graph.DB_PATH = root / "graph.sqlite3"
+                runner.LOCK_FILE = root / "runner.lock"
+                runner.TASK_LOG = root / "tasks.jsonl"
+                compressed_store.DB_PATH = root / "compressed.sqlite3"
+
+                agent = {
+                    "model": "test-model",
+                    "parameters": {},
+                    "memory": {},
+                    "context": {"enabled": False},
+                    "instructions": "Agente simulado de pruebas.",
+                }
+                requests = []
+
+                def fake_response(endpoint, payload=None, timeout=600, provider=None):
+                    self.assertEqual(endpoint, "api/chat")
+                    requests.append(payload)
+                    return {
+                        "message": {
+                            "content": "",
+                            "thinking": "Razonamiento sin respuesta final.",
+                        },
+                        "done_reason": "length",
+                        "prompt_eval_count": 100,
+                        "eval_count": 100,
+                    }
+
+                with (
+                    patch.object(runner, "load_config", return_value={"resource_policy": {}}),
+                    patch.object(runner, "resolve_agent", return_value=("TEST", agent)),
+                    patch.object(
+                        runner, "resolve_provider",
+                        return_value={
+                            "name": "test",
+                            "protocol": "ollama",
+                            "base_url": "http://127.0.0.1:11434",
+                        },
+                    ),
+                    patch.object(runner, "provider_models", return_value={"test-model"}),
+                    patch.object(runner, "installed_models", return_value={"test-model"}),
+                    patch.object(runner, "unload_other_models"),
+                    patch.object(runner, "request_json", side_effect=fake_response),
+                    patch.object(runner, "record"),
+                    patch.object(runner, "build_memory_context", return_value=""),
+                    patch("builtins.print"),
+                ):
+                    runner.run_agent(
+                        "TEST",
+                        "Responde a la solicitud.",
+                        think_override="on",
+                        num_predict_override=100,
+                        task_id="bounded-thinking-only-test",
+                    )
+
+                self.assertEqual(len(requests), runner.MAX_AUTO_CONTINUATIONS + 1)
+                checkpoint = graph.get_checkpoint("bounded-thinking-only-test")
+                self.assertIsNotNone(checkpoint)
+                self.assertEqual(checkpoint["status"], "incomplete")
+                self.assertIn("máximo de continuaciones", checkpoint["next_action"].lower())
+
+                events = [
+                    json.loads(line)
+                    for line in runner.TASK_LOG.read_text(encoding="utf-8").splitlines()
+                    if line.strip()
+                ]
+                self.assertEqual(events[-1]["response"], "")
+                self.assertEqual(
+                    events[-1]["continuations"], runner.MAX_AUTO_CONTINUATIONS
+                )
+                self.assertEqual(events[-1]["generation_status"], "incomplete")
+        finally:
+            (
+                graph.DB_PATH,
+                runner.LOCK_FILE,
+                runner.TASK_LOG,
+                compressed_store.DB_PATH,
+            ) = original_paths
+
 if __name__ == "__main__":
     unittest.main()
