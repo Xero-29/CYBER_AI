@@ -32,6 +32,7 @@ class AgentRunnerRecoveryGateTests(unittest.TestCase):
                     {"models": [{"name": "first:model"}, {"name": "second:model"}]},
                     {"status": "success"},
                     {"status": "success"},
+                    {"models": []},
                 ],
             ) as request,
             patch.object(agent_runner, "checkpoint_before_unload") as gate,
@@ -56,9 +57,27 @@ class AgentRunnerRecoveryGateTests(unittest.TestCase):
                     {"model": "second:model", "prompt": "", "keep_alive": 0, "stream": False},
                     timeout=120,
                 ),
+                call("api/ps"),
             ],
         )
         unregister.assert_has_calls([call("first:model"), call("second:model")])
+
+    def test_registry_is_not_cleared_if_ollama_keeps_a_model_loaded(self):
+        with (
+            patch.object(
+                agent_runner, "request_json",
+                side_effect=[
+                    {"models": [{"name": "previous:model"}]},
+                    {"status": "success"},
+                    {"models": [{"name": "previous:model"}]},
+                ],
+            ),
+            patch.object(agent_runner, "checkpoint_before_unload"),
+            patch.object(agent_runner, "unregister_active_model") as unregister,
+        ):
+            with self.assertRaises(RecoveryCheckpointError):
+                agent_runner.unload_other_models("target:model")
+        unregister.assert_not_called()
 
     def test_preflight_checkpoint_contains_recovery_state_before_registration(self):
         payload = {
