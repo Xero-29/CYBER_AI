@@ -37,6 +37,7 @@ from recovery_checkpoint import (
     RecoveryCheckpointError,
     checkpoint_before_unload,
     load_recovery_checkpoint,
+    recovery_checkpoint_exists,
     register_active_model,
     save_recovery_checkpoint,
     unregister_active_model,
@@ -300,6 +301,78 @@ def save_jsonl(path, event):
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as file:
         file.write(json.dumps(event, ensure_ascii=False) + "\n")
+
+
+def restore_recovery_checkpoint_to_graph(task_id, session_id=None):
+    """Rebuild the SQLite continuation record from the verified SSD checkpoint."""
+    saved = load_recovery_checkpoint(task_id)
+    payload = saved["payload"]
+    metadata = payload["metadata"]
+    stored_session = metadata.get("session_id")
+
+    if session_id and stored_session and session_id != stored_session:
+        raise ValueError("El checkpoint pertenece a otra sesión.")
+    recovered_session = session_id or stored_session
+    existing = get_checkpoint(task_id)
+
+    if existing and existing.get("session_id"):
+        if recovered_session and existing["session_id"] != recovered_session:
+            raise ValueError("El checkpoint SSD y SQLite pertenecen a sesiones diferentes.")
+        recovered_session = existing["session_id"]
+
+    if recovered_session:
+        if not get_session(recovered_session):
+            if session_id or existing:
+                raise ValueError(
+                    "La sesión original no existe; no se puede reconstruir sin mezclar contextos."
+                )
+            recovered_session = None
+
+    if not recovered_session:
+        recovered_session = create_session(
+            "Recuperada: " + str(payload["objective"])[:60]
+        )
+        metadata["session_id"] = recovered_session
+        saved = save_recovery_checkpoint(task_id, payload)
+        if metadata.get("provider_protocol") == "ollama":
+            register_active_model(
+                metadata["model"], task_id, saved["sha256"]
+            )
+
+    saved_at = str(metadata.get("saved_at") or "")
+    graph_updated_at = str(existing.get("updated_at") or "") if existing else ""
+    if not existing or saved_at > graph_updated_at:
+        state = str(metadata.get("status") or payload["decisions"].get("checkpoint_status") or "")
+        graph_status = (
+            "generation_finished"
+            if state == "generation_finished"
+            else "incomplete"
+        )
+        mode = payload["plan"].get("mode") or "standard"
+        if mode not in {"standard", "technical"}:
+            mode = "standard"
+        results = payload.get("results") or {}
+        response = results.get("response") or results.get("response_this_run") or ""
+        decisions = payload.get("decisions") or {}
+        save_checkpoint(
+            task_id=task_id,
+            session_id=recovered_session,
+            original_task=payload["objective"],
+            mode=mode,
+            agent=metadata.get("agent") or payload["plan"].get("agent") or "RECOVERY",
+            status=graph_status,
+            current_step=payload["plan"].get("current_step"),
+            last_completed_step=decisions.get("last_completed_step"),
+            next_action=(
+                decisions.get("next_action")
+                or "Reanudar desde el último estado persistido."
+            ),
+            partial_output=str(response),
+            focus_node_ids=(
+                existing.get("focus_node_ids", []) if existing else []
+            ),
+        )
+    return get_checkpoint(task_id, session_id=recovered_session)
 
 
 def build_task_prompt(
@@ -584,8 +657,13 @@ def _run_agent_impl(
 
     config = load_config()
     name, agent = resolve_agent(agent_name, config)
-    # Recuperar la sesión anterior al reanudar una tarea existente.
+    # Si SQLite falta o quedó por detrás, reconstruirlo desde el checkpoint
+    # SSD verificado antes de decidir cómo reanudar la tarea.
     existing_checkpoint = get_checkpoint(task_id) if explicit_task_id else None
+    if explicit_task_id and recovery_checkpoint_exists(task_id):
+        existing_checkpoint = restore_recovery_checkpoint_to_graph(
+            task_id, session_id=session_id
+        )
 
     if session_id:
         if not get_session(session_id):
