@@ -46,7 +46,7 @@ class TrainingControlTests(unittest.TestCase):
                                         destination=destination)
             examples[0]["quality_status"] = "approved"
             source.write_text(
-                "\\n".join(json.dumps(item, ensure_ascii=False) for item in examples) + "\\n",
+                "\n".join(json.dumps(item, ensure_ascii=False) for item in examples) + "\n",
                 encoding="utf-8",
             )
             result = export_approved_dataset(source, destination)
