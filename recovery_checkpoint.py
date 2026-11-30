@@ -193,6 +193,18 @@ def save_recovery_checkpoint(
     return {"task_id": task_id, "path": str(destination), "sha256": digest, "verified": True}
 
 
+def recovery_checkpoint_exists(
+    task_id: str,
+    *,
+    root: str | os.PathLike[str] | None = None,
+) -> bool:
+    """Return whether a task checkpoint path exists; loading still verifies it."""
+    task_id = _validate_task_id(task_id)
+    directory = _root_path(root)
+    path = directory / f"{task_id}.json"
+    return path.exists() or path.is_symlink()
+
+
 def load_recovery_checkpoint(
     task_id: str,
     *,
@@ -328,6 +340,7 @@ __all__ = [
     "RecoveryCheckpointError",
     "save_recovery_checkpoint",
     "load_recovery_checkpoint",
+    "recovery_checkpoint_exists",
     "register_active_model",
     "unregister_active_model",
     "checkpoint_before_unload",
