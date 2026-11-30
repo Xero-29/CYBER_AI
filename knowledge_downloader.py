@@ -8,7 +8,10 @@ explícito que aplique allowlist, resolución DNS segura y bloqueo de redes priv
 el cliente valida DNS, pero no puede eliminar por sí solo la ventana TOCTOU.
 """
 import argparse
-import fcntl
+try:
+    import fcntl
+except ImportError:  # Windows: module remains importable, downloads fail closed.
+    fcntl = None
 import hashlib
 import ipaddress
 import json
@@ -402,6 +405,10 @@ def _run(args):
 
 
 def main(argv=None):
+    if fcntl is None:
+        raise RuntimeError(
+            "La descarga con bloqueo interproceso requiere POSIX; operación bloqueada."
+        )
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--area", help="Descargar solo un identificador de área")
