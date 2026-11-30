@@ -5,11 +5,14 @@ No rastrea la web, no sigue redirecciones y no descarga fuentes no aprobadas.
 """
 import argparse
 import hashlib
+import http.client
 import ipaddress
 import json
 import os
 import re
 import shutil
+import socket
+import ssl
 import tempfile
 import time
 import urllib.error
@@ -34,6 +37,66 @@ ALLOWED_MIME = {"text/plain", "text/markdown", "text/html", "text/csv",
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         raise RuntimeError("Redirección HTTP bloqueada; registra y valida la URL final por separado.")
+
+
+def _resolve_public_addresses(host, port=443):
+    """Resuelve una vez y rechaza el host si CUALQUIER respuesta DNS no es pública."""
+    try:
+        records = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    except socket.gaierror as error:
+        raise RuntimeError(f"No se pudo resolver el host autorizado: {host}") from error
+    addresses = []
+    for record in records:
+        raw_address = record[4][0].split("%", 1)[0]
+        try:
+            address = ipaddress.ip_address(raw_address)
+        except ValueError as error:
+            raise ValueError("DNS devolvió una dirección IP inválida.") from error
+        if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped:
+            address = address.ipv4_mapped
+        if not address.is_global:
+            raise ValueError(
+                f"DNS del host autorizado devolvió una IP no pública: {address}"
+            )
+        addresses.append(str(address))
+    unique = tuple(dict.fromkeys(addresses))
+    if not unique:
+        raise RuntimeError(f"El host autorizado no tiene direcciones A/AAAA utilizables: {host}")
+    return unique
+
+
+def _pinned_https_handler(addresses):
+    """Conecta a una IP ya validada, manteniendo SNI y validación TLS del hostname original."""
+    class PinnedHTTPSConnection(http.client.HTTPSConnection):
+        def connect(self):
+            if self._tunnel_host:
+                raise RuntimeError("No se permite tunelizar el transporte HTTPS directo.")
+            last_error = None
+            for address in addresses:
+                raw_socket = None
+                try:
+                    raw_socket = socket.create_connection(
+                        (address, self.port), timeout=self.timeout,
+                        source_address=self.source_address,
+                    )
+                    context = self._context or ssl.create_default_context()
+                    self.sock = context.wrap_socket(raw_socket, server_hostname=self.host)
+                    return
+                except OSError as error:
+                    last_error = error
+                    if raw_socket is not None:
+                        raw_socket.close()
+            if last_error is not None:
+                raise last_error
+            raise RuntimeError("No hay direcciones IP públicas disponibles para conectar.")
+
+    class PinnedHTTPSHandler(urllib.request.HTTPSHandler):
+        def https_open(self, request):
+            return self.do_open(
+                PinnedHTTPSConnection, request, context=self._context
+            )
+
+    return PinnedHTTPSHandler(context=ssl.create_default_context())
 
 
 def _load_catalog():
@@ -93,16 +156,29 @@ def _validate_source(item):
 
 
 def _download(item, parsed, destination, max_bytes):
-    proxy = os.environ.get("CYBER_AI_KNOWLEDGE_EGRESS_PROXY", "").strip()
-    if not proxy:
-        raise RuntimeError("Falta CYBER_AI_KNOWLEDGE_EGRESS_PROXY; descarga bloqueada.")
-    proxy_url = urllib.parse.urlsplit(proxy)
-    if proxy_url.scheme not in {"http", "https"} or not proxy_url.hostname:
-        raise ValueError("Gateway de salida inválido.")
-    opener = urllib.request.build_opener(
-        urllib.request.ProxyHandler({"https": proxy}),
-        NoRedirect(),
-    )
+    mode = os.environ.get("CYBER_AI_KNOWLEDGE_EGRESS_MODE", "proxy").strip().lower()
+    if mode == "proxy":
+        proxy = os.environ.get("CYBER_AI_KNOWLEDGE_EGRESS_PROXY", "").strip()
+        if not proxy:
+            raise RuntimeError("Falta CYBER_AI_KNOWLEDGE_EGRESS_PROXY; descarga bloqueada.")
+        proxy_url = urllib.parse.urlsplit(proxy)
+        if proxy_url.scheme not in {"http", "https"} or not proxy_url.hostname:
+            raise ValueError("Gateway de salida inválido.")
+        handlers = [urllib.request.ProxyHandler({"https": proxy}), NoRedirect()]
+    elif mode == "direct":
+        if os.environ.get("CYBER_AI_KNOWLEDGE_ALLOW_DIRECT_EGRESS") != "1":
+            raise RuntimeError(
+                "La salida directa requiere CYBER_AI_KNOWLEDGE_ALLOW_DIRECT_EGRESS=1."
+            )
+        addresses = _resolve_public_addresses(parsed.hostname, parsed.port or 443)
+        handlers = [
+            urllib.request.ProxyHandler({}),
+            _pinned_https_handler(addresses),
+            NoRedirect(),
+        ]
+    else:
+        raise ValueError("CYBER_AI_KNOWLEDGE_EGRESS_MODE debe ser 'proxy' o 'direct'.")
+    opener = urllib.request.build_opener(*handlers)
     request = urllib.request.Request(
         item["url"], headers={"User-Agent": "CYBER_AI-Knowledge-Ingest/1.0",
                               "Accept": ", ".join(sorted(ALLOWED_MIME))},
@@ -114,7 +190,11 @@ def _download(item, parsed, destination, max_bytes):
         if response.status != 200:
             raise RuntimeError(f"HTTP no exitoso: {response.status}")
         final = urllib.parse.urlsplit(response.geturl())
-        if final.hostname != parsed.hostname or final.scheme != "https":
+        if (final.scheme != "https"
+                or (final.hostname or "").lower().rstrip(".")
+                != (parsed.hostname or "").lower().rstrip(".")
+                or final.port not in (None, 443)
+                or final.username or final.password):
             raise RuntimeError("El destino de la respuesta no coincide con el host autorizado.")
         mime = response.headers.get_content_type().lower()
         if mime not in ALLOWED_MIME:
