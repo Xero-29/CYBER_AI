@@ -33,6 +33,14 @@ from evidence_graph import (
     get_checkpoint,
     save_checkpoint,
 )
+from recovery_checkpoint import (
+    RecoveryCheckpointError,
+    checkpoint_before_unload,
+    load_recovery_checkpoint,
+    register_active_model,
+    save_recovery_checkpoint,
+    unregister_active_model,
+)
 
 PROJECT = Path(__file__).resolve().parent
 LOCK_FILE = PROJECT / "data" / "agent_runner.lock"
@@ -174,10 +182,16 @@ def installed_models():
 
 
 def unload_other_models(target_model):
-    """Descarga los modelos activos distintos del que vamos a utilizar."""
+    """Descarga solo modelos cuya sesión tenga un checkpoint íntegro."""
     active = request_json("api/ps").get("models", [])
-    for item in active:
-        name = item.get("name") or item.get("model")
+    active_names = [
+        item.get("name") or item.get("model")
+        for item in active
+        if isinstance(item, dict)
+    ]
+    # La validación de TODOS los modelos ocurre antes de descargar el primero.
+    checkpoint_before_unload(active_names, target_model)
+    for name in active_names:
         if name and name != target_model:
             print(f"Descargando modelo anterior: {name}", flush=True)
             request_json(
@@ -185,6 +199,87 @@ def unload_other_models(target_model):
                 {"model": name, "prompt": "", "keep_alive": 0, "stream": False},
                 timeout=120,
             )
+            # El registro se elimina únicamente después de confirmar la descarga.
+            unregister_active_model(name)
+
+
+def persist_model_recovery_checkpoint(
+    *,
+    task_id, session_id, original_task, prompt, effective_prompt,
+    system, chat_payload, mode, agent_name, model, provider,
+    matched_skills, retrieved_knowledge, options, status,
+    answer="", generated_this_run="", usage_totals=None,
+    generation_requests=0, continuation_count=0, done_reason=None,
+    repetition_detected=False, last_completed_step=None, next_action=None,
+    register_active=True,
+):
+    """Persiste y verifica todo el estado recuperable antes de un cambio de modelo."""
+    usage_totals = usage_totals or {}
+    files = []
+    for item in retrieved_knowledge or []:
+        if isinstance(item, dict):
+            files.append({
+                "source": item.get("source"),
+                "title": item.get("title"),
+                "category": item.get("category"),
+            })
+    payload = {
+        "task_id": task_id,
+        "objective": str(original_task),
+        "context": {
+            "effective_prompt": str(effective_prompt),
+            "system_instructions": str(system),
+            "matched_skills": matched_skills or [],
+            "retrieved_knowledge": retrieved_knowledge or [],
+        },
+        "messages": chat_payload.get("messages", []),
+        "plan": {
+            "mode": mode,
+            "agent": agent_name,
+            "requested_prompt": str(prompt),
+            "current_step": str(prompt)[:800],
+        },
+        "decisions": {
+            "checkpoint_status": status,
+            "done_reason": done_reason,
+            "repetition_detected": bool(repetition_detected),
+            "last_completed_step": last_completed_step,
+            "next_action": next_action,
+        },
+        "files": files,
+        "results": {
+            "response": answer,
+            "response_this_run": generated_this_run,
+            "usage": usage_totals,
+            "generation_requests": generation_requests,
+            "continuation_count": continuation_count,
+        },
+        "pending": [next_action] if next_action else [],
+        "metadata": {
+            "session_id": session_id,
+            "agent": agent_name,
+            "model": model,
+            "provider": provider.get("name"),
+            "provider_protocol": provider.get("protocol"),
+            "mode": mode,
+            "options": options,
+            "saved_at": datetime.now(timezone.utc).isoformat(),
+            "status": status,
+        },
+    }
+    try:
+        saved = save_recovery_checkpoint(task_id, payload)
+        if register_active and provider.get("protocol") == "ollama":
+            register_active_model(model, task_id, saved["sha256"])
+        return saved
+    except Exception:
+        # No se permitirá descargar este modelo usando un checkpoint anterior.
+        if register_active and provider.get("protocol") == "ollama":
+            try:
+                unregister_active_model(model)
+            except Exception:
+                pass
+        raise
 
 
 def save_jsonl(path, event):
@@ -638,8 +733,6 @@ def _run_agent_impl(
     with LOCK_FILE.open("a+") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         try:
-            if provider["protocol"] == "ollama":
-                unload_other_models(model)
             print(f"Especialista: {name} | Modelo: {model}", flush=True)
 
             payload = {
@@ -737,6 +830,25 @@ def _run_agent_impl(
                     },
                 ]
 
+            # Primero guardar objetivo, contexto, mensajes y plan; después se
+            # autoriza cualquier descarga de modelos anteriores.
+            persist_model_recovery_checkpoint(
+                task_id=task_id, session_id=session_id,
+                original_task=original_task, prompt=prompt,
+                effective_prompt=effective_prompt, system=payload["system"],
+                chat_payload=chat_payload, mode=mode, agent_name=name,
+                model=model, provider=provider, matched_skills=matched_skills,
+                retrieved_knowledge=retrieved_knowledge, options=options,
+                status="prepared", answer=answer,
+                last_completed_step=(
+                    previous_checkpoint.get("last_completed_step")
+                    if previous_checkpoint else None
+                ),
+                next_action="Generación aún no iniciada.",
+            )
+            if provider["protocol"] == "ollama":
+                unload_other_models(model)
+
             while True:
                 result = request_json("api/chat", chat_payload, provider=provider)
                 generation_requests += 1
@@ -811,6 +923,23 @@ def _run_agent_impl(
                         usage_totals[key] += value
 
                 done_reason = result.get("done_reason")
+
+                # Persistir cada respuesta antes de continuar o liberar el modelo.
+                persist_model_recovery_checkpoint(
+                    task_id=task_id, session_id=session_id,
+                    original_task=original_task, prompt=prompt,
+                    effective_prompt=effective_prompt, system=payload["system"],
+                    chat_payload=chat_payload, mode=mode, agent_name=name,
+                    model=model, provider=provider, matched_skills=matched_skills,
+                    retrieved_knowledge=retrieved_knowledge, options=options,
+                    status="running", answer=answer,
+                    generated_this_run=generated_this_run,
+                    usage_totals=usage_totals,
+                    generation_requests=generation_requests,
+                    continuation_count=continuation_count,
+                    done_reason=done_reason,
+                    repetition_detected=repetition_detected,
+                )
 
                 # Una repetición impide dar por terminada la tarea.
                 if repetition_detected:
@@ -923,6 +1052,26 @@ def _run_agent_impl(
                 )
                 partial = current_reference if current_reference else answer
 
+            # Guardar el resultado final y el estado pendiente antes de
+            # registrar o permitir que otra invocación descargue el modelo.
+            persist_model_recovery_checkpoint(
+                task_id=task_id, session_id=session_id,
+                original_task=original_task, prompt=prompt,
+                effective_prompt=effective_prompt, system=payload["system"],
+                chat_payload=chat_payload, mode=mode, agent_name=name,
+                model=model, provider=provider, matched_skills=matched_skills,
+                retrieved_knowledge=retrieved_knowledge, options=options,
+                status=status, answer=answer,
+                generated_this_run=generated_this_run,
+                usage_totals=usage_totals,
+                generation_requests=generation_requests,
+                continuation_count=continuation_count,
+                done_reason=done_reason,
+                repetition_detected=repetition_detected,
+                last_completed_step=last_completed,
+                next_action=next_action,
+            )
+
             event = {
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "agent": name,
@@ -1001,10 +1150,15 @@ def _run_agent_impl(
                 print(f"Tokens de entrada acumulados: {usage_totals['prompt_eval_count']}", flush=True)
                 print(f"Tokens de salida acumulados: {usage_totals['eval_count']}", flush=True)
             except Exception as error:
-                print(
-                    f"AVISO: no se pudo guardar el checkpoint: {error}",
-                    flush=True,
-                )
+                if provider["protocol"] == "ollama":
+                    try:
+                        unregister_active_model(model)
+                    except Exception:
+                        pass
+                raise RuntimeError(
+                    "No se pudo persistir el checkpoint de continuidad; "
+                    "la ejecución no se considera segura para cambiar de modelo."
+                ) from error
 
             record(name, prompt[:300], model=model, provider=provider["name"])
 
@@ -1042,6 +1196,34 @@ def run_agent(*args, **kwargs):
     try:
         return _run_agent_impl(*args, **kwargs)
     except Exception as execution_error:
+        # Conservar la última versión íntegra del estado, incluso si la
+        # generación falla después de una respuesta parcial.
+        try:
+            saved = load_recovery_checkpoint(invocation_task_id)
+            recovery_payload = saved["payload"]
+            recovery_payload["decisions"]["failure"] = {
+                "type": type(execution_error).__name__,
+                "message": str(execution_error)[:2000],
+            }
+            recovery_payload["decisions"]["checkpoint_status"] = "failed"
+            recovery_payload["metadata"]["status"] = "failed"
+            recovery_payload["pending"] = [
+                "Revisar el error y reanudar la tarea con el mismo task_id."
+            ]
+            updated = save_recovery_checkpoint(
+                invocation_task_id, recovery_payload
+            )
+            if recovery_payload["metadata"].get("provider_protocol") == "ollama":
+                register_active_model(
+                    recovery_payload["metadata"]["model"],
+                    invocation_task_id,
+                    updated["sha256"],
+                )
+        except RecoveryCheckpointError as checkpoint_error:
+            print(
+                f"ERROR: no se pudo verificar el checkpoint de recuperación: {checkpoint_error}",
+                file=sys.stderr,
+            )
         ledger_required = os.environ.get("CYBER_AI_LEDGER_REQUIRED") == "1"
         try:
             config = load_config()
