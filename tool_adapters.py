@@ -18,6 +18,7 @@ import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from binary_integrity import BinaryIntegrityError, hash_executable
 from tool_allowlist import ToolAllowlistError, verify_tool_allowed
 from process_isolation import ProcessIsolationError, run_bounded_process
 from safe_io import ensure_private_directory
@@ -458,19 +459,13 @@ def _build_command(tool_id, binary, target, config_path=None):
 
 
 def _hash_binary(binary):
-    """Resuelve el ejecutable real y calcula su SHA-256 para trazabilidad."""
+    """Hash the resolved executable through the race-aware descriptor verifier."""
     try:
-        resolved = Path(binary).resolve(strict=True)
-        if not resolved.is_file():
-            raise ToolExecutionError("El ejecutable resuelto no es un archivo regular.")
-        digest = hashlib.sha256()
-        with resolved.open("rb") as stream:
-            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-                digest.update(chunk)
-        return {"resolved_path": str(resolved), "sha256": digest.hexdigest()}
-    except OSError as exc:
-        raise ToolExecutionError("No se pudo verificar la identidad del ejecutable.") from exc
-
+        return hash_executable(binary)
+    except BinaryIntegrityError as exc:
+        raise ToolExecutionError(
+            "No se pudo verificar la identidad del ejecutable."
+        ) from exc
 
 def _probe_tool_version(binary, tool_id, env):
     """Obtiene la versión con timeout, salida acotada y grupo POSIX propio."""

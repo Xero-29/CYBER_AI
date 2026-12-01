@@ -1,4 +1,5 @@
 import io
+import hashlib
 import json
 import os
 import signal
@@ -10,6 +11,7 @@ from pathlib import Path
 from unittest.mock import patch, Mock
 
 import tool_adapters
+from binary_integrity import BinaryIntegrityError
 from process_isolation import ProcessIsolationError
 from tool_adapters import ToolExecutionError, run_local_tool, write_evidence
 
@@ -56,6 +58,30 @@ def _version_result(
 
 
 class ToolAdapterTests(unittest.TestCase):
+    def test_binary_hash_delegates_to_race_aware_descriptor_verifier(self):
+        with tempfile.TemporaryDirectory() as temp:
+            executable = Path(temp) / "tool"
+            executable.write_bytes(b"stable executable")
+            expected = hashlib.sha256(b"stable executable").hexdigest()
+            with patch.object(
+                tool_adapters,
+                "hash_executable",
+                wraps=tool_adapters.hash_executable,
+            ) as verifier:
+                result = tool_adapters._hash_binary(executable)
+            verifier.assert_called_once_with(executable)
+            self.assertEqual(result["sha256"], expected)
+            self.assertEqual(result["resolved_path"], str(executable.resolve()))
+
+    def test_binary_hash_fails_closed_when_descriptor_verification_fails(self):
+        with patch.object(
+            tool_adapters,
+            "hash_executable",
+            side_effect=BinaryIntegrityError("unstable executable"),
+        ):
+            with self.assertRaisesRegex(ToolExecutionError, "No se pudo verificar"):
+                tool_adapters._hash_binary("/untrusted/tool")
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
