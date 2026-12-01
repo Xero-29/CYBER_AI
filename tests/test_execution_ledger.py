@@ -190,7 +190,7 @@ class ExecutionLedgerTests(unittest.TestCase):
     def test_ledger_rejects_oversized_or_controlled_mapping_keys(self):
         invalid_metadata = (
             {"k" * 129: "value"},
-            {"bad\\nkey": "value"},
+            {"bad" + chr(10) + "key": "value"},
         )
         for metadata in invalid_metadata:
             with self.subTest(metadata=metadata):
