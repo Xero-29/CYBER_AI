@@ -187,14 +187,19 @@ class ExecutionLedgerTests(unittest.TestCase):
         self.assertEqual(set(parsed.values()), {"[REDACTED]"})
         self.assertTrue(self.ledger.verify()["valid"])
 
-    def test_ledger_sanitization_enforces_one_global_node_budget(self):
+    def test_ledger_sanitization_shares_one_global_node_budget_across_fields(self):
         def nested(depth):
             if depth == 0:
                 return "leaf"
-            return {"children": [nested(depth - 1) for _ in range(10)]}
+            return {"children": [nested(depth - 1) for _ in range(15)]}
 
+        payload = nested(3)
         with self.assertRaisesRegex(LedgerError, "límite global"):
-            self.append(metadata=nested(5))
+            self.append(
+                evidence=payload,
+                validator_results=[payload],
+                metadata=payload,
+            )
         self.assertTrue(self.ledger.verify()["valid"])
         self.assertEqual(self.ledger.verify()["checked"], 0)
 
