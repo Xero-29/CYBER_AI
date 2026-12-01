@@ -5,6 +5,7 @@ import math
 import os
 import sqlite3
 import stat
+import unicodedata
 import uuid
 from itertools import islice
 from datetime import datetime, timezone
@@ -15,6 +16,9 @@ DEFAULT_DB = PROJECT / "data" / "execution_ledger.sqlite3"
 GENESIS = "0" * 64
 MAX_FIELD = 16384
 MAX_SQLITE_INTEGER = (1 << 63) - 1
+MIN_SQLITE_INTEGER = -(1 << 63)
+MAX_LABEL_LENGTH = 512
+MAX_CLEAN_NODES = 10_000
 MAX_NESTING_DEPTH = 64
 from secret_redaction import (
     SECRET_FIELD,
@@ -31,30 +35,67 @@ def _canonical(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
 
-def _clean(value, key="", _depth=0):
+def _validate_identifier(name, value):
+    """Validate bounded ledger identifiers and refuse credential-bearing labels."""
+    if not isinstance(value, str):
+        raise LedgerError(f"{name} debe ser texto.")
+    normalized = value.strip()
+    if (
+        not normalized
+        or len(normalized) > MAX_LABEL_LENGTH
+        or any(unicodedata.category(character) in {"Cc", "Cf", "Cs"} for character in normalized)
+    ):
+        raise LedgerError(
+            f"{name} debe ser texto no vacío, sin controles y de hasta {MAX_LABEL_LENGTH} caracteres."
+        )
+    if _redact_text(normalized) != normalized:
+        raise LedgerError(f"{name} no puede contener credenciales ni material sensible.")
+    return normalized
+
+
+def _clean(value, key="", _depth=0, _budget=None):
+    """Redact and bound the complete object graph before hashing or persistence."""
+    if _budget is None:
+        _budget = [MAX_CLEAN_NODES]
+    _budget[0] -= 1
+    if _budget[0] < 0:
+        raise LedgerError(
+            f"El contenido del ledger supera el límite global de {MAX_CLEAN_NODES} elementos."
+        )
     if SECRET_FIELD.search(key):
         return "[REDACTED]"
     if _depth > MAX_NESTING_DEPTH:
         return "[REDACTED: nesting limit]"
-    if value is None or isinstance(value, (bool, int, float)):
+    if value is None or isinstance(value, bool):
+        return value
+    if isinstance(value, int):
+        if not MIN_SQLITE_INTEGER <= value <= MAX_SQLITE_INTEGER:
+            raise LedgerError("El contenido numérico del ledger supera el rango entero de 64 bits.")
+        return value
+    if isinstance(value, float):
+        if not math.isfinite(value):
+            raise LedgerError("El contenido numérico del ledger debe ser finito.")
         return value
     if isinstance(value, bytes):
-        return _redact_text(value.decode("utf-8", errors="replace")[:MAX_FIELD])
+        bounded = value[: MAX_FIELD * 4].decode("utf-8", errors="replace")[:MAX_FIELD]
+        return _redact_text(bounded)
     if isinstance(value, str):
         return _redact_text(value[:MAX_FIELD])
-    if isinstance(value, list):
+    if isinstance(value, (list, tuple)):
         return [
-            _clean(item, _depth=_depth + 1) for item in value[:500]
+            _clean(item, _depth=_depth + 1, _budget=_budget)
+            for item in islice(value, 500)
         ]
     if isinstance(value, dict):
         cleaned = {}
-        for index, (key, item) in enumerate(islice(value.items(), 500)):
-            original_key = str(key)[:128]
+        for index, (item_key, item) in enumerate(islice(value.items(), 500)):
+            original_key = str(item_key)[:128]
             safe_key = _unique_mapping_key(cleaned, _redact_text(original_key), index)
-            cleaned[safe_key] = _clean(item, str(key), _depth + 1)
+            cleaned[safe_key] = _clean(
+                item, str(item_key), _depth + 1, _budget
+            )
         return cleaned
     return _redact_text(str(value)[:MAX_FIELD])
-
 
 def _digest(previous, payload):
     return hashlib.sha256((previous + "\n" + payload).encode("utf-8")).hexdigest()
@@ -234,10 +275,14 @@ class ExecutionLedger:
                tool_version="unknown", model="none", environment="unknown",
                cost_microunits=None, validator_results=None, metadata=None,
                event_id=None):
-        for name, value in (("namespace", namespace), ("task", task), ("tool", tool)):
-            if not isinstance(value, str) or not value.strip():
-                raise LedgerError(f"{name} es obligatorio.")
-        if status not in {"started", "completed", "failed", "timeout", "denied", "cancelled", "interrupted"}:
+        namespace = _validate_identifier("namespace", namespace)
+        tool = _validate_identifier("tool", tool)
+        if not isinstance(task, str):
+            raise LedgerError("task debe ser texto.")
+        if (
+            not isinstance(status, str)
+            or status not in {"started", "completed", "failed", "timeout", "denied", "cancelled", "interrupted"}
+        ):
             raise LedgerError("Estado de ejecución no permitido.")
         if (
             isinstance(duration_ms, bool)
@@ -251,12 +296,18 @@ class ExecutionLedger:
             or not 0 <= cost_microunits <= MAX_SQLITE_INTEGER
         ):
             raise LedgerError("cost_microunits debe ser un entero entre 0 y 2^63-1.")
-        evidence_hash = hashlib.sha256(_canonical(_clean(evidence)).encode()).hexdigest()
-        validators = _clean(validator_results or [])
-        safe_metadata = _clean(metadata or {})
+        clean_budget = [MAX_CLEAN_NODES]
+        safe_evidence = _clean(evidence, _budget=clean_budget)
+        validators = _clean(validator_results or [], _budget=clean_budget)
+        safe_metadata = _clean(metadata or {}, _budget=clean_budget)
+        evidence_hash = hashlib.sha256(_canonical(safe_evidence).encode()).hexdigest()
         task = _redact_text(task.strip()[:MAX_FIELD])
         fingerprint = hashlib.sha256(task.casefold().encode()).hexdigest()
-        event_id = event_id or uuid.uuid4().hex
+        event_id = (
+            uuid.uuid4().hex
+            if event_id is None
+            else _validate_identifier("event_id", event_id)
+        )
         created_at = datetime.now(timezone.utc).isoformat()
         db = self.connect()
         try:

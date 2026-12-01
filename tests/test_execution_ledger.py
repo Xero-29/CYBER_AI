@@ -187,6 +187,50 @@ class ExecutionLedgerTests(unittest.TestCase):
         self.assertEqual(set(parsed.values()), {"[REDACTED]"})
         self.assertTrue(self.ledger.verify()["valid"])
 
+    def test_ledger_sanitization_enforces_one_global_node_budget(self):
+        def nested(depth):
+            if depth == 0:
+                return "leaf"
+            return {"children": [nested(depth - 1) for _ in range(10)]}
+
+        with self.assertRaisesRegex(LedgerError, "límite global"):
+            self.append(metadata=nested(5))
+        self.assertTrue(self.ledger.verify()["valid"])
+        self.assertEqual(self.ledger.verify()["checked"], 0)
+
+    def test_ledger_rejects_non_finite_and_out_of_range_evidence_numbers(self):
+        invalid_values = (
+            float("nan"),
+            float("inf"),
+            float("-inf"),
+            MAX_SQLITE_INTEGER + 1,
+            -(1 << 63) - 1,
+        )
+        for value in invalid_values:
+            with self.subTest(value=value):
+                with self.assertRaises(LedgerError):
+                    self.append(evidence={"value": value})
+        self.assertTrue(self.ledger.verify()["valid"])
+        self.assertEqual(self.ledger.verify()["checked"], 0)
+
+    def test_ledger_identifiers_reject_secrets_controls_and_unbounded_values(self):
+        invalid = (
+            {"namespace": "tenant api_key=namespace-secret"},
+            {"tool": "provider token=tool-secret"},
+            {"event_id": "ghp_" + "x" * 30},
+            {"event_id": "bad\\nevent"},
+            {"namespace": "n" * 513},
+            {"tool": 123},
+            {"task": None},
+            {"status": []},
+        )
+        for changes in invalid:
+            with self.subTest(changes=changes):
+                with self.assertRaises(LedgerError):
+                    self.append(**changes)
+        self.assertTrue(self.ledger.verify()["valid"])
+        self.assertEqual(self.ledger.verify()["checked"], 0)
+
     def test_ledger_mapping_sanitization_stops_after_500_entries(self):
         class StreamingMapping(dict):
             def __init__(self):
