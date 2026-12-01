@@ -19,6 +19,7 @@ MAX_SQLITE_INTEGER = (1 << 63) - 1
 MIN_SQLITE_INTEGER = -(1 << 63)
 MAX_LABEL_LENGTH = 512
 MAX_CLEAN_NODES = 10_000
+MAX_CLEAN_BYTES = 8 * 1024 * 1024
 MAX_NESTING_DEPTH = 64
 from secret_redaction import (
     SECRET_FIELD,
@@ -56,19 +57,32 @@ def _validate_identifier(name, value):
     return normalized
 
 
+def _consume_clean_bytes(value, budget):
+    try:
+        size = len(value.encode("utf-8"))
+    except UnicodeEncodeError as error:
+        raise LedgerError("El contenido textual del ledger debe ser UTF-8 válido.") from error
+    budget["bytes"] -= size
+    if budget["bytes"] < 0:
+        raise LedgerError(
+            f"El contenido del ledger supera el límite global de {MAX_CLEAN_BYTES} bytes."
+        )
+    return value
+
+
 def _clean(value, key="", _depth=0, _budget=None):
     """Redact and bound the complete object graph before hashing or persistence."""
     if _budget is None:
-        _budget = [MAX_CLEAN_NODES]
-    _budget[0] -= 1
-    if _budget[0] < 0:
+        _budget = {"nodes": MAX_CLEAN_NODES, "bytes": MAX_CLEAN_BYTES}
+    _budget["nodes"] -= 1
+    if _budget["nodes"] < 0:
         raise LedgerError(
             f"El contenido del ledger supera el límite global de {MAX_CLEAN_NODES} elementos."
         )
     if SECRET_FIELD.search(key):
-        return "[REDACTED]"
+        return _consume_clean_bytes("[REDACTED]", _budget)
     if _depth > MAX_NESTING_DEPTH:
-        return "[REDACTED: nesting limit]"
+        return _consume_clean_bytes("[REDACTED: nesting limit]", _budget)
     if value is None or isinstance(value, bool):
         return value
     if isinstance(value, int):
@@ -81,9 +95,9 @@ def _clean(value, key="", _depth=0, _budget=None):
         return value
     if isinstance(value, bytes):
         bounded = value[: MAX_FIELD * 4].decode("utf-8", errors="replace")[:MAX_FIELD]
-        return _redact_text(bounded)
+        return _consume_clean_bytes(_redact_text(bounded), _budget)
     if isinstance(value, str):
-        return _redact_text(value[:MAX_FIELD])
+        return _consume_clean_bytes(_redact_text(value[:MAX_FIELD]), _budget)
     if isinstance(value, (list, tuple)):
         return [
             _clean(item, _depth=_depth + 1, _budget=_budget)
@@ -94,11 +108,12 @@ def _clean(value, key="", _depth=0, _budget=None):
         for index, (item_key, item) in enumerate(islice(value.items(), 500)):
             original_key = str(item_key)[:128]
             safe_key = _unique_mapping_key(cleaned, _redact_text(original_key), index)
+            _consume_clean_bytes(safe_key, _budget)
             cleaned[safe_key] = _clean(
                 item, str(item_key), _depth + 1, _budget
             )
         return cleaned
-    return _redact_text(str(value)[:MAX_FIELD])
+    return _consume_clean_bytes(_redact_text(str(value)[:MAX_FIELD]), _budget)
 
 
 def _digest(previous, payload):
@@ -303,7 +318,7 @@ class ExecutionLedger:
             or not 0 <= cost_microunits <= MAX_SQLITE_INTEGER
         ):
             raise LedgerError("cost_microunits debe ser un entero entre 0 y 2^63-1.")
-        clean_budget = [MAX_CLEAN_NODES]
+        clean_budget = {"nodes": MAX_CLEAN_NODES, "bytes": MAX_CLEAN_BYTES}
         safe_evidence = _clean(evidence, _budget=clean_budget)
         validators = _clean(validator_results or [], _budget=clean_budget)
         safe_metadata = _clean(metadata or {}, _budget=clean_budget)

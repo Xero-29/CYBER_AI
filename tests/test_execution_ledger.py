@@ -187,6 +187,16 @@ class ExecutionLedgerTests(unittest.TestCase):
         self.assertEqual(set(parsed.values()), {"[REDACTED]"})
         self.assertTrue(self.ledger.verify()["valid"])
 
+    def test_ledger_sanitization_enforces_one_global_byte_budget(self):
+        payload = {
+            "first": ["x" * 16384 for _ in range(500)],
+            "second": ["y" * 16384 for _ in range(500)],
+        }
+        with self.assertRaisesRegex(LedgerError, "límite global.*bytes"):
+            self.append(metadata=payload)
+        self.assertTrue(self.ledger.verify()["valid"])
+        self.assertEqual(self.ledger.verify()["checked"], 0)
+
     def test_ledger_sanitization_shares_one_global_node_budget_across_fields(self):
         def nested(depth):
             if depth == 0:
