@@ -43,7 +43,10 @@ def _validate_identifier(name, value):
     if (
         not normalized
         or len(normalized) > MAX_LABEL_LENGTH
-        or any(unicodedata.category(character) in {"Cc", "Cf", "Cs"} for character in normalized)
+        or any(
+            unicodedata.category(character) in {"Cc", "Cf", "Cs"}
+            for character in normalized
+        )
     ):
         raise LedgerError(
             f"{name} debe ser texto no vacío, sin controles y de hasta {MAX_LABEL_LENGTH} caracteres."
@@ -96,6 +99,7 @@ def _clean(value, key="", _depth=0, _budget=None):
             )
         return cleaned
     return _redact_text(str(value)[:MAX_FIELD])
+
 
 def _digest(previous, payload):
     return hashlib.sha256((previous + "\n" + payload).encode("utf-8")).hexdigest()
@@ -281,7 +285,10 @@ class ExecutionLedger:
             raise LedgerError("task debe ser texto.")
         if (
             not isinstance(status, str)
-            or status not in {"started", "completed", "failed", "timeout", "denied", "cancelled", "interrupted"}
+            or status not in {
+                "started", "completed", "failed", "timeout",
+                "denied", "cancelled", "interrupted",
+            }
         ):
             raise LedgerError("Estado de ejecución no permitido.")
         if (

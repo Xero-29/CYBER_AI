@@ -218,7 +218,7 @@ class ExecutionLedgerTests(unittest.TestCase):
             {"namespace": "tenant api_key=namespace-secret"},
             {"tool": "provider token=tool-secret"},
             {"event_id": "ghp_" + "x" * 30},
-            {"event_id": "bad\\nevent"},
+            {"event_id": "bad\nevent"},
             {"namespace": "n" * 513},
             {"tool": 123},
             {"task": None},
