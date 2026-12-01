@@ -20,6 +20,7 @@ MIN_SQLITE_INTEGER = -(1 << 63)
 MAX_LABEL_LENGTH = 512
 MAX_CLEAN_NODES = 10_000
 MAX_CLEAN_BYTES = 8 * 1024 * 1024
+MAX_CLEAN_KEY_LENGTH = 128
 MAX_NESTING_DEPTH = 64
 from secret_redaction import (
     SECRET_FIELD,
@@ -106,7 +107,17 @@ def _clean(value, key="", _depth=0, _budget=None):
     if isinstance(value, dict):
         cleaned = {}
         for index, (item_key, item) in enumerate(islice(value.items(), 500)):
-            original_key = str(item_key)[:128]
+            original_key = str(item_key)
+            if (
+                len(original_key) > MAX_CLEAN_KEY_LENGTH
+                or any(
+                    unicodedata.category(character) in {"Cc", "Cf", "Cs"}
+                    for character in original_key
+                )
+            ):
+                raise LedgerError(
+                    f"Las claves del ledger deben tener hasta {MAX_CLEAN_KEY_LENGTH} caracteres y no contener controles."
+                )
             safe_key = _unique_mapping_key(cleaned, _redact_text(original_key), index)
             _consume_clean_bytes(safe_key, _budget)
             cleaned[safe_key] = _clean(

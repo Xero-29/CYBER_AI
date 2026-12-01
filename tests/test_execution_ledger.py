@@ -187,6 +187,18 @@ class ExecutionLedgerTests(unittest.TestCase):
         self.assertEqual(set(parsed.values()), {"[REDACTED]"})
         self.assertTrue(self.ledger.verify()["valid"])
 
+    def test_ledger_rejects_oversized_or_controlled_mapping_keys(self):
+        invalid_metadata = (
+            {"k" * 129: "value"},
+            {"bad\\nkey": "value"},
+        )
+        for metadata in invalid_metadata:
+            with self.subTest(metadata=metadata):
+                with self.assertRaises(LedgerError):
+                    self.append(metadata=metadata)
+        self.assertTrue(self.ledger.verify()["valid"])
+        self.assertEqual(self.ledger.verify()["checked"], 0)
+
     def test_ledger_sanitization_enforces_one_global_byte_budget(self):
         payload = {
             "first": ["x" * 16384 for _ in range(500)],
