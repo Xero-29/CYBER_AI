@@ -13,6 +13,25 @@ class SecretRedactionTests(unittest.TestCase):
         self.assertIn("sig=[REDACTED]", cleaned)
         self.assertIn('"sig":"[REDACTED]"', cleaned)
 
+    def test_redacts_common_provider_token_prefixes_and_account_keys(self):
+        tokens = (
+            "sk_live_" + "a" * 24,
+            "rk_test_" + "b" * 24,
+            "whsec_" + "c" * 32,
+            "glpat-" + "d" * 24,
+            "gldt-" + "e" * 24,
+            "glrt-" + "f" * 24,
+            "npm_" + "g" * 36,
+            "pypi-" + "h" * 40,
+            "hf_" + "i" * 32,
+        )
+        raw = " ".join(tokens) + " account_key=account-secret"
+        cleaned = redact_text(raw)
+        for token in tokens + ("account-secret",):
+            self.assertNotIn(token, cleaned)
+        self.assertEqual(cleaned.count("[REDACTED TOKEN]"), len(tokens))
+        self.assertIn("account_key=[REDACTED]", cleaned)
+
     def test_redacts_json_fields_assignments_and_bearer_tokens(self):
         raw = (
             '{"api_key":"json-secret","Authorization":"Bearer bearer-secret",'

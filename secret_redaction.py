@@ -3,15 +3,15 @@ import re
 
 
 SECRET_FIELD = re.compile(
-    r"(?:api[_-]?key|client[_-]?secret|access[_-]?key|access[_-]?token|refresh[_-]?token|token|"
+    r"(?:api[_-]?key|client[_-]?secret|access[_-]?key|account[_-]?key|access[_-]?token|refresh[_-]?token|token|"
     r"authorization|password|passwd|secret|credential|private[_-]?key|cookie|"
     r"set[_-]?cookie|session[_-]?(?:id|token|key)|hmac[_-]?key|"
     r"signing[_-]?key|encryption[_-]?key|signature|\bsig\b|"
-    r"aws[_-]?access[_-]?key[_-]?id|access[_-]?key[_-]?id)",
+    r"aws[_-]?access[_-]?key[_-]?id|access[_-]?key[_-]?id|account[_-]?key)",
     re.IGNORECASE,
 )
 SECRET_ASSIGNMENT = re.compile(
-    r'''(?i)(["']?(?:api[_-]?key|access[_-]?key|access[_-]?token|refresh[_-]?token|token|password|'''
+    r'''(?i)(["']?(?:api[_-]?key|access[_-]?key|account[_-]?key|access[_-]?token|refresh[_-]?token|token|password|'''
     r'''passwd|secret|client[_-]?secret|authorization|credential|private[_-]?key|cookie|'''
     r'''set[_-]?cookie|session[_-]?(?:id|token|key)|hmac[_-]?key|signing[_-]?key|encryption[_-]?key|signature|\bsig\b|'''
     r'''aws[_-]?access[_-]?key[_-]?id|access[_-]?key[_-]?id)'''
@@ -29,6 +29,12 @@ URL_CREDENTIALS = re.compile(
 )
 TOKEN_PATTERNS = (
     re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
+    re.compile(r"\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}\b"),
+    re.compile(r"\bwhsec_[A-Za-z0-9]{16,}\b"),
+    re.compile(r"\b(?:glpat|gldt|glrt)-[A-Za-z0-9_-]{20,}\b"),
+    re.compile(r"\bnpm_[A-Za-z0-9]{20,}\b"),
+    re.compile(r"\bpypi-[A-Za-z0-9_-]{20,}\b"),
+    re.compile(r"\bhf_[A-Za-z0-9]{20,}\b"),
     re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})\b"),
     re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b"),
     re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"),
