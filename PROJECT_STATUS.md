@@ -1,3 +1,16 @@
+# Estado vigente — 2026-12-01 (límites globales y validación del ledger)
+
+- Revisión del ledger detectó que los límites previos de 500 elementos se aplicaban por contenedor: un objeto profundamente ramificado podía superar ampliamente el tamaño esperado aun respetando el límite por mapa/lista. La función _clean() ahora consume un presupuesto global de 10.000 nodos compartido por evidencia, resultados de validadores y metadatos antes de iniciar la transacción.
+- Se rechazan float no finitos e enteros fuera de rango signed 64-bit en evidencia/metadatos, evitando serializaciones inválidas o cargas numéricas desproporcionadas.
+- namespace, tool y event_id ahora requieren texto acotado (512 caracteres), sin controles/formato Unicode ni material que active la redacción de credenciales. Se rechazan esos valores en lugar de persistir etiquetas transformadas que romperían búsquedas por namespace o referencias de evento.
+- Código y regresiones: [7a8cef0](https://github.com/Xero-29/CYBER_AI/commit/7a8cef0eafb7f30d6ea1ae827d2bac06b44dd34e). Pruebas nuevas cubren árboles anidados por encima del presupuesto, NaN/±Inf, enteros fuera de rango, IDs con secretos/control y estados no hashables.
+- Pruebas locales: no ejecutadas; esta sesión no dispone de checkout/entorno Python del repositorio. No se afirma que las regresiones hayan pasado.
+- CI de este cambio debe validarse en el HEAD final exacto después de la actualización documental. Los resultados de SHA anteriores no se trasladan automáticamente.
+- Integración: rama codex/security-integrity-audit en el HEAD previo 08eb506b5f6d8ad62feb6026a22d86772b3aa6d2; main en 658a565acd0a5568bb56a1a7482f44260cd9efd1. Comparación: 538 commits exclusivos de esta rama y 576 exclusivos de main, ancestro común cae816d6037b56f017c2fbdbb3e98ef00df58c1d. El supuesto de un único commit exclusivo de main no coincide con la historia actual; se preservan los 576, sin merge/rebase/cherry-pick.
+- PR #2 permanece cerrada y fusionada en 478c6ddc676221e4c07b8c5780f127bc5a9e749e. No existe PR abierta cuyo head sea esta rama. La rama informa protected=false; la lectura de reglas de protección requiere permisos administrativos no disponibles para esta conexión. No se modifica main.
+
+---
+
 # Estado vigente — 2026-11-29 (corrección del bloque de creación de backup)
 
 - Revisión del commit `f0129833d4be694888bf31841628f39a320a9ac9` detectó una indentación sobrante en el cuerpo del bucle `create_backup()` tras sustituir `os.walk` por `_iter_tree_entries()`. Se corrige antes de aceptar cualquier resultado de CI; el SHA anterior no debe considerarse validado.
