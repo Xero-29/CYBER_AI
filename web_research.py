@@ -257,7 +257,7 @@ def _validate_web_egress_proxy(value):
         or parsed.query
         or parsed.fragment
         or parsed.path not in {"", "/"}
-        or (port is not None and port != 443)
+        or (port is not None and not 1 <= port <= 65535)
     ):
         raise ValueError("El proxy de investigación web es inválido.")
     if parsed.scheme == "http":
@@ -303,7 +303,7 @@ def trusted_domain_for_url(url, sources):
             or "%" in parsed.netloc
             or "\\" in parsed.netloc
             or parsed.netloc.endswith(":")
-            or (port is not None and not 1 <= port <= 65535)
+            or (port is not None and port != 443)
         ):
             return None
         normalized_host = _canonical_trusted_domain(host)
