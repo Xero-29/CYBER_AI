@@ -1,3 +1,20 @@
+# Estado vigente — 2026-12-02 (egress web obligatorio y límites de respuesta)
+
+- Repositorio: `Xero-29/CYBER_AI`; rama: `codex/security-integrity-audit`. HEAD de código/documentación previo a este registro: `16de57253010e57b210a56454f6d10bd3804d02b`.
+- Hallazgo de seguridad: el `urllib.request.ProxyHandler` estándar llama a `proxy_bypass()`; una variable `NO_PROXY`/ `no_proxy` que coincida con el host puede omitir el gateway configurado y abrir una conexión directa. Eso contradecía el requisito de salida obligatoria por gateway.
+- Corrección en `web_research.py` ([180cddd](https://github.com/Xero-29/CYBER_AI/commit/180cddd95f48640f9bd225d9dc6ad01b10b2b8ab)): `MandatoryProxyHandler` sobrescribe los manejadores HTTP/HTTPS, fuerza `Request.set_proxy()` para destinos HTTPS y no consulta `NO_PROXY`; rechaza peticiones HTTP. La descarga de páginas sigue exigiendo un proxy explícito y el control de redirecciones por dominio registrado.
+- Reducción de superficie de red: `trusted_domain_for_url()` acepta solo HTTPS en puerto 443 (explícito o predeterminado), no puertos alternativos.
+- Límite de respuesta: la descarga lee como máximo `MAX_PAGE_BYTES + 1` y descarta respuestas que exceden el límite; ya no interpreta silenciosamente un prefijo truncado como página completa.
+- Regresiones ([e9fedb0](https://github.com/Xero-29/CYBER_AI/commit/e9fedb04ab3954515888051758d340408108111d)): handler que ignora `NO_PROXY=*`, rechazo de HTTP, rechazo de puerto 8443, aceptación de 443 y respuesta HTML sobredimensionada. Documentación actualizada en [16de572](https://github.com/Xero-29/CYBER_AI/commit/16de57253010e57b210a56454f6d10bd3804d02b).
+- Pruebas locales: no ejecutadas; este entorno no tiene checkout ni runtime del repositorio. No se afirma que las regresiones hayan pasado. Los runs del SHA anterior `0d3612ce4da7e105714b8cc2c1780b822d893d72` terminaron `cancelled`; no validan esta corrección. Los commits intermedios de esta iteración tampoco se consideran evidencia de CI.
+- Validación pendiente: ejecutar/revisar Python Tests y Docker Sandbox sobre el HEAD que resulte de este registro, con todos los jobs y pasos completados. El run debe corresponder exactamente al SHA final; no se reutilizan checks anteriores.
+- Comparación actual antes del registro: `main` `658a565acd0a5568bb56a1a7482f44260cd9efd1`; rama de trabajo 552 commits exclusivos y `main` 576 commits exclusivos; ancestro común `cae816d6037b56f017c2fbdbb3e98ef00df58c1d`. La premisa de un único commit exclusivo de `main` no coincide con el historial remoto. No se hizo merge, rebase, cherry-pick ni modificación de `main`.
+- PR #2: cerrada y fusionada en `478c6ddc676221e4c07b8c5780f127bc5a9e749e`. La búsqueda por head solo encuentra esa PR histórica; no hay PR abierta para esta rama ni se crea una duplicada. PR #31 y las PR #30/#29/#28 y anteriores son líneas de trabajo separadas.
+- GitHub informa `protected=false` para la rama y para `main`. No se cambió la protección ni los required checks porque esa configuración afecta el flujo de contribución y exige decisión administrativa explícita.
+- Pendiente externo: demostrar el pinning DNS, allowlist de destinos, bloqueo de redes privadas, certificados, límites y auditoría del gateway real. El handler fuerza el proxy localmente, pero no implementa ni certifica el gateway.
+
+---
+
 # Estado vigente — 2026-12-01 (límites globales y validación del ledger)
 
 - Revisión adicional de redacción ([8bd10f2](https://github.com/Xero-29/CYBER_AI/commit/8bd10f22c17b85e43b90c501789c6713f31e1b41)): se amplió la detección de tokens con prefijos Stripe (secret/restricted/webhook), GitLab (personal/deploy/runner), npm, PyPI y Hugging Face; se añade account_key al registro de campos sensibles. Regresión en tests/test_secret_redaction.py. El detector sigue siendo finito y no sustituye un gestor de secretos ni cubre credenciales arbitrarias sin formato reconocible.
