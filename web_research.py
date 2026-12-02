@@ -147,7 +147,7 @@ def load_sources():
         ) from error
     if not isinstance(data, dict):
         raise ValueError("La configuración de fuentes debe ser un objeto JSON.")
-    schema_version = data.get("schema_version", 1)
+    schema_version = data.get("schema_version")
     if type(schema_version) is not int or schema_version != 1:
         raise ValueError("La configuración de fuentes usa una versión de esquema no compatible.")
 
