@@ -94,12 +94,90 @@ class WebResearchEgressSecurityTests(unittest.TestCase):
             for domains in invalid_domains:
                 with self.subTest(domains=domains):
                     config_path.write_text(
-                        json.dumps({"sources": [{"id": "test", "domains": domains}]}),
+                        json.dumps({"sources": [{
+                            "id": "test",
+                            "name": "Test source",
+                            "tier": 1,
+                            "domains": domains,
+                        }]}),
                         encoding="utf-8",
                     )
                     with patch.object(web_research, "CONFIG_PATH", config_path):
                         with self.assertRaisesRegex(ValueError, "dominio|DNS|fuentes"):
                             web_research.load_sources()
+
+    def test_source_registry_rejects_malformed_metadata_and_unknown_fields(self):
+        valid = {
+            "id": "official",
+            "name": "Official source",
+            "domains": ["example.org"],
+            "tier": 1,
+            "categories": ["security"],
+            "limitations": "Use as primary evidence.",
+        }
+        invalid_sources = []
+        missing_name = dict(valid)
+        del missing_name["name"]
+        invalid_sources.append(missing_name)
+        for name in ("", " padded ", "x" * (web_research.MAX_SOURCE_NAME_CHARS + 1), "bad\\x85name"):
+            invalid = dict(valid)
+            invalid["name"] = name
+            invalid_sources.append(invalid)
+        for tier in (True, False, 0, 4, "1", None):
+            invalid = dict(valid)
+            invalid["tier"] = tier
+            invalid_sources.append(invalid)
+        for categories in (None, "security", ["security", "security"], ["x" * (web_research.MAX_SOURCE_CATEGORY_CHARS + 1)], [None]):
+            invalid = dict(valid)
+            invalid["categories"] = categories
+            invalid_sources.append(invalid)
+        for limitations in (None, [], "x" * (web_research.MAX_SOURCE_LIMITATION_CHARS + 1), "bad\\x01text"):
+            invalid = dict(valid)
+            invalid["limitations"] = limitations
+            invalid_sources.append(invalid)
+        extra = dict(valid)
+        extra["execution_enabled"] = True
+        invalid_sources.append(extra)
+
+        with tempfile.TemporaryDirectory() as directory:
+            config_path = Path(directory) / "trusted-sources.json"
+            for source in invalid_sources:
+                with self.subTest(source=source):
+                    config_path.write_text(
+                        json.dumps({"schema_version": 1, "sources": [source]}),
+                        encoding="utf-8",
+                    )
+                    with patch.object(web_research, "CONFIG_PATH", config_path):
+                        with self.assertRaises(ValueError):
+                            web_research.load_sources()
+
+    def test_source_registry_rejects_unknown_schema_and_excessive_source_count(self):
+        valid = {
+            "id": "official",
+            "name": "Official source",
+            "domains": ["example.org"],
+            "tier": 1,
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            config_path = Path(directory) / "trusted-sources.json"
+            config_path.write_text(
+                json.dumps({"schema_version": True, "sources": [valid]}),
+                encoding="utf-8",
+            )
+            with patch.object(web_research, "CONFIG_PATH", config_path):
+                with self.assertRaisesRegex(ValueError, "versión de esquema"):
+                    web_research.load_sources()
+
+            with patch.object(web_research, "MAX_TRUSTED_SOURCES", 1):
+                config_path.write_text(
+                    json.dumps({"schema_version": 1, "sources": [valid, {
+                        **valid, "id": "second",
+                    }]}),
+                    encoding="utf-8",
+                )
+                with patch.object(web_research, "CONFIG_PATH", config_path):
+                    with self.assertRaisesRegex(ValueError, "fuentes"):
+                        web_research.load_sources()
 
     def test_source_registry_rejects_duplicate_json_keys_and_non_finite_values(self):
         payloads = (
@@ -123,6 +201,8 @@ class WebResearchEgressSecurityTests(unittest.TestCase):
                 json.dumps({
                     "sources": [{
                         "id": "official",
+                        "name": "Official source",
+                        "tier": 1,
                         "domains": ["EXAMPLE.ORG.", "exämple.org"],
                     }]
                 }),
