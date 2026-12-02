@@ -8,7 +8,7 @@ La coincidencia es por sufijo: registrar `example.org` también incluye sus subd
 
 ## URLs y redirecciones
 
-Solo se consultan URLs HTTPS cuyo host coincida con un dominio registrado. Se rechazan userinfo, autoridades ambiguas, puertos inválidos, IPs y hosts que no sean DNS canónico. Cada redirección vuelve a comprobarse contra el mismo registro. Los resultados fuera del registro solo pueden incluirse para descubrimiento con `include_untrusted=True`; no se descargan ni se consideran fuentes verificadas.
+Solo se consultan URLs HTTPS cuyo host coincida con un dominio registrado y que usen el puerto TCP 443 (explícito o predeterminado). Se rechazan userinfo, autoridades ambiguas, puertos alternativos, IPs y hosts que no sean DNS canónico. Cada redirección vuelve a comprobarse contra el mismo registro. Los resultados fuera del registro solo pueden incluirse para descubrimiento con `include_untrusted=True`; no se descargan ni se consideran fuentes verificadas.
 
 ## Límites de entrada
 
@@ -20,7 +20,9 @@ La búsqueda y descarga requieren `CYBER_AI_WEB_RESEARCH_EGRESS_PROXY`. El clien
 
 - Un proxy HTTP solo se admite en loopback.
 - Un proxy remoto debe usar HTTPS y no incluir credenciales en la URL.
-- La búsqueda y la descarga de páginas usan el mismo proxy explícito.
+- La búsqueda y la descarga de páginas reciben el mismo proxy explícito.
+- La descarga de páginas usa `MandatoryProxyHandler`, que no consulta `NO_PROXY` ni reglas implícitas de bypass: incluso si el entorno incluye el host en `NO_PROXY`, la petición HTTPS se tuneliza por el gateway configurado. Las peticiones HTTP se rechazan.
+- Las respuestas HTML se leen hasta `MAX_PAGE_BYTES + 1`; si exceden el límite, se descartan en lugar de analizar un prefijo truncado como si fuera la página completa.
 - No habilites acceso directo a Internet como fallback si el gateway falla.
 
 ## Tratamiento de contenido
