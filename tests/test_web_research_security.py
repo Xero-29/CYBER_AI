@@ -7,6 +7,8 @@ from contextlib import redirect_stderr
 from io import StringIO
 from pathlib import Path
 from unittest.mock import Mock, patch
+from urllib.error import URLError
+from urllib.request import Request
 
 import web_research
 
@@ -304,6 +306,7 @@ class WebResearchEgressSecurityTests(unittest.TestCase):
             "https://example.org:/advisory",
             "https://example.org:0/advisory",
             "https://example.org:99999/advisory",
+            "https://example.org:8443/advisory",
             "https://user:secret@example.org/advisory",
             "https://example.org/advisory\nforged",
             "https://example.org/advisory\x85forged",
@@ -316,6 +319,9 @@ class WebResearchEgressSecurityTests(unittest.TestCase):
         self.assertIsNotNone(
             web_research.trusted_domain_for_url("https://docs.example.org/advisory", self.sources)
         )
+        self.assertIsNotNone(
+            web_research.trusted_domain_for_url("https://example.org:443/advisory", self.sources)
+        )
 
     def test_page_fetch_rejects_oversized_url_before_opening_connection(self):
         proxy = "http://127.0.0.1:8080"
@@ -324,6 +330,57 @@ class WebResearchEgressSecurityTests(unittest.TestCase):
             result = web_research.fetch_trusted_page(url, self.sources, proxy=proxy)
         self.assertEqual(result["fetch_status"], "omitida: dominio no registrado")
         build.assert_not_called()
+
+    def test_mandatory_proxy_handler_ignores_no_proxy_environment(self):
+        proxy = "http://127.0.0.1:8080"
+        handler = web_research.MandatoryProxyHandler({
+            "http": proxy,
+            "https": proxy,
+        })
+        request = Request("https://example.org/advisory")
+        with patch.dict(os.environ, {"NO_PROXY": "*", "no_proxy": "*"}):
+            self.assertIsNone(handler.https_open(request))
+        self.assertEqual(request.host, "127.0.0.1:8080")
+        self.assertEqual(request._tunnel_host, "example.org")
+
+        with self.assertRaises(URLError):
+            handler.http_open(Request("http://example.org/advisory"))
+
+    def test_page_fetch_rejects_html_larger_than_the_configured_limit(self):
+        proxy = "http://127.0.0.1:8080"
+
+        class Headers:
+            def get(self, name, default=None):
+                return "text/html; charset=utf-8" if name.lower() == "content-type" else default
+
+        class Response:
+            headers = Headers()
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def geturl(self):
+                return "https://example.org/advisory"
+
+            def read(self, limit):
+                self.requested_limit = limit
+                return b"x" * limit
+
+        response = Response()
+        opener = Mock()
+        opener.open.return_value = response
+        with patch.object(web_research, "build_opener", return_value=opener):
+            result = web_research.fetch_trusted_page(
+                "https://example.org/advisory", self.sources, proxy=proxy
+            )
+        self.assertEqual(response.requested_limit, web_research.MAX_PAGE_BYTES + 1)
+        self.assertEqual(
+            result["fetch_status"],
+            "omitida: respuesta HTML supera el límite de bytes",
+        )
 
     def test_page_fetch_installs_explicit_proxy_and_rejects_http_sources(self):
         proxy = "http://127.0.0.1:8080"
@@ -357,6 +414,7 @@ class WebResearchEgressSecurityTests(unittest.TestCase):
                 "https://example.org/advisory", self.sources, proxy=proxy
             )
         handlers = build.call_args.args
+        self.assertIsInstance(handlers[0], web_research.MandatoryProxyHandler)
         self.assertIsInstance(handlers[0], web_research.ProxyHandler)
         self.assertEqual(handlers[0].proxies, {"http": proxy, "https": proxy})
         self.assertIsInstance(handlers[1], web_research.TrustedRedirectHandler)
