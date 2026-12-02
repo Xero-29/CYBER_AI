@@ -6,6 +6,8 @@
 
 La coincidencia es por sufijo: registrar `example.org` también incluye sus subdominios. Registra únicamente dominios cuya jerarquía completa sea aceptable. No se incorpora una Public Suffix List; por tanto, la revisión humana del alcance del dominio sigue siendo obligatoria. El parser rechaza claves JSON duplicadas en cualquier nivel y constantes no estándar como `NaN` o `Infinity`, para evitar interpretaciones ambiguas de la política.
 
+La política exige `schema_version: 1` explícito y limita el registro a 512 fuentes. Cada fuente debe tener ID, nombre, dominios y nivel de prioridad entero 1–3; se rechazan campos desconocidos. Las categorías y limitaciones, si se proporcionan, tienen tipos, longitudes y controles acotados; los dominios se normalizan y no pueden repetirse. Una política malformada se rechaza antes de iniciar una búsqueda de red.
+
 ## URLs y redirecciones
 
 Solo se consultan URLs HTTPS cuyo host coincida con un dominio registrado y que usen el puerto TCP 443 (explícito o predeterminado). Se rechazan userinfo, autoridades ambiguas, puertos alternativos, IPs y hosts que no sean DNS canónico. Cada redirección vuelve a comprobarse contra el mismo registro. Los resultados fuera del registro solo pueden incluirse para descubrimiento con `include_untrusted=True`; no se descargan ni se consideran fuentes verificadas.
