@@ -192,7 +192,7 @@ def _validate_web_egress_proxy(value):
         or parsed.query
         or parsed.fragment
         or parsed.path not in {"", "/"}
-        or (port is not None and not 1 <= port <= 65535)
+        or (port is not None and port != 443)
     ):
         raise ValueError("El proxy de investigación web es inválido.")
     if parsed.scheme == "http":
@@ -373,6 +373,25 @@ class PageParser(HTMLParser):
         }
 
 
+class MandatoryProxyHandler(ProxyHandler):
+    """Force the configured proxy; never honor NO_PROXY or implicit bypass rules."""
+
+    def proxy_open(self, req, proxy, type):
+        if req.type != "https" or not proxy:
+            raise URLError("La salida de investigación requiere un proxy HTTPS explícito.")
+        parsed = urlparse(proxy)
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            raise URLError("El gateway de salida configurado no es válido.")
+        # Request.set_proxy() preserves the HTTPS target and tunnels through
+        # the configured proxy. Unlike urllib's default handler, this does not
+        # call proxy_bypass(), so NO_PROXY cannot silently create direct egress.
+        req.set_proxy(parsed.netloc, parsed.scheme)
+        return None
+
+    http_open = proxy_open
+    https_open = proxy_open
+
+
 class TrustedRedirectHandler(HTTPRedirectHandler):
     """Impide que una página registrada redirija a dominios no registrados."""
 
@@ -407,7 +426,7 @@ def fetch_trusted_page(url, sources, *, proxy=None):
         }
     )
     opener = build_opener(
-        ProxyHandler({"http": proxy, "https": proxy}),
+        MandatoryProxyHandler({"http": proxy, "https": proxy}),
         TrustedRedirectHandler(sources),
     )
 
@@ -424,7 +443,11 @@ def fetch_trusted_page(url, sources, *, proxy=None):
                     "last_modified_header": response.headers.get("Last-Modified")
                 }
 
-            raw = response.read(MAX_PAGE_BYTES)
+            # Read one byte beyond the cap so an oversized response is
+            # rejected, not silently treated as a complete truncated page.
+            raw = response.read(MAX_PAGE_BYTES + 1)
+            if len(raw) > MAX_PAGE_BYTES:
+                return {"fetch_status": "omitida: respuesta HTML supera el límite de bytes"}
             charset = response.headers.get_content_charset() or "utf-8"
             html = raw.decode(charset, errors="replace")
 
