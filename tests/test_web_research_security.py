@@ -127,11 +127,25 @@ class WebResearchEgressSecurityTests(unittest.TestCase):
             invalid = dict(valid)
             invalid["tier"] = tier
             invalid_sources.append(invalid)
-        for categories in (None, "security", ["security", "security"], ["x" * (web_research.MAX_SOURCE_CATEGORY_CHARS + 1)], [None]):
+        invalid_categories = (
+            None,
+            "security",
+            ["security", "security"],
+            ["x" * (web_research.MAX_SOURCE_CATEGORY_CHARS + 1)],
+            [None],
+        )
+        for categories in invalid_categories:
             invalid = dict(valid)
             invalid["categories"] = categories
             invalid_sources.append(invalid)
-        for limitations in (None, [], "x" * (web_research.MAX_SOURCE_LIMITATION_CHARS + 1), "bad\x01text", "bad\x85text"):
+        invalid_limitations = (
+            None,
+            [],
+            "x" * (web_research.MAX_SOURCE_LIMITATION_CHARS + 1),
+            "bad\x01text",
+            "bad\x85text",
+        )
+        for limitations in invalid_limitations:
             invalid = dict(valid)
             invalid["limitations"] = limitations
             invalid_sources.append(invalid)
