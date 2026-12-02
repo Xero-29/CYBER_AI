@@ -39,6 +39,11 @@ MAX_SEARCH_QUERY_CHARS = 1000
 MAX_SEARCH_RESULTS = 20
 MAX_RESEARCH_URL_CHARS = 4096
 MAX_SOURCE_CONFIG_BYTES = 1_000_000
+MAX_TRUSTED_SOURCES = 512
+MAX_SOURCE_NAME_CHARS = 256
+MAX_SOURCE_CATEGORIES = 64
+MAX_SOURCE_CATEGORY_CHARS = 128
+MAX_SOURCE_LIMITATION_CHARS = 2000
 
 SKIP_TAGS = {
     "script", "style", "noscript", "svg", "nav", "footer"
@@ -142,25 +147,81 @@ def load_sources():
         ) from error
     if not isinstance(data, dict):
         raise ValueError("La configuración de fuentes debe ser un objeto JSON.")
-    sources = data.get("sources")
+    schema_version = data.get("schema_version", 1)
+    if type(schema_version) is not int or schema_version != 1:
+        raise ValueError("La configuración de fuentes usa una versión de esquema no compatible.")
 
-    if not isinstance(sources, list) or not sources:
-        raise ValueError("No hay fuentes registradas.")
+    sources = data.get("sources")
+    if (
+        not isinstance(sources, list)
+        or not sources
+        or len(sources) > MAX_TRUSTED_SOURCES
+    ):
+        raise ValueError(
+            f"La configuración debe contener entre 1 y {MAX_TRUSTED_SOURCES} fuentes."
+        )
 
     seen_ids = set()
+    required_fields = {"id", "name", "domains", "tier"}
+    allowed_fields = required_fields | {"categories", "limitations"}
     for source in sources:
-        if not isinstance(source, dict):
+        if (
+            not isinstance(source, dict)
+            or not required_fields.issubset(source)
+            or set(source) - allowed_fields
+        ):
             raise ValueError("Hay una fuente con esquema inválido.")
-        source_id = source.get("id")
-        domains = source.get("domains")
+        source_id = source["id"]
+        name = source["name"]
+        tier = source["tier"]
+        domains = source["domains"]
+        categories = source.get("categories", [])
+        limitations = source.get("limitations", "")
         if (
             not isinstance(source_id, str)
             or not re.fullmatch(r"[a-z0-9_-]{1,64}", source_id)
             or source_id in seen_ids
         ):
             raise ValueError("La lista de fuentes contiene un ID inválido o duplicado.")
-        if not isinstance(domains, list) or not domains or len(domains) > 64:
+        if (
+            not isinstance(name, str)
+            or not name
+            or name != name.strip()
+            or len(name) > MAX_SOURCE_NAME_CHARS
+            or any(ord(char) < 0x20 or 0x7F <= ord(char) <= 0x9F for char in name)
+        ):
+            raise ValueError("La fuente contiene un nombre inválido.")
+        if type(tier) is not int or tier not in {1, 2, 3}:
+            raise ValueError("La fuente contiene un nivel de prioridad inválido.")
+        if (
+            not isinstance(domains, list)
+            or not domains
+            or len(domains) > 64
+        ):
             raise ValueError("Hay una fuente sin una lista de dominios válida.")
+        if (
+            not isinstance(categories, list)
+            or len(categories) > MAX_SOURCE_CATEGORIES
+            or any(
+                not isinstance(category, str)
+                or not category
+                or category != category.strip()
+                or len(category) > MAX_SOURCE_CATEGORY_CHARS
+                or any(
+                    ord(char) < 0x20 or 0x7F <= ord(char) <= 0x9F
+                    for char in category
+                )
+                for category in categories
+            )
+            or len(categories) != len(set(categories))
+        ):
+            raise ValueError("La fuente contiene categorías inválidas o duplicadas.")
+        if (
+            not isinstance(limitations, str)
+            or len(limitations) > MAX_SOURCE_LIMITATION_CHARS
+            or any(ord(char) < 0x20 and char not in "\\t\\n\\r" for char in limitations)
+        ):
+            raise ValueError("La fuente contiene limitaciones inválidas.")
         seen_ids.add(source_id)
         normalized = [_canonical_trusted_domain(domain) for domain in domains]
         if len(normalized) != len(set(normalized)):
