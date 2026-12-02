@@ -94,7 +94,7 @@ class WebResearchEgressSecurityTests(unittest.TestCase):
             for domains in invalid_domains:
                 with self.subTest(domains=domains):
                     config_path.write_text(
-                        json.dumps({"sources": [{
+                        json.dumps({"schema_version": 1, "sources": [{
                             "id": "test",
                             "name": "Test source",
                             "tier": 1,
@@ -174,13 +174,20 @@ class WebResearchEgressSecurityTests(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory() as directory:
             config_path = Path(directory) / "trusted-sources.json"
-            config_path.write_text(
-                json.dumps({"schema_version": True, "sources": [valid]}),
-                encoding="utf-8",
+            invalid_configurations = (
+                {"sources": [valid]},
+                {"schema_version": True, "sources": [valid]},
+                {"schema_version": 2, "sources": [valid]},
+                {"schema_version": "1", "sources": [valid]},
             )
-            with patch.object(web_research, "CONFIG_PATH", config_path):
-                with self.assertRaisesRegex(ValueError, "versión de esquema"):
-                    web_research.load_sources()
+            for invalid_config in invalid_configurations:
+                config_path.write_text(
+                    json.dumps(invalid_config),
+                    encoding="utf-8",
+                )
+                with patch.object(web_research, "CONFIG_PATH", config_path):
+                    with self.assertRaisesRegex(ValueError, "versión de esquema"):
+                        web_research.load_sources()
 
             with patch.object(web_research, "MAX_TRUSTED_SOURCES", 1):
                 config_path.write_text(
@@ -213,6 +220,7 @@ class WebResearchEgressSecurityTests(unittest.TestCase):
             config_path = Path(directory) / "trusted-sources.json"
             config_path.write_text(
                 json.dumps({
+                    "schema_version": 1,
                     "sources": [{
                         "id": "official",
                         "name": "Official source",
