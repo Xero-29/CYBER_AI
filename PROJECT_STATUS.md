@@ -1,3 +1,18 @@
+# Estado vigente — 2026-12-02 (revisión final de egress y esquema de fuentes)
+
+- HEAD de código/documentación previo a este registro: `a4e7ed6ec5115fe833604d5a0b411c6ee5de15e4`.
+- Se corrigió el alcance del control de puertos: el puerto 443 se exige al **destino HTTPS**, no al proxy. El gateway remoto HTTPS puede usar cualquier puerto válido configurado (por ejemplo, 8443); el proxy HTTP continúa limitado a loopback. Regresión existente: proxy remoto HTTPS en 8443 aceptado y destino de investigación en 8443 rechazado.
+- El handler de descarga `MandatoryProxyHandler` fuerza el proxy explícito, no consulta `NO_PROXY` y rechaza HTTP. El contenido HTML se descarta si supera `MAX_PAGE_BYTES`; se lee un byte adicional para detectar exceso en lugar de analizar contenido truncado.
+- El registro `trusted_sources.json` exige `schema_version: 1`, limita a 512 fuentes y valida esquema cerrado, ID, nombre, dominio, prioridad 1–3, categorías y limitaciones. Rechaza campos inesperados, duplicados, controles C0/C1 y metadatos sobredimensionados antes de cualquier petición de red. La configuración vigente del repositorio tiene 16 fuentes y cumple la nueva validación estructural.
+- Regresiones de proxy, puertos, respuesta sobredimensionada, esquema, metadatos y límites están en `tests/test_web_research_security.py`. Una comprobación aislada de Python confirmó que `NO_PROXY=*` no evita el túnel HTTPS y que HTTP se rechaza; no equivale a ejecutar la suite del repositorio.
+- No se ejecutaron pruebas locales del proyecto: este entorno no dispone de checkout. Los workflows de SHA intermedios se cancelaron al avanzar la rama; no se reutilizan. Se requieren Python Tests y Docker Sandbox completados sobre el HEAD final después de este registro, con revisión de jobs y pasos.
+- Comparación exacta antes del registro: `main` `658a565acd0a5568bb56a1a7482f44260cd9efd1`; rama de trabajo 563 commits exclusivos y `main` 576 exclusivos; ancestro común `cae816d6037b56f017c2fbdbb3e98ef00df58c1d`. La premisa de un único commit exclusivo de `main` no corresponde al estado remoto. No se hizo merge, rebase, cherry-pick ni modificación de `main`.
+- PR #2 sigue cerrada y fusionada en `478c6ddc676221e4c07b8c5780f127bc5a9e749e`; no hay PR abierta para esta rama ni se crea una duplicada. PR #31 y las líneas #30/#29/#28 siguen independientes.
+- GitHub informa `protected=false` tanto para esta rama como para `main`; no se cambiaron reglas de protección ni required checks. La biblioteca sigue con 48 áreas y 0 `expert_ready`.
+- Pendientes externos: gateway real con DNS pinning, bloqueo de destinos privados, certificados y auditoría; KMS/HSM, cifrado/WORM/offsite de backups; ACL/Job Objects Windows; microVM y pruebas de escape; IdP/MFA; observabilidad central; pruebas de carga/restauración y revisión independiente. La calidad de las 48 áreas sigue requiriendo fuentes primarias, claims trazables, laboratorios reproducibles y validación experta.
+
+---
+
 # Estado vigente — 2026-12-02 (egress obligatorio y validación estricta del registro de fuentes)
 
 - HEAD de código/documentación previo a este registro: `9c28273fd9e512106ac31c321e33fb89b100fcfb`.
