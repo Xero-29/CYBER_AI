@@ -119,7 +119,7 @@ class WebResearchEgressSecurityTests(unittest.TestCase):
         missing_name = dict(valid)
         del missing_name["name"]
         invalid_sources.append(missing_name)
-        for name in ("", " padded ", "x" * (web_research.MAX_SOURCE_NAME_CHARS + 1), "bad\\x85name"):
+        for name in ("", " padded ", "x" * (web_research.MAX_SOURCE_NAME_CHARS + 1), "bad\x85name"):
             invalid = dict(valid)
             invalid["name"] = name
             invalid_sources.append(invalid)
@@ -131,7 +131,7 @@ class WebResearchEgressSecurityTests(unittest.TestCase):
             invalid = dict(valid)
             invalid["categories"] = categories
             invalid_sources.append(invalid)
-        for limitations in (None, [], "x" * (web_research.MAX_SOURCE_LIMITATION_CHARS + 1), "bad\\x01text"):
+        for limitations in (None, [], "x" * (web_research.MAX_SOURCE_LIMITATION_CHARS + 1), "bad\x01text", "bad\x85text"):
             invalid = dict(valid)
             invalid["limitations"] = limitations
             invalid_sources.append(invalid)
