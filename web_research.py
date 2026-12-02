@@ -219,7 +219,11 @@ def load_sources():
         if (
             not isinstance(limitations, str)
             or len(limitations) > MAX_SOURCE_LIMITATION_CHARS
-            or any(ord(char) < 0x20 and char not in "\\t\\n\\r" for char in limitations)
+            or any(
+                (ord(char) < 0x20 and char not in "\\t\\n\\r")
+                or 0x7F <= ord(char) <= 0x9F
+                for char in limitations
+            )
         ):
             raise ValueError("La fuente contiene limitaciones inválidas.")
         seen_ids.add(source_id)
