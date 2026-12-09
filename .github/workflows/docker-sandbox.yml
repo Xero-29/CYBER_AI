@@ -97,9 +97,13 @@ jobs:
               "cyber-ai-analysis-sandbox:1.0",
           )
           image_id = _docker_image_id(docker, image)
+          sandbox_image_id = _docker_image_id(
+              docker, "cyber-ai-tool-sandbox:ci"
+          )
           manifest = sign_tool_allowlist(
               {
                   "docker": {"sha256": hash_executable(docker)["sha256"]},
+                  "sandbox_image": {"sha256": sandbox_image_id},
                   "ruff": {"sha256": image_tool_sha256("ruff")},
                   "bandit": {"sha256": image_tool_sha256("bandit")},
                   "yara": {"sha256": image_id},
