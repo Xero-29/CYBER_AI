@@ -78,6 +78,19 @@ class SandboxRunnerTests(unittest.TestCase):
         )
         self.assertEqual(SANDBOX_TOOLS, frozenset({"ruff", "bandit"}))
 
+    def test_ci_allowlist_enrolls_the_exact_sandbox_image(self):
+        workflow = Path(sandbox_runner.__file__).parent / ".github" / "workflows" / "docker-sandbox.yml"
+        content = workflow.read_text(encoding="utf-8")
+        self.assertIn(
+            'sandbox_image_id = _docker_image_id(', content
+        )
+        self.assertIn(
+            'docker, "cyber-ai-tool-sandbox:ci"', content
+        )
+        self.assertIn(
+            '"sandbox_image": {"sha256": sandbox_image_id}', content
+        )
+
     def test_host_timeout_bounds_docker_process(self):
         command = [
             "/usr/bin/docker", "run", "--name",
