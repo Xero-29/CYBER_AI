@@ -45,6 +45,11 @@ echo "== Auditoría global de cobertura de conocimiento =="
 "$PYTHON_BIN" knowledge_global_coverage_audit.py
 
 echo
+echo "== Auditoría de calidad y evidencia de las 48 especialidades =="
+"$PYTHON_BIN" knowledge_pack_quality.py
+
+echo
+echo
 echo "== Suite automatizada =="
 "$PYTHON_BIN" -m unittest discover -s tests -v
 
