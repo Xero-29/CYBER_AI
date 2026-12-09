@@ -180,5 +180,35 @@ class RecoveryCheckpointTests(unittest.TestCase):
         )
 
 
+    def test_dirty_same_task_requires_a_new_checkpoint_before_registry_can_be_cleaned(self):
+        saved = save_recovery_checkpoint(
+            "task-001", payload("task-001"), root=self.root
+        )
+        register_active_model(
+            "qwen:test", "task-001", saved["sha256"], root=self.root
+        )
+        mark_active_model_dirty("qwen:test", "task-001", root=self.root)
+
+        with self.assertRaisesRegex(
+            RecoveryCheckpointError, "generación sin checkpoint confirmado"
+        ):
+            register_active_model(
+                "qwen:test", "task-001", saved["sha256"], root=self.root
+            )
+
+        updated_payload = payload("task-001")
+        updated_payload["results"]["partial_output"] = "response persisted"
+        updated = save_recovery_checkpoint(
+            "task-001", updated_payload, root=self.root
+        )
+        register_active_model(
+            "qwen:test", "task-001", updated["sha256"], root=self.root
+        )
+        verified = checkpoint_before_unload(
+            ["qwen:test"], "target:model", root=self.root
+        )
+        self.assertEqual(verified[0]["sha256"], updated["sha256"])
+
+
 if __name__ == "__main__":
     unittest.main()
