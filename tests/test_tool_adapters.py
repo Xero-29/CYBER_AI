@@ -434,5 +434,17 @@ class ToolAdapterTests(unittest.TestCase):
         )
 
 
+    def test_non_posix_tool_execution_fails_closed_without_job_objects(self):
+        with (
+            patch.object(tool_adapters.os, "name", "nt"),
+            patch.object(tool_adapters, "run_bounded_process") as runner,
+            patch.object(tool_adapters.shutil, "which") as which,
+        ):
+            with self.assertRaisesRegex(ToolExecutionError, "Job Objects"):
+                run_local_tool("ruff", "sample.py")
+        runner.assert_not_called()
+        which.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
