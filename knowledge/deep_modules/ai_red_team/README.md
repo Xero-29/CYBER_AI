@@ -80,3 +80,10 @@ Pendiente de curación. Registrar título, editor, URL canónica, versión, fech
 - [ ] Revisión técnica independiente y pruebas de reproducibilidad.
 
 **Madurez:** `draft_structured_not_expert_validated`.
+
+
+## Artefactos recuperados de la línea histórica
+
+Material complementario aún no aprobado: [desarrollo teórico](AI_RED_TEAM_THEORETICAL_DEVELOPMENT_V1.md), [catálogo de pruebas](AI_RED_TEAM_TEST_CATALOG_V1.md), [guía de laboratorio](LAB_EXECUTION_GUIDE_V1.md), [harness sintético](lab_runner.py) y [sondas de modelo opt-in](model_probe.py).
+
+El harness ejecuta nueve casos sintéticos en memoria, sin modelo ni red. `model_probe.py` es independiente: loopback por defecto; remoto requiere HTTPS y `--allow-remote`. CI usa un servidor HTTP local simulado, no ejecuta sondas remotas ni valida un agente productivo.

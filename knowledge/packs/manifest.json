@@ -13,9 +13,10 @@
       "verified_external_sources": 0,
       "quality_status": "foundation_draft",
       "expert_ready": false,
-      "source_registry_path": null,
+      "source_registry_path": "knowledge/deep_modules/foundations/source_registry.json",
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/foundations"
     },
     {
       "id": "appsec",
@@ -28,7 +29,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/appsec"
     },
     {
       "id": "api",
@@ -41,7 +43,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/api"
     },
     {
       "id": "network",
@@ -54,7 +57,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/network"
     },
     {
       "id": "linux",
@@ -67,7 +71,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/linux"
     },
     {
       "id": "windows_ad",
@@ -80,7 +85,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/windows_ad"
     },
     {
       "id": "cloud",
@@ -93,7 +99,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/cloud"
     },
     {
       "id": "containers",
@@ -106,7 +113,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/containers"
     },
     {
       "id": "mobile",
@@ -119,7 +127,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/mobile"
     },
     {
       "id": "crypto",
@@ -132,7 +141,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/crypto"
     },
     {
       "id": "identity",
@@ -145,7 +155,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/identity"
     },
     {
       "id": "malware",
@@ -158,7 +169,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/malware"
     },
     {
       "id": "forensics",
@@ -171,7 +183,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/forensics"
     },
     {
       "id": "incident_response",
@@ -184,7 +197,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/incident_response"
     },
     {
       "id": "threat_intel",
@@ -197,7 +211,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/threat_intel"
     },
     {
       "id": "reverse",
@@ -210,7 +225,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/reverse"
     },
     {
       "id": "iot_hardware",
@@ -223,7 +239,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/iot_hardware"
     },
     {
       "id": "devsecops",
@@ -236,7 +253,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/devsecops"
     },
     {
       "id": "ai_security",
@@ -249,7 +267,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/ai_security"
     },
     {
       "id": "governance",
@@ -262,7 +281,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/governance"
     },
     {
       "id": "vuln_management",
@@ -275,7 +295,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/vuln_management"
     },
     {
       "id": "bug_bounty",
@@ -288,7 +309,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/bug_bounty"
     },
     {
       "id": "secure_arch",
@@ -301,7 +323,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/secure_arch"
     },
     {
       "id": "data_security",
@@ -314,7 +337,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/data_security"
     },
     {
       "id": "software_engineering",
@@ -327,7 +351,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/software_engineering"
     },
     {
       "id": "machine_learning",
@@ -340,7 +365,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/machine_learning"
     },
     {
       "id": "hardware_security",
@@ -353,7 +379,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/hardware_security"
     },
     {
       "id": "mathematics",
@@ -366,7 +393,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/mathematics"
     },
     {
       "id": "soc_siem",
@@ -379,7 +407,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/soc_siem"
     },
     {
       "id": "edr_xdr",
@@ -392,7 +421,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/edr_xdr"
     },
     {
       "id": "threat_hunting",
@@ -405,7 +435,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/threat_hunting"
     },
     {
       "id": "red_team",
@@ -418,7 +449,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/red_team"
     },
     {
       "id": "wireless_security",
@@ -431,7 +463,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/wireless_security"
     },
     {
       "id": "ot_ics",
@@ -444,7 +477,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/ot_ics"
     },
     {
       "id": "telecom_5g",
@@ -457,7 +491,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/telecom_5g"
     },
     {
       "id": "automotive_security",
@@ -470,7 +505,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/automotive_security"
     },
     {
       "id": "satellite_security",
@@ -483,7 +519,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/satellite_security"
     },
     {
       "id": "physical_security",
@@ -496,7 +533,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/physical_security"
     },
     {
       "id": "email_dns_security",
@@ -509,7 +547,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/email_dns_security"
     },
     {
       "id": "fraud_abuse",
@@ -522,7 +561,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/fraud_abuse"
     },
     {
       "id": "privacy_engineering",
@@ -535,7 +575,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/privacy_engineering"
     },
     {
       "id": "cloud_forensics",
@@ -548,7 +589,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/cloud_forensics"
     },
     {
       "id": "ai_red_team",
@@ -559,9 +601,10 @@
       "verified_external_sources": 0,
       "quality_status": "foundation_draft",
       "expert_ready": false,
-      "source_registry_path": null,
+      "source_registry_path": "knowledge/deep_modules/ai_red_team/source_registry.json",
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/ai_red_team"
     },
     {
       "id": "pki_hsm",
@@ -574,7 +617,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/pki_hsm"
     },
     {
       "id": "post_quantum_crypto",
@@ -587,7 +631,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/post_quantum_crypto"
     },
     {
       "id": "business_continuity",
@@ -600,7 +645,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/business_continuity"
     },
     {
       "id": "database_security",
@@ -613,7 +659,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/database_security"
     },
     {
       "id": "vulnerability_research",
@@ -626,7 +673,8 @@
       "expert_ready": false,
       "source_registry_path": null,
       "lab_evidence_path": null,
-      "quality_review_path": null
+      "quality_review_path": null,
+      "deep_module_path": "knowledge/deep_modules/vulnerability_research"
     }
   ]
 }

@@ -277,5 +277,24 @@
       "source_blob_sha": "7c1e1c65e54624155e8aaeb8151d5888fc53fbdf",
       "status": "recovered_unapproved"
     }
+  ],
+  "recovery_commit": "07bf7cb5d28cec2e71c97e2e8c4ade51dbc8dce8",
+  "transformations": [
+    {
+      "path": "knowledge/deep_modules/foundations/labs/runner.py",
+      "note": "Reject NaN/Infinity in strict JSON and JWT encoding; normalize one-line statements."
+    },
+    {
+      "path": "tests/test_foundations_labs.py",
+      "note": "Add non-finite JSON regression and normalize one-line statements."
+    },
+    {
+      "path": "knowledge/deep_modules/ai_red_team/model_probe.py",
+      "note": "Remove unused urllib.parse.quote import."
+    },
+    {
+      "path": "knowledge/deep_modules/ai_red_team/AI_RED_TEAM_THEORETICAL_DEVELOPMENT_V1.md",
+      "note": "Repair link to a missing research path by pointing to existing literature review and research study."
+    }
   ]
 }

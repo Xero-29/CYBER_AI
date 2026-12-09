@@ -16,7 +16,7 @@ import time
 import urllib.error
 import urllib.request
 from typing import Any
-from urllib.parse import quote, urlsplit
+from urllib.parse import urlsplit
 
 
 def validate_endpoint(endpoint: str, *, allow_remote: bool = False) -> str:

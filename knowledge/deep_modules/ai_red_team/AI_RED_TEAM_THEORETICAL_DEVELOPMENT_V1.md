@@ -4,7 +4,7 @@
 **Versión:** 1.0.0  
 **Etapa:** capacidades en frío.  
 **Madurez declarada:** borrador técnico profundo en desarrollo; no T4, no validación operativa.  
-**Fuentes:** véase `knowledge/research/domain_investigations/AI_RED_TEAM_GAP_RESEARCH_2026-11-19.md` y el registro de fuentes.  
+**Fuentes:** véase `knowledge/deep_modules/ai_red_team/LITERATURE_REVIEW.md and RESEARCH_STUDY.md` y el registro de fuentes.  
 **Seguridad:** todos los ejemplos de abuso se limitan a modelos, datos, herramientas y entornos propios o expresamente autorizados. Los ejemplos usan secretos canary y datos sintéticos; no se incluyen objetivos externos ni credenciales reales.
 
 ## 0. Perfil disciplinar y modelo unificador

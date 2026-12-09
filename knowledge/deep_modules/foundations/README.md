@@ -169,3 +169,10 @@ No se declaran fuentes verificadas por la mera inclusión de nombres o enlaces. 
 ## Madurez
 
 `draft_structured_not_expert_validated` — este documento organiza el trabajo de profundización; no acredita dominio experto, exactitud de todos los procedimientos ni validación operacional.
+
+
+## Artefactos recuperados de la línea histórica
+
+Material complementario aún no aprobado: [desarrollo profundo](FOUNDATIONS_DEEP_DEVELOPMENT_V1.md), [auditoría de subtemas y capas](FOUNDATIONS_SUBTOPIC_AUDIT_V2.md), [mapa de cobertura](FOUNDATIONS_LAYER_COVERAGE_MAP_2026-11-20.md), [remediación](FOUNDATIONS_REMEDIATION_UPDATE_2026-11-20.md), [laboratorios sintéticos](labs/README.md) y [registro de fuentes](source_registry.json).
+
+Corte histórico 2026-11-20: 102 subtemas; 1.224 verificaciones de capa; 408 de capacidad; 3 subtemas con desarrollo documental ampliado; 36 capas y 12 capacidades en progreso; cero aprobadas; T0/O0. Requiere revalidación sobre el HEAD institucional actual.

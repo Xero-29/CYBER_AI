@@ -1,6 +1,10 @@
 """Deterministic synthetic Foundations labs; no production systems are touched."""
 from __future__ import annotations
-import base64, hashlib, hmac, json, random
+import base64
+import hashlib
+import hmac
+import json
+import random
 from collections import defaultdict
 from typing import Any
 
@@ -8,36 +12,55 @@ def lab01_authorization() -> dict[str, Any]:
     policy={"version":1,"grants":{("analyst","case-1","read")}}
     cache={}
     def evaluate(role, resource, action):
-        key=(role,resource,action); cached=cache.get(key)
-        if cached and cached[0]==policy["version"]: return cached[1]
-        decision=key in policy["grants"]; cache[key]=(policy["version"],decision); return decision
+        key = (role, resource, action)
+        cached = cache.get(key)
+        if cached and cached[0] == policy["version"]:
+            return cached[1]
+        decision = key in policy["grants"]
+        cache[key] = (policy["version"], decision)
+        return decision
     before=evaluate("analyst","case-1","read")
-    policy["grants"].remove(("analyst","case-1","read")); policy["version"]+=1
+    policy["grants"].remove(("analyst", "case-1", "read"))
+    policy["version"] += 1
     after=evaluate("analyst","case-1","read")
     return {"initial_allow":before,"revoked_access_denied":not after,
             "unknown_action_denied":not evaluate("analyst","case-1","export"),
             "policy_version":policy["version"],"checks":3}
 
 def _pair_metrics(predicted, truth):
-    tp=len(predicted&truth); fp=len(predicted-truth); fn=len(truth-predicted)
-    precision=tp/(tp+fp) if tp+fp else 1.0; recall=tp/(tp+fn) if tp+fn else 1.0
+    tp = len(predicted & truth)
+    fp = len(predicted - truth)
+    fn = len(truth - predicted)
+    precision = tp / (tp + fp) if tp + fp else 1.0
+    recall = tp / (tp + fn) if tp + fn else 1.0
     f1=2*precision*recall/(precision+recall) if precision+recall else 0.0
     return {"precision":round(precision,4),"recall":round(recall,4),"f1":round(f1,4),"tp":tp,"fp":fp,"fn":fn}
 
 def lab02_asset_reconciliation(seed=20261119):
-    rng=random.Random(seed); records=[]; count=250
+    rng = random.Random(seed)
+    records = []
+    count = 250
     for asset in range(count):
         host=f"host-{asset:04d}"
-        if asset%25 in (0,1): host=f"clone-{asset//25:02d}"
+        if asset % 25 in (0, 1):
+            host = f"clone-{asset // 25:02d}"
         for source in ("cloud","edr"):
             records.append({"asset":asset,"hostname":host,"resource_id":f"cloud://region/resource/{asset:04d}","source":source})
-    rng.shuffle(records); truth=set(); by_asset=defaultdict(list); by_host=defaultdict(list); by_resource=defaultdict(list)
+    rng.shuffle(records)
+    truth = set()
+    by_asset = defaultdict(list)
+    by_host = defaultdict(list)
+    by_resource = defaultdict(list)
     for i,r in enumerate(records):
-        by_asset[r["asset"]].append(i); by_host[r["hostname"]].append(i); by_resource[r["resource_id"]].append(i)
-    for ids in by_asset.values(): truth.add(tuple(sorted(ids)))
+        by_asset[r["asset"]].append(i)
+        by_host[r["hostname"]].append(i)
+        by_resource[r["resource_id"]].append(i)
+    for ids in by_asset.values():
+        truth.add(tuple(sorted(ids)))
     def pairs(groups):
         return {tuple(sorted((ids[i],ids[j]))) for ids in groups.values() for i in range(len(ids)) for j in range(i+1,len(ids))}
-    host=_pair_metrics(pairs(by_host),truth); stable=_pair_metrics(pairs(by_resource),truth)
+    host = _pair_metrics(pairs(by_host), truth)
+    stable = _pair_metrics(pairs(by_resource), truth)
     return {"seed":seed,"assets":count,"records":len(records),"hostname_baseline":host,
             "stable_resource_id":stable,"false_merge_reduction":host["fp"]-stable["fp"]}
 
@@ -72,7 +95,14 @@ def _strict_json_object(raw: bytes) -> dict[str, Any]:
                 raise ValueError("duplicate JSON member")
             result[key] = value
         return result
-    value = json.loads(raw.decode("utf-8"), object_pairs_hook=reject_duplicates)
+    def reject_constant(value):
+        raise ValueError(f"non-finite JSON constant: {value}")
+
+    value = json.loads(
+        raw.decode("utf-8"),
+        object_pairs_hook=reject_duplicates,
+        parse_constant=reject_constant,
+    )
     if not isinstance(value, dict):
         raise ValueError("JWT segment must be a JSON object")
     return value
@@ -82,7 +112,9 @@ def encode_hs256_jwt(claims: dict[str, Any], key: bytes) -> str:
     if len(key) < 32:
         raise ValueError("HS256 test key must contain at least 256 bits")
     header = {"alg": "HS256", "typ": "JWT"}
-    signing_input = f"{_b64url(json.dumps(header, separators=(',', ':'), sort_keys=True).encode())}.{_b64url(json.dumps(claims, separators=(',', ':'), sort_keys=True).encode())}"
+    header_json = json.dumps(header, separators=(",", ":"), sort_keys=True, allow_nan=False).encode()
+    claims_json = json.dumps(claims, separators=(",", ":"), sort_keys=True, allow_nan=False).encode()
+    signing_input = f"{_b64url(header_json)}.{_b64url(claims_json)}"
     signature = hmac.new(key, signing_input.encode("ascii"), hashlib.sha256).digest()
     return f"{signing_input}.{_b64url(signature)}"
 
@@ -159,7 +191,8 @@ def lab04_identity():
         "limitations": "Faithful HS256 JWS verification prototype using Python stdlib; strict unpadded base64url, duplicate JSON rejection and exact header allowlist; no JWKS rotation, asymmetric algs, OIDC discovery, nonce/state flow, TLS, IdP or OAuth server integration."}
 
 def lab05_crypto_integrity():
-    old=b"synthetic-lab-key-v1-not-for-production"; new=b"synthetic-lab-key-v2-not-for-production"
+    old = b"synthetic-lab-key-v1-not-for-production"
+    new = b"synthetic-lab-key-v2-not-for-production"
     msg=b"synthetic evidence record: case-0001"
     tag=hmac.new(old,msg,hashlib.sha256).digest()
     valid=hmac.compare_digest(tag,hmac.new(old,msg,hashlib.sha256).digest())
@@ -392,4 +425,5 @@ def run_all():
     return {"schema_version":"1.0.0","seed":20261119,"synthetic_only":True,
             "checks":checks,"all_checks_passed":all(checks.values()),"labs":labs}
 
-if __name__=="__main__": print(json.dumps(run_all(),indent=2,sort_keys=True))
+if __name__ == "__main__":
+    print(json.dumps(run_all(), indent=2, sort_keys=True))

@@ -1,0 +1,426 @@
+{
+  "schema_version": "1.0.0",
+  "policy": "Los registros verificados se limitarán a documentos oficiales inspeccionados en la revisión editorial. Los candidatos requieren comprobación documental antes de usarse como evidencia. Los estados de revisión son específicos al alcance y fecha registrados; metadatos/changelog no equivalen a lectura integral ni validación de implementación. Los avisos de errata de FIPS 203 y FIPS 204 se registran por separado y con fecha del emisor; no inferir que FIPS 205 tenga el mismo aviso.",
+  "last_updated": "2026-11-19",
+  "sources": [
+    {
+      "id": "BIGDIA-PROMPT-INJECTION-SOK-2026",
+      "title": "A Systematic Survey of Prompt Injection Attacks and Defenses in LLM-Integrated Applications and Agentic Systems",
+      "publisher": "IEEE BigDIA",
+      "type": "peer_reviewed_conference_survey",
+      "url": "https://doi.org/10.1109/BigDIA71496.2026.11684636",
+      "version": "BigDIA 2026",
+      "published": "2026-08",
+      "verification_status": "metadata_and_abstract_reviewed",
+      "verified_scope": "SoK sobre procedencia, flujo de información, ataques de prompt injection y evaluación en aplicaciones/agents según abstract.",
+      "domains": [
+        "ai_red_team",
+        "ai_security"
+      ],
+      "review_date": "2026-11-19",
+      "review_note": "Abstract y metadatos consultados; texto completo pendiente."
+    },
+    {
+      "id": "CAPEC-3.9",
+      "title": "Common Attack Pattern Enumeration and Classification",
+      "publisher": "MITRE",
+      "version": "3.9",
+      "url": "https://capec.mitre.org/data/",
+      "domains": [
+        "red_team",
+        "appsec",
+        "vulnerability_research",
+        "threat_intel",
+        "fraud_abuse"
+      ],
+      "verification_status": "official_catalog_version_page_reviewed",
+      "review_note": "Catalog of attack patterns; fix version and map carefully to CWE/ATT&CK/OWASP."
+    },
+    {
+      "id": "DUARTE-PROMPT-INJECTION-REVIEW-2026",
+      "title": "A Systematic Review of Prompt Injection Attacks on Large Language Models: Trends, Taxonomy, Evaluation, Defenses, and Opportunities",
+      "publisher": "IEEE Access",
+      "type": "peer_reviewed_systematic_review",
+      "url": "https://doi.org/10.1109/ACCESS.2026.3656849",
+      "version": "Volume 14, pages 12875–12899",
+      "published": "2026-01-21",
+      "verification_status": "metadata_and_abstract_reviewed",
+      "verified_scope": "Revisión de técnicas, contextos, benchmarks y mitigaciones de prompt injection según abstract y metadatos IEEE.",
+      "domains": [
+        "ai_red_team",
+        "ai_security"
+      ],
+      "review_date": "2026-11-19",
+      "review_note": "Abstract y metadatos consultados; texto completo, protocolo y calidad de síntesis pendientes."
+    },
+    {
+      "id": "GENG-PROMPT-INJECTION-SURVEY-2026",
+      "title": "Prompt Injection Attacks on Large Language Models: A Survey of Attack Methods, Root Causes, and Defense Strategies",
+      "publisher": "Computers, Materials & Continua",
+      "type": "peer_reviewed_systematic_review",
+      "url": "https://doi.org/10.32604/cmc.2025.074081",
+      "version": "87(1), Article 4",
+      "published": "2026-02-10",
+      "verification_status": "metadata_and_abstract_reviewed",
+      "verified_scope": "Revisión sistemática de literatura sobre prompt injection; abstract declara 128 estudios de 2022–2025 y método basado en Kitchenham.",
+      "domains": [
+        "ai_red_team",
+        "ai_security"
+      ],
+      "review_date": "2026-11-19",
+      "review_note": "Abstract/metadatos consultados. Método, corpus, criterios, evaluación de calidad y cifras deben verificarse en texto completo."
+    },
+    {
+      "id": "MITRE-ATLAS-LIVE-2026-11-19",
+      "title": "MITRE ATLAS",
+      "publisher": "MITRE",
+      "type": "living_adversary_knowledge_base",
+      "url": "https://atlas.mitre.org/",
+      "version": "Snapshot web consultado 2026-11-19; dataset STIX versionado pendiente",
+      "verification_status": "official_live_knowledge_base_page_reviewed",
+      "verified_scope": "Taxonomía viva de tácticas y técnicas contra sistemas predictivos, generativos y agénticos; incluye mitigaciones y casos.",
+      "domains": [
+        "ai_red_team",
+        "ai_security"
+      ],
+      "review_date": "2026-11-19",
+      "review_note": "Página oficial inspeccionada. No se ha descargado ni revisado cada objeto STIX; congelar versión/hash antes de análisis reproducible."
+    },
+    {
+      "id": "MITRE-ATTACK-20.1",
+      "title": "MITRE ATT&CK version history and v20.1 release",
+      "publisher": "MITRE",
+      "type": "official_version_reference",
+      "url": "https://attack.mitre.org/resources/versions/",
+      "version": "20.1",
+      "published": "2026-10-13",
+      "verification_status": "official_version_history_reviewed",
+      "verified_scope": "La página de versiones identifica v20.1 como versión vigente desde 13-oct-2026 al corte de esta ampliación.",
+      "domains": [
+        "threat_intel",
+        "soc_siem",
+        "threat_hunting",
+        "red_team",
+        "ot_ics",
+        "malware"
+      ],
+      "review_note": "Importación STIX, changelog y análisis de cambios pendientes."
+    },
+    {
+      "id": "MITRE-ATTACK-KB",
+      "title": "MITRE ATT&CK Knowledge Base",
+      "publisher": "MITRE",
+      "type": "official_knowledge_base",
+      "url": "https://attack.mitre.org/",
+      "version": "Continuously versioned",
+      "verification_status": "official_framework_page_reviewed",
+      "verified_scope": "Tácticas y técnicas adversarias basadas en observaciones del mundo real.",
+      "domains": [
+        "threat_intel",
+        "threat_hunting",
+        "red_team",
+        "ai_red_team",
+        "soc_siem",
+        "edr_xdr"
+      ],
+      "review_note": "Página oficial y estructura general inspeccionadas; los datos STIX deben versionarse para análisis reproducible."
+    },
+    {
+      "id": "MITRE-ATTACK-OCT-2026-v20",
+      "title": "MITRE ATT&CK October 2026 release notes",
+      "publisher": "MITRE",
+      "type": "official_release_notes",
+      "url": "https://attack.mitre.org/resources/updates/updates-october-2026/",
+      "version": "v20 / v20.1",
+      "published": "2026-10-13",
+      "verification_status": "official_release_notes_reviewed",
+      "verified_scope": "Cambios de octubre 2026 para Enterprise, Mobile e ICS; nuevas técnicas, estrategias de detección y campañas.",
+      "domains": [
+        "threat_intel",
+        "soc_siem",
+        "ics_security",
+        "ai_red_team"
+      ],
+      "sections_reviewed": [
+        "Official October 2026 release page and current version history"
+      ],
+      "review_date": "2026-11-19",
+      "review_note": "Release notes y resumen del changelog revisados; no se ha revisado cada objeto STIX ni se presume que todas las técnicas apliquen a Foundations."
+    },
+    {
+      "id": "NIST-AI-100-2-E2025",
+      "title": "Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations",
+      "publisher": "NIST",
+      "version": "AI 100-2 E2025",
+      "published": "2025-03-24",
+      "url": "https://doi.org/10.6028/NIST.AI.100-2e2025",
+      "domains": [
+        "machine_learning",
+        "ai_security",
+        "ai_red_team",
+        "mathematics"
+      ],
+      "verification_status": "official_final_publication_metadata_and_abstract_reviewed",
+      "review_note": "Supersedes E2023 as newer taxonomy; includes predictive and generative AI attacks and mitigations."
+    },
+    {
+      "id": "NIST-AI-600-1",
+      "title": "Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
+      "publisher": "National Institute of Standards and Technology",
+      "type": "official_risk_management_profile",
+      "url": "https://doi.org/10.6028/NIST.AI.600-1",
+      "version": "NIST AI 600-1",
+      "published": "2024-07-26",
+      "verification_status": "official_metadata_and_abstract_reviewed",
+      "verified_scope": "Perfil transversal del AI RMF para riesgos de IA generativa a lo largo del ciclo de vida.",
+      "domains": [
+        "ai_red_team",
+        "ai_security"
+      ],
+      "review_date": "2026-11-19",
+      "review_note": "Página oficial NIST, abstract y metadatos inspeccionados. PDF completo pendiente de lectura; no implica evaluación de eficacia de controles."
+    },
+    {
+      "id": "NIST-AI-RMF",
+      "title": "AI Risk Management Framework",
+      "publisher": "NIST",
+      "version": "1.0",
+      "published": "2023-01-26",
+      "url": "https://doi.org/10.6028/NIST.AI.100-1",
+      "domains": [
+        "ai_security",
+        "machine_learning",
+        "governance",
+        "fraud_abuse"
+      ],
+      "verification_status": "official_publication_reference_registered",
+      "review_note": "Revisar el documento completo, edición, erratas, licencia y alcance antes de usar como evidencia específica."
+    },
+    {
+      "id": "NIST-PRIVACY-FRAMEWORK-1.1-IPD",
+      "title": "NIST Privacy Framework 1.1 — Initial Public Draft (CSWP 40 IPD)",
+      "publisher": "National Institute of Standards and Technology",
+      "type": "official_initial_public_draft",
+      "url": "https://doi.org/10.6028/NIST.CSWP.40.ipd",
+      "version": "CSWP 40 IPD",
+      "published": "2025-04-14",
+      "verification_status": "selected_sections_reviewed",
+      "verified_scope": "PDF oficial de 51 páginas; consulta dirigida de Executive Summary, secciones 1.2.1 Cybersecurity and Privacy Risk Management, 1.2.2 AI and Privacy Risk Management, 1.2.3 Privacy Risk Assessment, Core y Appendix D. No lectura integral de todas las secciones.",
+      "domains": [
+        "foundations",
+        "privacy_engineering",
+        "ai_security"
+      ],
+      "review_date": "2026-11-19",
+      "sections_reviewed": [
+        "Páginas 1–2: propósito y estado IPD; páginas 5–8: relación riesgo cibernético/privacidad, privacidad e IA y evaluación de riesgo; Appendix A: Core; Appendix D: prácticas de gestión de riesgo."
+      ],
+      "review_note": "La propia página NIST presenta PF 1.1 como IPD; no tratar como versión final ni como norma legal. El texto indica que el riesgo de privacidad puede surgir sin incidentes de ciberseguridad y describe problemas para individuos por acciones de datos a lo largo del ciclo de vida. La lectura fue dirigida, no integral."
+    },
+    {
+      "id": "NIST-SP800-115",
+      "title": "Technical Guide to Information Security Testing and Assessment",
+      "publisher": "NIST",
+      "version": "SP 800-115",
+      "published": "2008-09-30",
+      "url": "https://doi.org/10.6028/NIST.SP.800-115",
+      "domains": [
+        "red_team",
+        "vulnerability_research",
+        "appsec"
+      ],
+      "verification_status": "official_final_metadata_and_abstract_reviewed",
+      "review_note": "Older overview of test planning and techniques; not a comprehensive modern assessment program."
+    },
+    {
+      "id": "NIST-SP800-218A",
+      "title": "SSDF Community Profile for Generative AI and Foundation Models",
+      "publisher": "NIST",
+      "version": "SP 800-218A",
+      "published": null,
+      "url": "https://csrc.nist.gov/Projects/ssdf",
+      "domains": [
+        "devsecops",
+        "ai_security",
+        "machine_learning"
+      ],
+      "verification_status": "official_project_page_reviewed",
+      "review_note": "Revisar el documento completo, edición, erratas, licencia y alcance antes de usar como evidencia específica."
+    },
+    {
+      "id": "OWASP-AGENTIC-TOP10-2026",
+      "title": "OWASP Top 10 for Agentic Applications 2026",
+      "publisher": "OWASP GenAI Security Project",
+      "type": "community_agentic_security_guidance",
+      "url": "https://genai.owasp.org/top-10-for-agentic-applications-2026/",
+      "version": "2026",
+      "published": "2025-12-09",
+      "verification_status": "official_resource_page_reviewed",
+      "verified_scope": "Riesgos de sistemas autónomos/agénticos y guía práctica para identificar y reducirlos.",
+      "domains": [
+        "ai_red_team",
+        "ai_security"
+      ],
+      "review_date": "2026-11-24",
+      "review_note": "Página oficial consultada el 2026-11-24; se inspeccionó el índice ASI01–ASI10. La lectura integral de cada entrada, mitigación y referencia sigue pendiente."
+    },
+    {
+      "id": "OWASP-GENAI-LLM-TOP10-2026",
+      "title": "OWASP GenAI LLM Top 10 2026",
+      "publisher": "OWASP GenAI Security Project",
+      "type": "community_security_risk_guidance",
+      "url": "https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/",
+      "version": "2026",
+      "published": "2026-08-03",
+      "verification_status": "official_publication_page_reviewed",
+      "verified_scope": "Guía comunitaria de riesgos críticos de aplicaciones LLM; mapea a NIST, MITRE ATLAS, CWE y riesgos de agentes.",
+      "domains": [
+        "ai_red_team",
+        "ai_security",
+        "appsec"
+      ],
+      "review_date": "2026-11-19",
+      "review_note": "Página oficial de publicación revisada. Las diez entradas canónicas, referencias y mappings requieren lectura individual; no es certificación ni benchmark."
+    },
+    {
+      "id": "OWASP-LLM-TOP10",
+      "title": "OWASP Top 10 for LLM Applications",
+      "publisher": "OWASP",
+      "version": "2025 project material",
+      "published": "2025",
+      "url": "https://owasp.org/projects/top-10-for-large-language-model-applications",
+      "domains": [
+        "ai_security",
+        "ai_red_team",
+        "machine_learning"
+      ],
+      "verification_status": "official_risk_descriptions_reviewed",
+      "review_note": "Revisar el documento completo, edición, erratas, licencia y alcance antes de usar como evidencia específica."
+    },
+    {
+      "id": "PROMPT-TO-API-CALL-INJECTION-2026",
+      "title": "Prompt-to-API-Call injection: Systematic attack generation and semantic defense in LLM agents",
+      "publisher": "Journal of Systems and Software / Elsevier",
+      "type": "peer_reviewed_journal_preprint_online",
+      "url": "https://doi.org/10.1016/j.jss.2026.113164",
+      "version": "Article 113164",
+      "published": "2026-10-27",
+      "verification_status": "metadata_and_abstract_reviewed",
+      "verified_scope": "Estudio sobre inyección hacia llamadas API, confused deputy, RBAC y generación sistemática de vectores según abstract.",
+      "domains": [
+        "ai_red_team",
+        "ai_security",
+        "api"
+      ],
+      "review_date": "2026-11-19",
+      "review_note": "Abstract y metadatos consultados; artículo completo, metodología, dataset y resultados deben revisarse antes de reutilizar cifras."
+    },
+    {
+      "id": "RESEARCH-AI-RED-TEAM",
+      "title": "MITRE ATLAS",
+      "publisher": "MITRE",
+      "type": "primary_or_authoritative_reference",
+      "url": "https://atlas.mitre.org/",
+      "version": "Consultar edición vigente en el emisor",
+      "published": "Ver registro del emisor",
+      "verification_status": "official_reference_catalogued_not_content_reviewed",
+      "verified_scope": "Referencia y URL localizadas en el sitio del emisor; texto íntegro pendiente de revisión.",
+      "domains": [
+        "ai_red_team"
+      ],
+      "review_note": "Referencia institucional localizada; no se declara lectura integral, vigencia exhaustiva ni verificación de cada requisito."
+    },
+    {
+      "id": "RESEARCH-AI-SECURITY",
+      "title": "NIST AI Risk Management Framework 1.0",
+      "publisher": "NIST",
+      "type": "primary_or_authoritative_reference",
+      "url": "https://doi.org/10.6028/NIST.AI.100-1",
+      "version": "Consultar edición vigente en el emisor",
+      "published": "Ver registro del emisor",
+      "verification_status": "official_reference_catalogued_not_content_reviewed",
+      "verified_scope": "Referencia y URL localizadas en el sitio del emisor; texto íntegro pendiente de revisión.",
+      "domains": [
+        "ai_security"
+      ],
+      "review_note": "Referencia institucional localizada; no se declara lectura integral, vigencia exhaustiva ni verificación de cada requisito."
+    },
+    {
+      "id": "RESEARCH-RED-TEAM",
+      "title": "NIST SP 800-115 Technical Guide to Information Security Testing",
+      "publisher": "NIST",
+      "type": "primary_or_authoritative_reference",
+      "url": "https://doi.org/10.6028/NIST.SP.800-115",
+      "version": "Consultar edición vigente en el emisor",
+      "published": "Ver registro del emisor",
+      "verification_status": "official_reference_catalogued_not_content_reviewed",
+      "verified_scope": "Referencia y URL localizadas en el sitio del emisor; texto íntegro pendiente de revisión.",
+      "domains": [
+        "red_team"
+      ],
+      "review_note": "Referencia institucional localizada; no se declara lectura integral, vigencia exhaustiva ni verificación de cada requisito."
+    },
+    {
+      "id": "TANG-LLM-AGENT-SECURITY-SURVEY-2026",
+      "title": "Security of LLM-based agents regarding attacks, defenses, and applications: A comprehensive survey",
+      "publisher": "Information Fusion / Elsevier",
+      "type": "peer_reviewed_survey",
+      "url": "https://www.sciencedirect.com/science/article/pii/S1566253525010036",
+      "version": "Volume 127, Part C, Article 103941",
+      "published": "2026-03",
+      "verification_status": "metadata_and_abstract_reviewed",
+      "verified_scope": "Taxonomía de ataques/defensas de agentes LLM y criterios de evaluación según abstract editorial.",
+      "domains": [
+        "ai_red_team",
+        "ai_security"
+      ],
+      "review_date": "2026-11-19",
+      "review_note": "Metadatos y abstract consultados; el acceso al texto completo falló en esta revisión. No declarar full_text_reviewed."
+    },
+    {
+      "id": "OWASP-LLM-TOP10-2026",
+      "title": "OWASP Top 10 for LLM Applications 2026",
+      "publisher": "OWASP GenAI Security Project",
+      "version": "2026",
+      "published": "2026-10",
+      "url": "https://genai.owasp.org/top-10-for-llm-applications-2026/",
+      "domains": [
+        "ai_red_team",
+        "ai_security",
+        "machine_learning"
+      ],
+      "verification_status": "official_project_page_reviewed",
+      "review_note": "Página oficial y taxonomía 2026 consultadas el 2026-11-24. No equivale a lectura integral de cada riesgo ni a respaldo automático de afirmaciones."
+    },
+    {
+      "id": "OWASP-GENAI-REDTEAM-GUIDE",
+      "title": "GenAI Red Teaming Guide",
+      "publisher": "OWASP GenAI Security Project",
+      "version": "2025-01-22",
+      "published": "2025-01-22",
+      "url": "https://genai.owasp.org/resource/genai-red-teaming-guide/",
+      "domains": [
+        "ai_red_team",
+        "ai_security"
+      ],
+      "verification_status": "official_methodology_page_reviewed",
+      "review_note": "Página oficial del recurso consultada el 2026-11-24. Manual completo, licencia y claims específicos pendientes de lectura."
+    },
+    {
+      "id": "NIST-AI-200-3-ARIA",
+      "title": "ARIA Evaluation Planning Manual: Elements of ARIA-Style AI Evaluations",
+      "publisher": "NIST",
+      "version": "NIST AI 200-3",
+      "published": "2026-09-18",
+      "url": "https://doi.org/10.6028/NIST.AI.200-3",
+      "domains": [
+        "ai_red_team",
+        "ai_security",
+        "machine_learning",
+        "governance"
+      ],
+      "verification_status": "official_metadata_and_abstract_reviewed",
+      "review_note": "Ficha oficial NIST consultada el 2026-11-24. La publicación describe evaluación con model testing, red teaming y user testing; lectura integral pendiente."
+    }
+  ]
+}
