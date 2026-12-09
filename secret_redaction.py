@@ -9,7 +9,11 @@ SECRET_FIELD = re.compile(
     r"cookie|set[_-]?cookie|setcookie|session[_-]?(?:id|token|key)|"
     r"session(?:id|token|key)|hmac[_-]?key|hmackey|signing[_-]?key|signingkey|"
     r"encryption[_-]?key|encryptionkey|signature|sig|"
-    r"aws[_-]?access[_-]?key[_-]?id|awsaccesskeyid|access[_-]?key[_-]?id|accesskeyid|"
+    r"aws[_-]?secret[_-]?access[_-]?key|awssecretaccesskey|aws[_-]?session[_-]?token|awssessiontoken|"
+    r"azure[_-]?client[_-]?secret|azureclientsecret|azure[_-]?storage[_-]?account[_-]?key|"
+    r"stripe[_-]?secret[_-]?key|stripesecretkey|npm[_-]?token|npmtoken|pypi[_-]?token|pypitoken|"
+    r"docker[_-]?auth[_-]?config|dockerauthconfig|sendgrid[_-]?api[_-]?key|sendgridapikey|"
+    r"twilio[_-]?auth[_-]?token|twilioauthtoken|aws[_-]?access[_-]?key[_-]?id|awsaccesskeyid|access[_-]?key[_-]?id|accesskeyid|"
     r"x[_-]?amz[_-]?(?:signature|credential|security[_-]?token)|"
     r"x[_-]?goog[_-]?(?:signature|credential|security[_-]?token))$",
     re.IGNORECASE,
@@ -19,6 +23,9 @@ SECRET_ASSIGNMENT = re.compile(
     r'''(?i)(["']?(?:api[_-]?key|access[_-]?key|access[_-]?token|refresh[_-]?token|token|password|'''
     r'''passwd|secret|client[_-]?secret|authorization|credential|private[_-]?key|cookie|'''
     r'''set[_-]?cookie|session[_-]?(?:id|token|key)|hmac[_-]?key|signing[_-]?key|encryption[_-]?key|signature|\bsig\b|'''
+    r'''aws[_-]?secret[_-]?access[_-]?key|aws[_-]?session[_-]?token|azure[_-]?client[_-]?secret|'''
+    r'''azure[_-]?storage[_-]?account[_-]?key|stripe[_-]?secret[_-]?key|npm[_-]?token|pypi[_-]?token|'''
+    r'''docker[_-]?auth[_-]?config|sendgrid[_-]?api[_-]?key|twilio[_-]?auth[_-]?token|'''
     r'''aws[_-]?access[_-]?key[_-]?id|access[_-]?key[_-]?id|'''
     r'''x[_-]?amz[_-]?(?:signature|credential|security[_-]?token)|'''
     r'''x[_-]?goog[_-]?(?:signature|credential|security[_-]?token))'''
