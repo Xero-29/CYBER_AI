@@ -13,6 +13,16 @@ from sandbox_runner import SANDBOX_TOOLS
 
 
 class SandboxRunnerTests(unittest.TestCase):
+
+    def test_pytest_tool_is_rejected_outside_container_sandbox(self):
+        with patch.dict("os.environ", {"CYBER_AI_SANDBOX_EXECUTION": "0"}):
+            with self.assertRaises(ToolExecutionError):
+                tool_adapters.run_local_tool("pytest", "tests/test_safe_io.py")
+
+    def test_pytest_is_registered_as_container_only_tool(self):
+        self.assertIn("pytest", SANDBOX_TOOLS)
+        self.assertTrue(tool_adapters.TOOL_SPECS["pytest"]["requires_container_sandbox"])
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)

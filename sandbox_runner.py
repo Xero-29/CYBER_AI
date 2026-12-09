@@ -24,7 +24,7 @@ from tool_allowlist import (
 )
 
 DEFAULT_IMAGE = "cyber-ai-tool-sandbox:local"
-SANDBOX_TOOLS = frozenset({"ruff", "bandit"})
+SANDBOX_TOOLS = frozenset({"ruff", "pytest", "bandit"})
 MAX_DOCKER_OUTPUT = 2_000_000
 MAX_INSPECT_OUTPUT = 4096
 
@@ -177,6 +177,7 @@ def build_docker_command(
         "--env", "CYBER_AI_TOOL_ALLOWLIST_PATH=/evidence/tool-allowlist.json",
         "--env", "CYBER_AI_TOOL_ALLOWLIST_HMAC_KEY",
         "--env", "CYBER_AI_TOOL_ALLOWLIST_REQUIRED=1",
+        "--env", "CYBER_AI_SANDBOX_EXECUTION=1",
         "--env", "HOME=/tmp",
         "--env", "RUFF_NO_CACHE=1",
         image,

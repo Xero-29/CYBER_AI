@@ -36,6 +36,15 @@ TOOL_SPECS = {
     "semgrep": {"binary": "semgrep", "network": False, "timeout": 180, "version_args": ["--version"]},
     "bandit": {"binary": "bandit", "network": False, "timeout": 180, "version_args": ["--version"]},
     "ruff": {"binary": "ruff", "network": False, "timeout": 120, "version_args": ["--version"]},
+    "pytest": {
+        "binary": "pytest",
+        "network": False,
+        "offline_only": True,
+        "requires_container_sandbox": True,
+        "timeout": 180,
+        "accepted_exit_codes": [0],
+        "version_args": ["--version"],
+    },
     "syft": {"binary": "syft", "network": False, "timeout": 180, "version_args": ["version"]},
     "trivy": {"binary": "trivy", "network": False, "timeout": 240, "version_args": ["--version"]},
     "pip_audit": {"binary": "pip-audit", "network": True, "timeout": 180},
@@ -139,6 +148,19 @@ def _build_command(tool_id, binary, target, config_path=None, plugin=None):
         return [binary, "-r", str(target), "-f", "json", "-q"]
     if tool_id == "ruff":
         return [binary, "check", "--no-cache", "--output-format=json", str(target)]
+    if tool_id == "pytest":
+        if not target.is_file() or target.suffix != ".py" or not target.name.startswith("test_"):
+            raise ToolExecutionError("pytest solo admite un archivo tests/test_*.py dentro del sandbox.")
+        return [
+            binary,
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            "--disable-warnings",
+            "--maxfail=1",
+            "--tb=short",
+            str(target),
+        ]
     if tool_id == "syft":
         return [binary, "scan", "dir:" + str(target), "-o", "json"]
     if tool_id == "trivy":
@@ -443,6 +465,8 @@ def run_local_tool(tool_id, target, *, config_path=None, plugin=None, timeout=No
             "Windows necesita un backend Job Objects validado."
         )
     spec = TOOL_SPECS[tool_id]
+    if spec.get("requires_container_sandbox") and os.environ.get("CYBER_AI_SANDBOX_EXECUTION") != "1":
+        raise ToolExecutionError("pytest solo puede ejecutarse dentro del sandbox Docker endurecido.")
     if spec.get("scoped_network"):
         if not allow_network:
             raise ToolExecutionError("Nmap requiere --authorized-network además de la allowlist CIDR.")

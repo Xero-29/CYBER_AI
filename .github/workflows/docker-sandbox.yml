@@ -105,6 +105,7 @@ jobs:
                   "docker": {"sha256": hash_executable(docker)["sha256"]},
                   "sandbox_image": {"sha256": sandbox_image_id},
                   "ruff": {"sha256": image_tool_sha256("ruff")},
+                  "pytest": {"sha256": image_tool_sha256("pytest")},
                   "bandit": {"sha256": image_tool_sha256("bandit")},
                   "yara": {"sha256": image_id},
                   "tshark": {"sha256": image_id},
@@ -145,6 +146,15 @@ jobs:
               --execute
           done
 
+      - name: Run pytest smoke inside hardened sandbox
+        run: |
+          python3 sandbox_runner.py \
+            --tool pytest \
+            --target tests/test_safe_io.py \
+            --image cyber-ai-tool-sandbox:ci \
+            --evidence-dir "$RUNNER_TEMP/cyber-ai-evidence" \
+            --timeout 180 \
+            --execute
       - name: Upload sandbox evidence
         if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
