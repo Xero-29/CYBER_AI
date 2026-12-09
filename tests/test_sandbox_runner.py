@@ -105,24 +105,27 @@ class SandboxRunnerTests(unittest.TestCase):
         }
         stdout = io.StringIO()
         stderr = io.StringIO()
-        with patch.object(sandbox_runner.shutil, "which", return_value="/usr/bin/docker"), \\
-             patch.object(
-                 sandbox_runner, "_prepare_runtime_allowlist",
-                 return_value=(
-                     "/usr/bin/docker", "a" * 64, "b" * 64, "c" * 64,
-                     {"schema_version": 1, "tools": {"ruff": {"sha256": "d" * 64}},
-                      "signature": "e" * 64},
-                 ),
-             ), \\
-             patch.object(sandbox_runner, "build_docker_command", return_value=command), \\
-             patch.object(
-                 sandbox_runner, "run_bounded_process", return_value=process_result
-             ), \\
-             patch.object(
-                 sandbox_runner, "hash_executable",
-                 return_value={"sha256": "a" * 64, "resolved_path": "/usr/bin/docker"},
-             ), \\
-             contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+        with (
+            patch.object(sandbox_runner.shutil, "which", return_value="/usr/bin/docker"),
+            patch.object(
+                sandbox_runner, "_prepare_runtime_allowlist",
+                return_value=(
+                    "/usr/bin/docker", "a" * 64, "b" * 64, "c" * 64,
+                    {"schema_version": 1, "tools": {"ruff": {"sha256": "d" * 64}},
+                     "signature": "e" * 64},
+                ),
+            ),
+            patch.object(sandbox_runner, "build_docker_command", return_value=command),
+            patch.object(
+                sandbox_runner, "run_bounded_process", return_value=process_result
+            ),
+            patch.object(
+                sandbox_runner, "hash_executable",
+                return_value={"sha256": "a" * 64, "resolved_path": "/usr/bin/docker"},
+            ),
+            contextlib.redirect_stdout(stdout),
+            contextlib.redirect_stderr(stderr),
+        ):
             result = sandbox_runner.main([
                 "--tool", "ruff", "--target", "sample.py", "--execute",
             ])
