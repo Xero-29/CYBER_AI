@@ -237,17 +237,18 @@ def register_active_model(
         hashes_match = hmac.compare_digest(
             previous_checkpoint["sha256"], previous["sha256"]
         )
-        if previous.get("dirty", False):
-            if hashes_match:
-                raise RecoveryCheckpointError(
-                    "No se puede sustituir el registro: existe una generación sin checkpoint confirmado."
-                )
-            # Un hash nuevo demuestra que el checkpoint se publicó después
-            # de marcar la generación como pendiente.
-        elif not hashes_match:
+        same_task = previous.get("task_id") == task_id
+        if previous.get("dirty", False) and hashes_match:
+            raise RecoveryCheckpointError(
+                "No se puede sustituir el registro: existe una generación sin checkpoint confirmado."
+            )
+        if not same_task and not previous.get("dirty", False) and not hashes_match:
             raise RecoveryCheckpointError(
                 "No se puede sustituir el registro: el checkpoint anterior no coincide."
             )
+        # Una misma tarea puede actualizar su checkpoint durante la generación.
+        # Para otra tarea, solo se permite reemplazar un registro limpio o uno
+        # dirty cuyo hash ya cambió tras una escritura confirmada.
         if previous_checkpoint["payload"]["metadata"].get("model") != model:
             raise RecoveryCheckpointError(
                 "No se puede sustituir el registro: el checkpoint anterior pertenece a otro modelo."
