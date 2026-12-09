@@ -14,6 +14,7 @@ from pathlib import Path
 from binary_integrity import BinaryIntegrityError, hash_executable
 from process_isolation import ProcessIsolationError, run_bounded_process
 from safe_io import SafeWriteError, atomic_write_text, ensure_private_directory
+from secret_redaction import redact_text
 from tool_adapters import TOOL_SPECS, ToolExecutionError, _confined_path, PROJECT_ROOT
 from tool_allowlist import (
     ToolAllowlistError,
