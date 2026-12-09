@@ -73,7 +73,7 @@ class SandboxRunnerTests(unittest.TestCase):
         self.assertNotIn("/var/run/docker.sock", joined)
 
     def test_only_tools_bundled_in_image_are_allowed(self):
-        self.assertEqual(SANDBOX_TOOLS, frozenset({"ruff", "bandit"}))
+        self.assertEqual(SANDBOX_TOOLS, frozenset({"ruff", "bandit", "pytest"}))
         for tool in ("semgrep", "syft", "trivy"):
             with self.subTest(tool=tool):
                 with self.assertRaises(ToolExecutionError):
@@ -88,7 +88,7 @@ class SandboxRunnerTests(unittest.TestCase):
             "python:3.12-slim-bookworm@sha256:0f086103b026048cc50cb5da25ec435c023c5241a83fc44daea593377abc61c4",
             content,
         )
-        self.assertEqual(SANDBOX_TOOLS, frozenset({"ruff", "bandit"}))
+        self.assertEqual(SANDBOX_TOOLS, frozenset({"ruff", "bandit", "pytest"}))
 
     def test_ci_allowlist_enrolls_the_exact_sandbox_image(self):
         workflow = Path(sandbox_runner.__file__).parent / ".github" / "workflows" / "docker-sandbox.yml"
