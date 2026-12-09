@@ -200,3 +200,36 @@ PR #31 continúa abierto, draft y sin fusionar. HEAD validado en esta pasada: `4
 
 Esta primera pasada corrige y valida fallos de aislamiento, recuperación y redacción. **No cierra la auditoría integral**. Continúan pendientes la revisión profunda de backup/restauración y SQLite, allowlist e integridad de binarios, egress y procedencia, así como la recuperación funcional por evidencia de las ramas históricas. Las 48 especialidades siguen en borrador; no se aprueba ninguna por presencia o longitud.
 
+
+
+## Recuperación de biblioteca profunda — 2026-12-09
+
+### Recuperación selectiva
+
+Se recuperaron 52 archivos desde `codex/progressive-debate-learning-2026-11-30` (`b88f8742670a45182ed738b759e54ed5f6befcea`) por blob y ruta, sin fusionar esa rama. Incluyen estándares de investigación, protocolo de conocimiento en frío, Foundations, AI Red Team, laboratorios, pruebas y Skills candidatas. La procedencia está en `knowledge/deep_modules/RECOVERY_PROVENANCE_2026-12-09.json`.
+
+El registro de fuentes se amplió de 68 a 226 entradas: 158 nuevas, 61 idénticas y 7 con metadatos históricos más detallados. Los siete registros anteriores quedaron preservados en `knowledge/research/source_registry_merge_conflicts_2026-12-09.json`. Se crearon registros acotados para Foundations (59 fuentes catalogadas) y AI Red Team (25). El catálogo no demuestra licencia ni verificación de contenido: el auditor estricto sigue contando cero fuentes verificadas.
+
+### Validación de laboratorios recuperados
+
+En el commit de código `3e5ec690e85594d6fe69a86a0dce52290b8d6984`:
+- Python push y PR: éxito.
+- Suite global: 877 pruebas ejecutadas, 5 omitidas, cero fallos.
+- Foundations: 13 laboratorios sintéticos ejecutados y aprobados.
+- Ingeniería de riesgos: `LAB-FND-14A` aprobado.
+- AI Red Team: 9/9 casos sintéticos aprobados.
+- Pruebas de `model_probe`: usan servidor HTTP local simulado; ninguna sonda remota ejecutada.
+- Docker sandbox: éxito; Ruff también se ejecutó dentro del sandbox endurecido sobre el código y pruebas recuperadas.
+- SBOM CycloneDX y procedencia: éxito.
+
+Runs: Python push `48434084294`; Python PR `48434091234`; Docker PR `48434091208`.
+
+### Madurez: sigue sin aprobación
+
+El auditor de calidad mantiene 48/48 áreas en `foundation_draft`, 0 `expert_ready`. Aunque los laboratorios se ejecutan en CI, todavía no existe un registro de evidencia de laboratorio enlazado y firmado por pack. El registro de fuentes tampoco contiene evidencia de licencia/lectura suficiente y no hay revisión independiente firmada. Por eso los resultados de CI no se convierten automáticamente en aprobación de conocimiento experto.
+
+El mapa histórico de Foundations registra 102 subtemas, 1.224 capas y 408 capacidades; 3 subtemas con desarrollo documental ampliado, 36 capas y 12 capacidades en progreso, cero aprobadas, T0/O0. AI Red Team conserva su madurez teórica y operativa separada.
+
+### Estado del PR tras la recuperación
+
+PR #31: abierto, draft, no fusionado; HEAD `3e5ec690e85594d6fe69a86a0dce52290b8d6984`; 126 commits, 122 archivos, 26.008 adiciones y 1.415 eliminaciones. No se modificó `main`, ni se inició la prueba en caliente.
