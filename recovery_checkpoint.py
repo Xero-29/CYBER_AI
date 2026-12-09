@@ -229,6 +229,25 @@ def register_active_model(
         raise RecoveryCheckpointError("El modelo del checkpoint no coincide con el modelo activo.")
     directory = _root_path(root)
     entries = _read_registry(directory)
+    previous = entries.get(model)
+    if previous and previous.get("task_id") != task_id:
+        previous_checkpoint = load_recovery_checkpoint(
+            previous["task_id"], root=directory
+        )
+        if not hmac.compare_digest(
+            previous_checkpoint["sha256"], previous["sha256"]
+        ):
+            raise RecoveryCheckpointError(
+                "No se puede sustituir el registro: el checkpoint de la tarea anterior no coincide."
+            )
+        if previous.get("dirty", False):
+            raise RecoveryCheckpointError(
+                "No se puede sustituir el registro: la tarea anterior tiene una generación sin checkpoint confirmado."
+            )
+        if previous_checkpoint["payload"]["metadata"].get("model") != model:
+            raise RecoveryCheckpointError(
+                "No se puede sustituir el registro: el checkpoint anterior pertenece a otro modelo."
+            )
     entries[model] = {
         "task_id": task_id,
         "sha256": saved["sha256"],
