@@ -14,7 +14,6 @@ import re
 import shutil
 import stat
 import uuid
-import signal
 import subprocess
 import threading
 import tempfile
@@ -439,6 +438,11 @@ def run_local_tool(tool_id, target, *, config_path=None, plugin=None, timeout=No
     """Ejecuta un adaptador local; YARA/TShark se delegan al sandbox Docker."""
     if tool_id not in TOOL_SPECS:
         raise ToolExecutionError("Herramienta no registrada.")
+    if os.name != "posix":
+        raise ToolExecutionError(
+            "Ejecución bloqueada: se requieren grupos de procesos POSIX; "
+            "Windows necesita un backend Job Objects validado."
+        )
     spec = TOOL_SPECS[tool_id]
     if spec.get("scoped_network"):
         if not allow_network:
@@ -516,110 +520,30 @@ def run_local_tool(tool_id, target, *, config_path=None, plugin=None, timeout=No
     if tool_id == "zeek":
         zeek_workspace = tempfile.TemporaryDirectory(prefix="cyber-ai-zeek-")
         working_directory = Path(zeek_workspace.name)
-    output_capture = {}
-    if os.name == "posix":
-        try:
-            output_capture = run_bounded_process(
-                command, cwd=str(working_directory), env=env, timeout=limit,
-                max_output_bytes=MAX_OUTPUT_BYTES,
-            )
-        except ProcessIsolationError as error:
-            if zeek_workspace is not None:
-                zeek_workspace.cleanup()
-            if volatility_workspace is not None:
-                volatility_workspace.cleanup()
-            raise RuntimeError(
-                "No se pudo capturar íntegramente la salida del proceso; "
-                "la evidencia no es confiable."
-            ) from error
-        returncode = None if output_capture["timed_out"] else output_capture["returncode"]
-        out_text = redact_text(output_capture["stdout"])
-        err_text = redact_text(output_capture["stderr"])
-        truncated = output_capture["output_truncated"]
-        output_capture_complete = output_capture["output_capture_complete"]
-        status = (
-            "timeout" if output_capture["timed_out"]
-            else "output_incomplete" if truncated or not output_capture_complete
-            else "completed"
+    try:
+        output_capture = run_bounded_process(
+            command, cwd=str(working_directory), env=env, timeout=limit,
+            max_output_bytes=MAX_OUTPUT_BYTES,
         )
-    else:
-        # Compatibilidad Windows: el aislamiento de grupo POSIX no está disponible.
-        captured = {"stdout": bytearray(), "stderr": bytearray()}
-        stream_truncated = {"value": False}
-        total_bytes = {"stdout": 0, "stderr": 0}
-        digests = {"stdout": hashlib.sha256(), "stderr": hashlib.sha256()}
-
-        def drain(stream, key):
-            while True:
-                chunk = stream.read(65536)
-                if not chunk:
-                    break
-                total_bytes[key] += len(chunk)
-                digests[key].update(chunk)
-                remaining = MAX_OUTPUT_BYTES // 2 - len(captured[key])
-                if remaining > 0:
-                    captured[key].extend(chunk[:remaining])
-                if len(chunk) > remaining:
-                    stream_truncated["value"] = True
-
-        try:
-            process = subprocess.Popen(
-                command, cwd=str(working_directory), env=env,
-                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE, shell=False, close_fds=True,
-            )
-            readers = [
-                threading.Thread(target=drain, args=(process.stdout, "stdout"), daemon=True),
-                threading.Thread(target=drain, args=(process.stderr, "stderr"), daemon=True),
-            ]
-            for reader in readers:
-                reader.start()
-            timed_out = False
-            try:
-                process.wait(timeout=limit)
-            except subprocess.TimeoutExpired:
-                timed_out = True
-                process.kill()
-                process.wait()
-            for reader in readers:
-                reader.join(timeout=5)
-            output_capture_complete = not any(reader.is_alive() for reader in readers)
-            if not output_capture_complete:
-                process.kill()
-                for stream in (process.stdout, process.stderr):
-                    if stream and not stream.closed:
-                        stream.close()
-                for reader in readers:
-                    reader.join(timeout=1)
-                raise RuntimeError(
-                    "No se pudo capturar íntegramente la salida del proceso."
-                )
-            for stream in (process.stdout, process.stderr):
-                if stream and not stream.closed:
-                    stream.close()
-            returncode = None if timed_out else process.returncode
-            out_text = redact_text(captured["stdout"].decode("utf-8", errors="replace"))
-            err_text = redact_text(captured["stderr"].decode("utf-8", errors="replace"))
-            truncated = stream_truncated["value"]
-            output_capture = {
-                "stdout_sha256": digests["stdout"].hexdigest(),
-                "stderr_sha256": digests["stderr"].hexdigest(),
-                "stdout_bytes": total_bytes["stdout"],
-                "stderr_bytes": total_bytes["stderr"],
-                "process_group_isolation_enforced": False,
-                "process_tree_isolation_enforced": False,
-            }
-            status = (
-                "timeout" if timed_out
-                else "output_incomplete" if truncated
-                else "completed"
-            )
-        except OSError as error:
-            if zeek_workspace is not None:
-                zeek_workspace.cleanup()
-            if volatility_workspace is not None:
-                volatility_workspace.cleanup()
-            raise ToolExecutionError("No se pudo iniciar el ejecutable.") from error
+    except ProcessIsolationError as error:
+        if zeek_workspace is not None:
+            zeek_workspace.cleanup()
+        if volatility_workspace is not None:
+            volatility_workspace.cleanup()
+        raise ToolExecutionError(
+            "No se pudo capturar íntegramente la salida bajo aislamiento de procesos; "
+            "la evidencia no es confiable."
+        ) from error
+    returncode = None if output_capture["timed_out"] else output_capture["returncode"]
+    out_text = redact_text(output_capture["stdout"])
+    err_text = redact_text(output_capture["stderr"])
+    truncated = output_capture["output_truncated"]
+    output_capture_complete = output_capture["output_capture_complete"]
+    status = (
+        "timeout" if output_capture["timed_out"]
+        else "output_incomplete" if truncated or not output_capture_complete
+        else "completed"
+    )
 
     try:
         parsed = json.loads(out_text) if out_text.strip() else None
