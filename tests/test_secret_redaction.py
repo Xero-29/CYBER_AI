@@ -180,5 +180,28 @@ class SecretRedactionTests(unittest.TestCase):
         self.assertIn("response-content-type=application%2Fpdf", cleaned)
         self.assertIn("X-Amz-Signature=[REDACTED]", cleaned)
 
+    def test_redacts_common_cloud_and_provider_secret_field_names(self):
+        values = {
+            "AWS_SECRET_ACCESS_KEY": "aws-secret-value",
+            "AWS_SESSION_TOKEN": "aws-session-value",
+            "AZURE_CLIENT_SECRET": "azure-client-value",
+            "AZURE_STORAGE_ACCOUNT_KEY": "azure-storage-value",
+            "STRIPE_SECRET_KEY": "stripe-secret-value",
+            "NPM_TOKEN": "npm-token-value",
+            "PYPI_TOKEN": "pypi-token-value",
+            "DOCKER_AUTH_CONFIG": "docker-auth-value",
+            "SENDGRID_API_KEY": "sendgrid-key-value",
+            "TWILIO_AUTH_TOKEN": "twilio-token-value",
+        }
+        cleaned = redact_sensitive_data(values)
+        self.assertTrue(all(value == "[REDACTED]" for value in cleaned.values()))
+
+        raw = " ".join(f"{key}={value}" for key, value in values.items())
+        text_cleaned = redact_text(raw)
+        for value in values.values():
+            self.assertNotIn(value, text_cleaned)
+        self.assertEqual(text_cleaned.count("[REDACTED]"), len(values))
+
+
 if __name__ == "__main__":
     unittest.main()
