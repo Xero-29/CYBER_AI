@@ -1,0 +1,317 @@
+{
+  "schema_version": "1.0.0",
+  "recovered_at": "2026-12-09",
+  "source_branch": "codex/progressive-debate-learning-2026-11-30",
+  "source_commit": "b88f8742670a45182ed738b759e54ed5f6befcea",
+  "previous_target_registry_blob_sha": "af4d500657661d537f3679663bb5786a06fde3ff",
+  "selected_registry_blob_sha": "348a9657b48194d497cc54f398ab354bc47927e7",
+  "summary": {
+    "previous_target_records": 68,
+    "selected_records": 226,
+    "added_records": 158,
+    "identical_overlaps": 61,
+    "enriched_conflicts": 7
+  },
+  "resolution_policy": "For seven overlapping IDs, select the historical record because it contains more explicit review scope, sections inspected, errata notice or review date. Preserve the previous institutional record here. This does not promote any source to licensed or fully verified.",
+  "conflicts": [
+    {
+      "id": "NIST-CSWP-29-CSF-2.0",
+      "previous_target_record": {
+        "id": "NIST-CSWP-29-CSF-2.0",
+        "title": "The NIST Cybersecurity Framework (CSF) 2.0",
+        "publisher": "National Institute of Standards and Technology",
+        "type": "official_framework",
+        "url": "https://doi.org/10.6028/NIST.CSWP.29",
+        "version": "2.0",
+        "published": "2024-02-26",
+        "verification_status": "official_metadata_verified",
+        "verified_scope": "Marco de resultados de gestión del riesgo; no prescribe por sí solo procedimientos técnicos.",
+        "domains": [
+          "foundations",
+          "governance",
+          "vuln_management",
+          "incident_response",
+          "business_continuity"
+        ],
+        "review_note": "Metadatos y alcance revisados en el registro oficial NIST; descargar y revisar texto completo antes de citar secciones concretas."
+      },
+      "selected_historical_record": {
+        "id": "NIST-CSWP-29-CSF-2.0",
+        "title": "The NIST Cybersecurity Framework (CSF) 2.0",
+        "publisher": "National Institute of Standards and Technology",
+        "type": "official_framework",
+        "url": "https://doi.org/10.6028/NIST.CSWP.29",
+        "version": "2.0",
+        "published": "2024-02-26",
+        "verification_status": "selected_sections_reviewed",
+        "verified_scope": "Marco de resultados de gestión del riesgo; no prescribe por sí solo procedimientos técnicos.",
+        "domains": [
+          "foundations",
+          "governance",
+          "vuln_management",
+          "incident_response",
+          "business_continuity"
+        ],
+        "review_note": "Metadatos y alcance revisados en el registro oficial NIST; descargar y revisar texto completo antes de citar secciones concretas. Selected official sections inspected and mapped in knowledge/deep_modules/foundations/SOURCE_REVIEW_AND_CLAIM_EVIDENCE_2026-11-19.md; this is not a claim of full linear reading.",
+        "sections_reviewed": [
+          "purpose, CSF Core, Profiles and Tiers",
+          "Selected sections of the official PDF inspected; not linearly read in full."
+        ],
+        "review_date": "2026-11-19"
+      },
+      "resolution": "historical record selected; previous target record preserved"
+    },
+    {
+      "id": "NIST-FIPS-203",
+      "previous_target_record": {
+        "id": "NIST-FIPS-203",
+        "title": "Module-Lattice-Based Key-Encapsulation Mechanism Standard",
+        "publisher": "National Institute of Standards and Technology",
+        "type": "federal_information_processing_standard",
+        "url": "https://doi.org/10.6028/NIST.FIPS.203",
+        "version": "Final",
+        "published": "2024-08-13",
+        "verification_status": "official_standard_metadata_reviewed",
+        "verified_scope": "Estándar ML-KEM para establecimiento de secreto compartido.",
+        "domains": [
+          "crypto",
+          "secure_arch",
+          "identity"
+        ],
+        "review_note": "Metadatos y descripción oficial revisados; lectura integral y pruebas de implementación pendientes."
+      },
+      "selected_historical_record": {
+        "id": "NIST-FIPS-203",
+        "title": "Module-Lattice-Based Key-Encapsulation Mechanism Standard",
+        "publisher": "National Institute of Standards and Technology",
+        "type": "federal_information_processing_standard",
+        "url": "https://doi.org/10.6028/NIST.FIPS.203",
+        "version": "Final",
+        "published": "2024-08-13",
+        "verification_status": "official_metadata_and_errata_notice_reviewed",
+        "verified_scope": "Estándar ML-KEM para establecimiento de secreto compartido.",
+        "domains": [
+          "crypto",
+          "secure_arch",
+          "identity"
+        ],
+        "review_note": "NIST planning note dated 2025-11-17 states an issue was identified for correction in a future update/revision and links an Errata (potential updates) spreadsheet. Treat as versioned standard with unresolved errata notice; inspect spreadsheet and monitor official revision before implementation claims. Full algorithm text not reviewed.",
+        "sections_reviewed": [
+          "Official publication abstract and planning note/errata notice"
+        ],
+        "review_date": "2026-11-19"
+      },
+      "resolution": "historical record selected; previous target record preserved"
+    },
+    {
+      "id": "NIST-FIPS-204",
+      "previous_target_record": {
+        "id": "NIST-FIPS-204",
+        "title": "Module-Lattice-Based Digital Signature Standard",
+        "publisher": "National Institute of Standards and Technology",
+        "type": "federal_information_processing_standard",
+        "url": "https://doi.org/10.6028/NIST.FIPS.204",
+        "version": "Final",
+        "published": "2024-08-13",
+        "verification_status": "official_standard_metadata_reviewed",
+        "verified_scope": "Estándar ML-DSA para firmas digitales.",
+        "domains": [
+          "crypto",
+          "secure_arch",
+          "identity"
+        ],
+        "review_note": "Metadatos y descripción oficial revisados; lectura integral y pruebas de implementación pendientes."
+      },
+      "selected_historical_record": {
+        "id": "NIST-FIPS-204",
+        "title": "Module-Lattice-Based Digital Signature Standard",
+        "publisher": "National Institute of Standards and Technology",
+        "type": "federal_information_processing_standard",
+        "url": "https://doi.org/10.6028/NIST.FIPS.204",
+        "version": "Final",
+        "published": "2024-08-13",
+        "verification_status": "official_metadata_and_errata_notice_reviewed",
+        "verified_scope": "Estándar ML-DSA para firmas digitales.",
+        "domains": [
+          "crypto",
+          "secure_arch",
+          "identity"
+        ],
+        "review_note": "NIST planning note dated 2026-07-31 links an Errata (potential updates) spreadsheet listing several minor issues intended for future update/revision. Metadata/notice reviewed; spreadsheet and full algorithm text/conformance not reviewed.",
+        "sections_reviewed": [
+          "Cover, abstract, announcement, applicability and signature-use sections"
+        ],
+        "review_date": "2026-11-19"
+      },
+      "resolution": "historical record selected; previous target record preserved"
+    },
+    {
+      "id": "NIST-FIPS-205",
+      "previous_target_record": {
+        "id": "NIST-FIPS-205",
+        "title": "Stateless Hash-Based Digital Signature Standard",
+        "publisher": "National Institute of Standards and Technology",
+        "type": "federal_information_processing_standard",
+        "url": "https://doi.org/10.6028/NIST.FIPS.205",
+        "version": "Final",
+        "published": "2024-08-13",
+        "verification_status": "official_standard_metadata_reviewed",
+        "verified_scope": "Estándar SLH-DSA para firmas digitales basadas en hashes y sin estado.",
+        "domains": [
+          "crypto",
+          "secure_arch",
+          "identity"
+        ],
+        "review_note": "Metadatos y descripción oficial revisados; lectura integral y pruebas de implementación pendientes."
+      },
+      "selected_historical_record": {
+        "id": "NIST-FIPS-205",
+        "title": "Stateless Hash-Based Digital Signature Standard",
+        "publisher": "National Institute of Standards and Technology",
+        "type": "federal_information_processing_standard",
+        "url": "https://doi.org/10.6028/NIST.FIPS.205",
+        "version": "Final",
+        "published": "2024-08-13",
+        "verification_status": "selected_sections_reviewed",
+        "verified_scope": "Estándar SLH-DSA para firmas digitales basadas en hashes y sin estado.",
+        "domains": [
+          "crypto",
+          "secure_arch",
+          "identity"
+        ],
+        "review_note": "SLH-DSA is a stateless hash-based digital signature scheme, not a KEM. Full algorithm review and conformance testing pending.",
+        "sections_reviewed": [
+          "Cover, abstract, announcement, applicability and signature-use sections"
+        ],
+        "review_date": "2026-11-19"
+      },
+      "resolution": "historical record selected; previous target record preserved"
+    },
+    {
+      "id": "NIST-SP-800-61r3",
+      "previous_target_record": {
+        "id": "NIST-SP-800-61r3",
+        "title": "Incident Response Recommendations and Considerations for Cybersecurity Risk Management: A CSF 2.0 Community Profile",
+        "publisher": "National Institute of Standards and Technology",
+        "type": "official_guidance",
+        "url": "https://doi.org/10.6028/NIST.SP.800-61r3",
+        "version": "Revision 3",
+        "published": "2025-04-03",
+        "verification_status": "official_pdf_sections_inspected",
+        "verified_scope": "Integra recomendaciones de respuesta a incidentes en actividades de gestión del riesgo alineadas con CSF 2.0; sustituye SP 800-61 Rev. 2.",
+        "domains": [
+          "incident_response",
+          "soc_siem",
+          "threat_hunting",
+          "business_continuity",
+          "forensics"
+        ],
+        "review_note": "Se inspeccionaron portada, Executive Summary, modelo de ciclo de vida en páginas impresas 4–6 y fragmentos de contención/respuesta en páginas 31–32 del PDF oficial. No se declara lectura exhaustiva de todo el documento."
+      },
+      "selected_historical_record": {
+        "id": "NIST-SP-800-61r3",
+        "title": "Incident Response Recommendations and Considerations for Cybersecurity Risk Management: A CSF 2.0 Community Profile",
+        "publisher": "National Institute of Standards and Technology",
+        "type": "official_guidance",
+        "url": "https://doi.org/10.6028/NIST.SP.800-61r3",
+        "version": "Revision 3",
+        "published": "2025-04-03",
+        "verification_status": "selected_sections_reviewed",
+        "verified_scope": "Integra recomendaciones de respuesta a incidentes en actividades de gestión del riesgo alineadas con CSF 2.0; sustituye SP 800-61 Rev. 2.",
+        "domains": [
+          "incident_response",
+          "soc_siem",
+          "threat_hunting",
+          "business_continuity",
+          "forensics"
+        ],
+        "review_note": "Se inspeccionaron portada, Executive Summary, modelo de ciclo de vida en páginas impresas 4–6 y fragmentos de contención/respuesta en páginas 31–32 del PDF oficial. No se declara lectura exhaustiva de todo el documento. Selected official sections inspected and mapped in knowledge/deep_modules/foundations/SOURCE_REVIEW_AND_CLAIM_EVIDENCE_2026-11-19.md; this is not a claim of full linear reading.",
+        "sections_reviewed": [
+          "Section 2 life-cycle model, CSF 2.0 Functions, roles/responsibilities and continuous improvement",
+          "Section 2 and selected profile material inspected; not linearly read in full."
+        ],
+        "review_date": "2026-11-19"
+      },
+      "resolution": "historical record selected; previous target record preserved"
+    },
+    {
+      "id": "OWASP-ASVS-5.0.0",
+      "previous_target_record": {
+        "id": "OWASP-ASVS-5.0.0",
+        "title": "Application Security Verification Standard",
+        "publisher": "OWASP Foundation",
+        "type": "open_security_standard",
+        "url": "https://asvs.owasp.org/",
+        "version": "5.0.0",
+        "published": "2025-05-30",
+        "verification_status": "official_project_page_reviewed",
+        "verified_scope": "Objetivos, versión estable y forma de uso del estándar de verificación de aplicaciones web.",
+        "domains": [
+          "appsec",
+          "api"
+        ],
+        "review_note": "Página oficial de proyecto y metadatos de release revisados; no se declara lectura integral del estándar."
+      },
+      "selected_historical_record": {
+        "id": "OWASP-ASVS-5.0.0",
+        "title": "Application Security Verification Standard",
+        "publisher": "OWASP Foundation",
+        "type": "open_security_standard",
+        "url": "https://asvs.owasp.org/",
+        "version": "5.0.0",
+        "published": "2025-05-30",
+        "verification_status": "official_version_metadata_reviewed",
+        "verified_scope": "Objetivos, versión estable y forma de uso del estándar de verificación de aplicaciones web.",
+        "domains": [
+          "appsec",
+          "api"
+        ],
+        "review_note": "Official ASVS overview confirms stable release 5.0.0 published 2025-05-30 and downloadable PDF/DOCX/CSV. This verifies release metadata and intended scope, not complete requirement-by-requirement review.",
+        "sections_reviewed": [
+          "Official overview, stable version and downloads page"
+        ],
+        "review_date": "2026-11-19"
+      },
+      "resolution": "historical record selected; previous target record preserved"
+    },
+    {
+      "id": "RESEARCH-PRIVACY-ENGINEERING",
+      "previous_target_record": {
+        "id": "RESEARCH-PRIVACY-ENGINEERING",
+        "title": "NIST Privacy Framework",
+        "publisher": "NIST",
+        "type": "primary_or_authoritative_reference",
+        "url": "https://www.nist.gov/privacy-framework",
+        "version": "Consultar edición vigente en el emisor",
+        "published": "Ver registro del emisor",
+        "verification_status": "official_reference_catalogued_not_content_reviewed",
+        "verified_scope": "Referencia y URL localizadas en el sitio del emisor; texto íntegro pendiente de revisión.",
+        "domains": [
+          "privacy_engineering"
+        ],
+        "review_note": "Referencia institucional localizada; no se declara lectura integral, vigencia exhaustiva ni verificación de cada requisito."
+      },
+      "selected_historical_record": {
+        "id": "RESEARCH-PRIVACY-ENGINEERING",
+        "title": "NIST Privacy Framework",
+        "publisher": "NIST",
+        "type": "primary_or_authoritative_reference",
+        "url": "https://www.nist.gov/privacy-framework",
+        "version": "Version 1.0",
+        "published": "2020-01-16",
+        "verification_status": "selected_sections_reviewed",
+        "verified_scope": "PF 1.0: consulta parcial de definiciones y objetivos de ingeniería. Para estado de desarrollo actual consultar también CSWP 40 IPD; no declarar lectura integral.",
+        "domains": [
+          "foundations",
+          "privacy_engineering"
+        ],
+        "review_note": "NIST Privacy Framework 1.0 (2020) es la versión final de referencia existente; NIST publicó después el CSWP 40 Privacy Framework 1.1 Initial Public Draft el 2025-04-14. La IPD no es final. La revisión 1.0 fue parcial; la 1.1 IPD se registra separadamente.",
+        "sections_reviewed": [
+          "NIST Privacy Framework Version 1.0: definiciones de Data Action/Data Processing, Predictability, Manageability y Disassociability; objetivos de privacidad; Privacy Risk y Privacy Risk Assessment (consulta parcial del texto oficial)."
+        ],
+        "review_date": "2026-11-19"
+      },
+      "resolution": "historical record selected; previous target record preserved"
+    }
+  ]
+}
