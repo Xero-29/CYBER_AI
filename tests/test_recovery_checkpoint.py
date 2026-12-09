@@ -132,5 +132,53 @@ class RecoveryCheckpointTests(unittest.TestCase):
             checkpoint_before_unload(["qwen:test"], "target:model", root=self.root)
 
 
+    def test_dirty_previous_task_cannot_be_replaced_by_new_task(self):
+        first = save_recovery_checkpoint(
+            "task-001", payload("task-001"), root=self.root
+        )
+        register_active_model(
+            "qwen:test", "task-001", first["sha256"], root=self.root
+        )
+        mark_active_model_dirty("qwen:test", "task-001", root=self.root)
+
+        second = save_recovery_checkpoint(
+            "task-002", payload("task-002"), root=self.root
+        )
+        with self.assertRaisesRegex(
+            RecoveryCheckpointError, "generación sin checkpoint confirmado"
+        ):
+            register_active_model(
+                "qwen:test", "task-002", second["sha256"], root=self.root
+            )
+
+        with self.assertRaises(RecoveryCheckpointError):
+            checkpoint_before_unload(
+                ["qwen:test"], "target:model", root=self.root
+            )
+
+    def test_clean_previous_task_can_be_replaced_after_checkpoint_verification(self):
+        first = save_recovery_checkpoint(
+            "task-001", payload("task-001"), root=self.root
+        )
+        register_active_model(
+            "qwen:test", "task-001", first["sha256"], root=self.root
+        )
+        second = save_recovery_checkpoint(
+            "task-002", payload("task-002"), root=self.root
+        )
+
+        register_active_model(
+            "qwen:test", "task-002", second["sha256"], root=self.root
+        )
+        verified = checkpoint_before_unload(
+            ["qwen:test"], "target:model", root=self.root
+        )
+        self.assertEqual(verified[0]["task_id"], "task-002")
+        self.assertEqual(
+            load_recovery_checkpoint("task-001", root=self.root)["sha256"],
+            first["sha256"],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
