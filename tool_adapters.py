@@ -15,7 +15,6 @@ import shutil
 import stat
 import uuid
 import subprocess
-import threading
 import tempfile
 import time
 from datetime import datetime, timezone
