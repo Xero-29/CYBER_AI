@@ -210,5 +210,36 @@ class RecoveryCheckpointTests(unittest.TestCase):
         self.assertEqual(verified[0]["sha256"], updated["sha256"])
 
 
+    def test_confirmed_new_checkpoint_allows_replacing_dirty_previous_task(self):
+        first = save_recovery_checkpoint(
+            "task-001", payload("task-001"), root=self.root
+        )
+        register_active_model(
+            "qwen:test", "task-001", first["sha256"], root=self.root
+        )
+        mark_active_model_dirty("qwen:test", "task-001", root=self.root)
+
+        updated_payload = payload("task-001")
+        updated_payload["results"]["partial_output"] = "response safely persisted"
+        updated = save_recovery_checkpoint(
+            "task-001", updated_payload, root=self.root
+        )
+        second = save_recovery_checkpoint(
+            "task-002", payload("task-002"), root=self.root
+        )
+
+        register_active_model(
+            "qwen:test", "task-002", second["sha256"], root=self.root
+        )
+        verified = checkpoint_before_unload(
+            ["qwen:test"], "target:model", root=self.root
+        )
+        self.assertEqual(verified[0]["task_id"], "task-002")
+        self.assertEqual(
+            load_recovery_checkpoint("task-001", root=self.root)["sha256"],
+            updated["sha256"],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
