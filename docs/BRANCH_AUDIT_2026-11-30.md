@@ -108,3 +108,51 @@ Esta evidencia corresponde a pruebas en CI Linux/CPython 3.12. No equivale a pru
 - Preparar instalación reproducible y paquete; solo después descargar el proyecto y probar en caliente en el equipo del usuario.
 
 **Regla de aceptación:** ninguna rama ni especialidad se declara integrada/aprobada por su nombre, volumen de commits, cantidad de documentos o un único workflow verde. La aprobación requiere pruebas relevantes y evidencia reproducible.
+
+
+## Seguimiento de auditoría — 2026-12-09
+
+### Estado de la rama institucional
+
+- Rama: `codex/institutional-consolidation-2026-11-30`.
+- Base: `main` en `658a565acd0a5568bb56a1a7482f44260cd9efd1`; la rama conserva su trabajo aislado.
+- PR #31: abierto, draft, sin fusionar.
+- La auditoría de 10 líneas históricas relevantes confirma historias divergentes respecto a esta rama. Los conteos de Compare describen divergencia desde ancestros comunes; **no prueban equivalencia funcional ni integración**. La recuperación debe continuar por función, archivo, dependencia y pruebas, nunca por merge indiscriminado.
+
+### Hallazgo: aislamiento de procesos
+
+La revisión encontró una ruta Windows en `tool_adapters.py` que, ante timeout, terminaba únicamente el proceso principal mediante `process.kill()`, a pesar de que `process_isolation.py` bloquea plataformas sin Job Objects validados. Se eliminó esa degradación: los adaptadores locales ahora fallan cerrados fuera de POSIX y utilizan el ejecutor común con grupo de procesos. Se añadió una prueba que verifica que Windows no inicia el ejecutable.
+
+Commits:
+- `2a572d2e24c1cac02a733c0fe4baf6f1396983bf`: bloquear ejecución sin aislamiento validado.
+- `17e819cec18d3499e383639e4f9dcad08b5681ca`: prueba de regresión.
+- `8dfb741ec881dc2ee2105c8376261462bb3ca858`: limpieza del import que dejó de ser necesario.
+
+### Hallazgo: madurez de las 48 especialidades
+
+Auditoría directa de `knowledge/packs/manifest.json`:
+- Especialidades declaradas: 48.
+- Estado `authored_foundation_unverified`: 48.
+- Estado `foundation_draft`: 48.
+- Especialidades `expert_ready`: 0.
+- Registros enlazados de fuentes, laboratorios y revisión independiente: 0.
+- Fuentes externas verificadas declaradas: 0.
+
+La presencia de un README por especialidad no equivale a profundidad profesional. Fundamentos y Red Team de IA siguen siendo las primeras prioridades, pero necesitan desarrollo técnico, fuentes trazables, laboratorios reproducibles y revisión independiente antes de cualquier aprobación.
+
+Se incorporó `knowledge_pack_quality.py` al flujo de `verify.sh` para que la auditoría de calidad aparezca en la verificación global. Este informe no fuerza una aprobación artificial: los borradores se reportan como pendientes y no como expertos.
+
+Commit de integración de la auditoría en el verificador: `d3fcc7b43416893217176b1bf2869ffe84b4985a`.
+
+### CI de las correcciones
+
+En `8dfb741ec881dc2ee2105c8376261462bb3ca858`, Python CI en push y PR concluyó correctamente. Docker sandbox para ese SHA estaba en ejecución al redactar esta actualización. El commit posterior `d3fcc7b` todavía requiere CI completa; no se declara validado hasta comprobar Python y Docker sobre el mismo HEAD.
+
+### Pendientes que siguen abiertos
+
+- Completar CI del HEAD más reciente.
+- Revisar en profundidad recuperación/checkpoint, backup/restauración, SQLite, allowlist, integridad de binarios, sandbox, egress y redacción de secretos.
+- Ejecutar auditoría técnica de Foundations y AI Red Team; ampliar después a las otras 46 especialidades.
+- Comparar las funciones de las ramas históricas con el código institucional y registrar explícitamente qué se recupera, qué se descarta y por qué.
+- No iniciar prueba en caliente ni fusionar PR #31 hasta cerrar los criterios de aceptación.
+
