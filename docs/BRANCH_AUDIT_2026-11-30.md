@@ -156,3 +156,47 @@ En `8dfb741ec881dc2ee2105c8376261462bb3ca858`, Python CI en push y PR concluyó 
 - Comparar las funciones de las ramas históricas con el código institucional y registrar explícitamente qué se recupera, qué se descarta y por qué.
 - No iniciar prueba en caliente ni fusionar PR #31 hasta cerrar los criterios de aceptación.
 
+
+
+## Cierre de primera pasada de seguridad — 2026-12-09
+
+### Hallazgo: registro de modelos activos y checkpoint pendiente
+
+Se endureció `register_active_model` para impedir que una tarea nueva reemplace una generación anterior cuyo registro sigue `dirty` y cuyo hash no demuestra una escritura posterior del checkpoint. La misma tarea puede actualizar su checkpoint durante la generación; un registro dirty solo se reconcilia cuando el hash del checkpoint cambió tras una escritura verificada. Una tarea distinta solo puede reemplazar un registro anterior limpio o uno dirty cuyo checkpoint ya cambió.
+
+Se añadieron pruebas para:
+- Bloquear el reemplazo de una tarea anterior dirty sin checkpoint nuevo.
+- Permitir el reemplazo después de una escritura confirmada.
+- Bloquear la limpieza de una tarea dirty si el hash no cambió.
+- Permitir reconciliar la misma tarea después de persistir la respuesta.
+- Conservar el checkpoint anterior al cambiar la tarea.
+
+La suite también reveló que dos pruebas de integración compartían el directorio real de checkpoints. Se aislaron con un directorio temporal propio; no se debilitó la política de producción.
+
+Commits principales: `4c2c113d4cb5edb15bf19c6ec1cae2f499b98832`, `1e80497bf421a3bd6023e50011e42270851db4d4`, `5d9405d11af243e227a9aa226548b908ec7cfb05`, `0b39eeb0b5085fb0f853fc479da61bc59687da5e`, `e67291e24b2164b5f87d7e4699a5bd7adebe3e54` y `40c6bff415c30a93bf12822fa9ef2549268542d2`.
+
+### Hallazgo: redacción de secretos
+
+Se amplió la redacción de campos y asignaciones de credenciales comunes de AWS, Azure, Stripe, npm, PyPI, Docker, SendGrid y Twilio, tanto en estructuras como en texto de salida. Se añadieron regresiones para comprobar que los valores no aparecen en logs ni JSON sanitizado.
+
+Commits: `324e0f2aea786fc54059d3db4e4b0b509257b71a` y `2f1042163b8f5edd64e6f8842a729db66a6f8a42`.
+
+### Validación CI del HEAD 40c6bff
+
+- Python push y PR: éxito.
+- Suite global: 838 pruebas ejecutadas, 5 omitidas, 0 fallos.
+- Regresiones dirigidas de sandbox runner y allowlist: éxito.
+- `verify.sh`, auditorías de biblioteca, SBOM CycloneDX y procedencia: éxito.
+- Docker sandbox: éxito; compilación de ambas imágenes, allowlist firmada temporal, verificación completa y Ruff dentro del sandbox endurecido.
+- Run Python push: `48432115533`.
+- Run Python PR: `48432123041`.
+- Run Docker PR: `48432123081`.
+
+### Estado del PR
+
+PR #31 continúa abierto, draft y sin fusionar. HEAD validado en esta pasada: `40c6bff415c30a93bf12822fa9ef2549268542d2`. El PR contiene 123 commits y 60 archivos modificados. No se ha modificado `main`, ni se ha iniciado la prueba en caliente.
+
+### Alcance que aún no está aprobado
+
+Esta primera pasada corrige y valida fallos de aislamiento, recuperación y redacción. **No cierra la auditoría integral**. Continúan pendientes la revisión profunda de backup/restauración y SQLite, allowlist e integridad de binarios, egress y procedencia, así como la recuperación funcional por evidencia de las ramas históricas. Las 48 especialidades siguen en borrador; no se aprueba ninguna por presencia o longitud.
+
