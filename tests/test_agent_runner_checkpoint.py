@@ -10,6 +10,7 @@ import agent_runner as runner
 import evidence_graph as graph
 import compressed_store
 import compressed_checkpoint
+import recovery_checkpoint
 
 
 class TestAutomaticContinuation(unittest.TestCase):
@@ -19,6 +20,7 @@ class TestAutomaticContinuation(unittest.TestCase):
             runner.LOCK_FILE,
             runner.TASK_LOG,
             compressed_store.DB_PATH,
+            recovery_checkpoint.DEFAULT_ROOT,
         )
 
         try:
@@ -28,6 +30,7 @@ class TestAutomaticContinuation(unittest.TestCase):
                 runner.LOCK_FILE = root / "runner.lock"
                 runner.TASK_LOG = root / "tasks.jsonl"
                 compressed_store.DB_PATH = root / "compressed.sqlite3"
+                recovery_checkpoint.DEFAULT_ROOT = root / "recovery_checkpoints"
 
                 agent = {
                     "model": "test-model",
@@ -142,6 +145,7 @@ class TestAutomaticContinuation(unittest.TestCase):
                 runner.LOCK_FILE,
                 runner.TASK_LOG,
                 compressed_store.DB_PATH,
+                recovery_checkpoint.DEFAULT_ROOT,
             ) = original_paths
 
 
@@ -152,6 +156,7 @@ class TestAutomaticContinuation(unittest.TestCase):
             runner.LOCK_FILE,
             runner.TASK_LOG,
             compressed_store.DB_PATH,
+            recovery_checkpoint.DEFAULT_ROOT,
         )
 
         try:
@@ -162,6 +167,7 @@ class TestAutomaticContinuation(unittest.TestCase):
                 runner.LOCK_FILE = root / "runner.lock"
                 runner.TASK_LOG = root / "tasks.jsonl"
                 compressed_store.DB_PATH = root / "compressed.sqlite3"
+                recovery_checkpoint.DEFAULT_ROOT = root / "recovery_checkpoints"
 
                 agent = {
                     "model": "test-model",
@@ -309,6 +315,7 @@ class TestAutomaticContinuation(unittest.TestCase):
                 runner.LOCK_FILE,
                 runner.TASK_LOG,
                 compressed_store.DB_PATH,
+                recovery_checkpoint.DEFAULT_ROOT,
             ) = original_paths
 
 
