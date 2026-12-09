@@ -25,3 +25,19 @@ El catálogo de fuentes no equivale a verificación de licencia, lectura complet
 Una nota del mapa de Foundations de 2026-11-20 que posponía AI Red Team hasta completar los 102 subtemas queda supersedida por el plan vigente: Foundations y AI Red Team son las dos primeras especialidades y se desarrollan en paralelo, manteniendo madurez teórica y operativa separadas.
 
 Ninguna especialidad se marca `expert_ready`; no se promueve ninguna Skill; no se declara validación operativa.
+
+
+## Validación posterior a la recuperación
+
+Commit de código validado: `3e5ec690e85594d6fe69a86a0dce52290b8d6984`.
+
+- Python push y PR: éxito.
+- 877 pruebas ejecutadas; 5 omitidas; cero fallos.
+- Foundations: 13 laboratorios sintéticos; ingeniería de riesgo LAB-FND-14A; ambos correctos.
+- AI Red Team: 9/9 casos sintéticos correctos.
+- `verify.sh` ejecuta los tres conjuntos offline.
+- Ruff valida el código recuperado y sus pruebas dentro del sandbox endurecido.
+- Docker sandbox, SBOM y procedencia: correctos.
+- Ninguna sonda remota ni modelo productivo fue ejecutado.
+
+La auditoría de calidad mantiene 48 borradores y cero especialidades expert-ready. Los laboratorios pasaron CI, pero aún falta enlazar evidencia estructurada de ejecución al manifiesto; las fuentes requieren evidencia de licencia y revisión de contenido; y falta revisión independiente firmada. Por tanto, el resultado es validación técnica de los fixtures y del código, no aprobación institucional del conocimiento.
