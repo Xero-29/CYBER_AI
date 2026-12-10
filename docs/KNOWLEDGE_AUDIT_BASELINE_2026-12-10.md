@@ -1,0 +1,69 @@
+# Auditoría de línea base de conocimiento — 2026-12-10
+
+## Línea de código validada
+
+- Repositorio: `Xero-29/CYBER_AI`.
+- Rama: `codex/institutional-consolidation-2026-11-30`.
+- Commit auditado: `f09f4b8591d436abc65fb328464d4b0807acf26e`.
+- PR #31: abierto, draft, no fusionado; base `main` en `658a565acd0a5568bb56a1a7482f44260cd9efd1`.
+- No se modifica `main` ni se fusionan ramas históricas.
+
+## Evidencia CI del commit
+
+- Python `push`: éxito.
+- Python `pull_request`: éxito.
+- Docker sandbox `pull_request`: éxito.
+- Suite global: 912 pruebas ejecutadas, 5 omitidas, cero fallos.
+- Ruff dentro del sandbox endurecido: éxito.
+- Smoke test de unittest dentro del sandbox: éxito.
+- SBOM CycloneDX, hashes de dependencias y procedencia del build: éxito.
+
+Esta evidencia verifica código y pipeline en el SHA indicado. No certifica la exactitud, exhaustividad o madurez de la biblioteca de conocimiento.
+
+## Auditoría de las 48 especialidades
+
+El manifiesto contiene 48/48 especialidades en `foundation_draft` y `authored_foundation_unverified`. Resultado de la auditoría automatizada:
+
+- Especialidades `expert_ready`: 0.
+- Especialidades con fuentes externas pendientes: 48.
+- Bloqueos de evidencia: fuentes 48, laboratorios 48, revisión independiente 48.
+- Registros de fuentes externas verificadas declaradas por el manifiesto: 0.
+- Rutas de evidencia de laboratorio enlazadas: 0.
+- Rutas de revisión de calidad enlazadas: 0.
+- Registro de fuentes: 226 IDs; 3 revisiones de metadatos; 52 páginas/documentos revisados; 63 referencias sin revisión de contenido.
+- Auditoría global: 48 áreas con referencias asociadas; 336 requisitos temáticos y 432 artefactos, ambos con 0 evaluados.
+
+Las métricas de referencias y archivos no equivalen a evaluación semántica ni a dominio experto.
+
+## Foundations — prioridad 1
+
+El mapa tiene 102 subtemas, 1.224 comprobaciones de capa y 408 comprobaciones de capacidad:
+
+- 3 subtemas con desarrollo/evidencia asociados (FND-01.01 a FND-01.03); 99 no evaluados.
+- 36 comprobaciones de capa en progreso; 1.188 no evaluadas.
+- 12 comprobaciones de capacidad en progreso; 396 no evaluadas.
+- 102 subtemas en T0/O0; cero aprobados.
+
+El detalle y la ruta de trabajo están en [FOUNDATIONS — índice y estado](../knowledge/deep_modules/foundations/README.md).
+
+## AI Red Team — prioridad 1 en paralelo
+
+- Desarrollo teórico estructurado para siete temas y catálogo de nueve casos sintéticos.
+- Harness local sin modelo ni red; sonda de modelo separada y remota solo con opt-in explícito.
+- Cero fuentes externas verificadas en el manifiesto; sin rutas enlazadas de evidencia de laboratorio o revisión independiente.
+- Los casos sintéticos no acreditan resistencia de un agente productivo ni madurez operativa.
+
+El detalle y las brechas están en [AI Red Team — índice y estado](../knowledge/deep_modules/ai_red_team/README.md).
+
+## Decisión de auditoría
+
+La fase de reparación del pipeline de código está aprobada para este SHA. La fase de aceptación de conocimiento permanece **no aprobada**. La siguiente etapa es auditoría y remediación documental por evidencia, empezando por Foundations FND-01.01 a FND-01.03 y el mapeo de los nueve grupos; AI Red Team se revisa en paralelo. No empezar la prueba en caliente ni promover especialidades por el resultado de CI.
+
+## Criterio de salida de la siguiente etapa
+
+- Cada afirmación crítica vinculada a fuente y alcance real de lectura.
+- Cada subtema con doce capas y cuatro capacidades evaluadas explícitamente.
+- Laboratorios con protocolos, datos, hashes, resultados y límites claros.
+- Evaluación en frío administrada, con rúbrica, evidencias y segundo evaluador.
+- Revisión independiente registrada y no conformidades cerradas con evidencia.
+- Manifiesto coherente con el estado real; ninguna promoción automática.

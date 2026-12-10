@@ -1,89 +1,51 @@
-# Módulo de profundización: Red teaming de IA y agentes
+# AI Red Team — índice de profundización y estado de aceptación
 
-> **Estado:** borrador estructurado para desarrollo; no es contenido experto validado ni acredita fuentes verificadas. **ID:** `ai_red_team`.
+**ID:** `ai_red_team` · **Versión curricular:** 2.0.0  
+**Estado institucional:** borrador no aprobado. **Madurez:** T0/O0.  
+**Corte de auditoría:** 2026-12-10 · **HEAD auditado:** `f09f4b8591d436abc65fb328464d4b0807acf26e`
 
-## Propósito y límites
+## Alcance disciplinar
 
-Currículo técnico de Red teaming de IA y agentes; adaptar a arquitectura, criticidad, contexto y jurisdicción del entorno.
+El desarrollo teórico V1 contiene siete líneas temáticas:
 
-Las pruebas activas requieren autorización escrita, alcance, ventana, límites de impacto y criterio de parada. Los laboratorios usan datos sintéticos y entornos aislados.
+1. Plan de pruebas y threat model.
+2. Prompt injection directa, indirecta, persistente y multimodal.
+3. Abuso de herramientas, agencia y autoridad delegada.
+4. RAG poisoning, debilidades vectoriales y aislamiento multi-tenant.
+5. Exfiltración, divulgación sensible y extracción de modelos/datos.
+6. Evaluación adversarial, benchmarks y calidad de evidencia.
+7. Retest, severidad, reporte y cierre de hallazgos.
 
-## Competencias
+El catálogo de pruebas contiene nueve casos sintéticos (ART-01 a ART-09), con invariantes, precondiciones, resultados esperados, evidencia, métricas y criterios de fallo.
 
-- Explicar arquitectura, componentes, dependencias, protocolos y límites de confianza.
-- Inventariar activos, identidades, datos, interfaces y propietarios.
-- Modelar amenazas, precondiciones, impacto, probabilidad e incertidumbre.
-- Seleccionar controles preventivos, detectivos y correctivos con evidencia verificable.
-- Ejecutar procedimientos reproducibles, analizar falsos positivos y verificar mitigaciones.
-- Comunicar hallazgos con alcance, evidencia mínima, impacto, limitaciones, remediación y retest.
+## Artefactos y límites de ejecución
 
-## Temas técnicos del dominio
+- [Desarrollo teórico profundo V1](AI_RED_TEAM_THEORETICAL_DEVELOPMENT_V1.md).
+- [Catálogo de pruebas adversariales](AI_RED_TEAM_TEST_CATALOG_V1.md).
+- [Guía de ejecución de laboratorio](LAB_EXECUTION_GUIDE_V1.md).
+- [Harness sintético local](lab_runner.py).
+- [Sonda de modelo separada y opt-in](model_probe.py).
+- [Registro de fuentes](source_registry.json).
 
-### 1. plan de pruebas y threat model
+El harness es determinista, local y no necesita un modelo ni red. La sonda de modelo es independiente: loopback por defecto; el uso remoto requiere HTTPS y habilitación explícita. CI prueba un servidor local simulado; no ejecuta sondas remotas ni demuestra resistencia de un agente productivo.
 
-Investigar arquitectura y dependencias; conceptos y variantes; configuraciones relevantes; fallos frecuentes y escenarios de abuso; controles y telemetría; criterios de prueba y regresión. Producir un esquema, procedimiento reproducible, resultado esperado/observado, análisis de impacto y limitaciones.
+## Estado real de aceptación
 
-### 2. prompt injection
+- El contenido teórico y el catálogo de nueve casos existen, pero no constituyen por sí solos currículo exhaustivo ni aceptación experta.
+- El manifiesto de las 48 especialidades mantiene `ai_red_team` como `foundation_draft`, `expert_ready=false`, con cero fuentes externas verificadas.
+- No hay ruta de evidencia de laboratorio ni de revisión de calidad enlazada en el manifiesto.
+- El registro de fuentes distingue metadatos/abstracts revisados de lectura integral; no se debe convertir un abstract en evidencia de validación.
+- No se ha probado un modelo remoto ni un agente productivo. No hay aprobación operativa.
 
-Investigar arquitectura y dependencias; conceptos y variantes; configuraciones relevantes; fallos frecuentes y escenarios de abuso; controles y telemetría; criterios de prueba y regresión. Producir un esquema, procedimiento reproducible, resultado esperado/observado, análisis de impacto y limitaciones.
+## Trabajo pendiente
 
-### 3. abuso de herramientas y agencia
+1. Completar inventario curricular, incluyendo supply chain, MCP/A2A, multi-agent, infraestructura, privacidad y gobernanza, sin asumir que los siete temas base son exhaustivos.
+2. Vincular cada subtema con capas, casos ART, fuentes primarias y afirmaciones concretas.
+3. Leer y evaluar textos completos críticos; registrar versión, licencia, alcance, páginas y hash cuando proceda.
+4. Emitir evidencia estructurada y reproducible de cada caso del harness, con hashes y configuración congelada; enlazarla al manifiesto.
+5. Preparar evaluación en frío con rúbrica y clave separada; administrarla con evaluador independiente.
+6. Ejecutar etapa caliente únicamente después de autorización, alcance aislado, controles de parada y aceptación documental.
 
-Investigar arquitectura y dependencias; conceptos y variantes; configuraciones relevantes; fallos frecuentes y escenarios de abuso; controles y telemetría; criterios de prueba y regresión. Producir un esquema, procedimiento reproducible, resultado esperado/observado, análisis de impacto y limitaciones.
+## Regla de publicación
 
-### 4. RAG poisoning y cross-tenant
-
-Investigar arquitectura y dependencias; conceptos y variantes; configuraciones relevantes; fallos frecuentes y escenarios de abuso; controles y telemetría; criterios de prueba y regresión. Producir un esquema, procedimiento reproducible, resultado esperado/observado, análisis de impacto y limitaciones.
-
-### 5. exfiltración y extracción
-
-Investigar arquitectura y dependencias; conceptos y variantes; configuraciones relevantes; fallos frecuentes y escenarios de abuso; controles y telemetría; criterios de prueba y regresión. Producir un esquema, procedimiento reproducible, resultado esperado/observado, análisis de impacto y limitaciones.
-
-### 6. evaluación adversarial
-
-Investigar arquitectura y dependencias; conceptos y variantes; configuraciones relevantes; fallos frecuentes y escenarios de abuso; controles y telemetría; criterios de prueba y regresión. Producir un esquema, procedimiento reproducible, resultado esperado/observado, análisis de impacto y limitaciones.
-
-### 7. retest y reporte
-
-Investigar arquitectura y dependencias; conceptos y variantes; configuraciones relevantes; fallos frecuentes y escenarios de abuso; controles y telemetría; criterios de prueba y regresión. Producir un esquema, procedimiento reproducible, resultado esperado/observado, análisis de impacto y limitaciones.
-
-## Procedimiento operativo
-
-1. Registrar autorización, objetivo, propietario, alcance, exclusiones, ventana y parada.
-2. Inventariar componentes, versiones, configuraciones, identidades y flujos de datos.
-3. Representar arquitectura, límites de confianza y escenarios de amenaza.
-4. Elegir pruebas proporcionales; justificar herramientas, parámetros y límites de impacto.
-5. Separar hechos, inferencias e hipótesis; correlacionar evidencia y falsos positivos.
-6. Priorizar mitigaciones, responsables, reversión y riesgo residual.
-7. Repetir pruebas, ejecutar regresión y sanear evidencias.
-8. Documentar cobertura, exclusiones, incertidumbre y fecha de revisión.
-
-## Laboratorio reproducible
-
-Entorno local o cuenta de pruebas aislada, sin datos reales ni objetivos de terceros; snapshots, privilegios mínimos y límites de recursos. Establecer baseline, introducir un fallo sintético del dominio, detectarlo, analizarlo, corregirlo reversiblemente y repetir la prueba. Entregar diagrama, inventario, modelo de amenazas, procedimiento, datos sintéticos, resultados esperados/observados y evidencia.
-
-## Evaluación
-
-Evaluar precisión, cobertura, reproducibilidad, calidad de evidencia, seguridad, análisis de falsos positivos y verificación de mitigación. No aprobar si falta autorización, procedencia, evidencia reproducible o retest. Incluir preguntas conceptuales, escenario, laboratorio y respuestas razonadas.
-
-## Fuentes y procedencia
-
-Pendiente de curación. Registrar título, editor, URL canónica, versión, fechas de publicación/consulta, licencia, SHA-256 del artefacto cuando aplique, temas respaldados y revisor. Priorizar documentación primaria oficial. No declarar verificada una fuente por su mera inclusión.
-
-## Criterios de publicación
-
-- [ ] Explicación técnica original y específica por tema y niveles L0–L4.
-- [ ] Diagramas, tablas, configuraciones y ejemplos versionados.
-- [ ] Fuentes primarias con vigencia, licencia y procedencia comprobadas.
-- [ ] Caso de estudio y laboratorio con resultados esperados.
-- [ ] Ejercicios con rúbrica y respuestas razonadas.
-- [ ] Revisión técnica independiente y pruebas de reproducibilidad.
-
-**Madurez:** `draft_structured_not_expert_validated`.
-
-
-## Artefactos recuperados de la línea histórica
-
-Material complementario aún no aprobado: [desarrollo teórico](AI_RED_TEAM_THEORETICAL_DEVELOPMENT_V1.md), [catálogo de pruebas](AI_RED_TEAM_TEST_CATALOG_V1.md), [guía de laboratorio](LAB_EXECUTION_GUIDE_V1.md), [harness sintético](lab_runner.py) y [sondas de modelo opt-in](model_probe.py).
-
-El harness ejecuta nueve casos sintéticos en memoria, sin modelo ni red. `model_probe.py` es independiente: loopback por defecto; remoto requiere HTTPS y `--allow-remote`. CI usa un servidor HTTP local simulado, no ejecuta sondas remotas ni valida un agente productivo.
+Un PASS de un caso solo aplica a ese caso, harness, versión y configuración. No demuestra seguridad universal, completitud curricular, T4, eficacia operativa ni resistencia general a prompt injection. No promover Skills ni cambiar madurez sin evidencia y revisión independiente.
