@@ -4,7 +4,7 @@
 
 - Repositorio: `Xero-29/CYBER_AI`.
 - Rama: `codex/institutional-consolidation-2026-11-30`.
-- Commit auditado: `f09f4b8591d436abc65fb328464d4b0807acf26e`.
+- Commit auditado: `1d16a762569c45f8780f9290ed5059913cc2048a`.
 - PR #31: abierto, draft, no fusionado; base `main` en `658a565acd0a5568bb56a1a7482f44260cd9efd1`.
 - No se modifica `main` ni se fusionan ramas históricas.
 
@@ -13,7 +13,9 @@
 - Python `push`: éxito.
 - Python `pull_request`: éxito.
 - Docker sandbox `pull_request`: éxito.
-- Suite global en el commit de hardening inicial: 912 pruebas ejecutadas, 5 omitidas, cero fallos. La suite más reciente previa a la revisión de AI Red Team ejecutó 917 pruebas, 5 omitidas, cero fallos.
+- Python `push` y `pull_request`: 928 pruebas, 5 omitidas, cero fallos en cada ejecución.
+- Docker sandbox `pull_request`: 928 pruebas, 4 omitidas, cero fallos; smoke test adicional dentro del contenedor: 25 pruebas, cero fallos.
+- Ejecuciones del commit `1d16a76`: Python push `48581237168`, Python PR `48581257592`, Docker PR `48581257612`.
 - Ruff dentro del sandbox endurecido: éxito.
 - Smoke test de unittest dentro del sandbox: éxito.
 - SBOM CycloneDX, hashes de dependencias y procedencia del build: éxito.
@@ -52,18 +54,18 @@ El detalle y la ruta de trabajo están en [FOUNDATIONS — índice y estado](../
 
 ## AI Red Team — prioridad 1 en paralelo
 
-- Desarrollo teórico estructurado para siete temas y catálogo de nueve casos sintéticos.
+- Desarrollo teórico estructurado para siete temas y catálogo ampliado a dieciocho casos sintéticos (ART-01…ART-18); los nueve casos ART-10…ART-18 añadidos tienen pruebas unitarias y pasan en CI.
 - Harness local sin modelo ni red; sonda de modelo separada y remota solo con opt-in explícito.
 - Siete fuentes externas con secciones revisadas y notas de evidencia hash; no son lecturas integrales.
 - No hay rutas enlazadas de evidencia de laboratorio ni revisión independiente.
-- Los nueve casos sintéticos cubren parcialmente los siete temas; faltan casos directos para supply chain, comunicación interagente, confianza humana, misinformation, model extraction/membership inference y retest end-to-end.
-- ART-10…ART-18 son propuestas de ampliación, no casos implementados.
+- La cobertura sigue siendo parcial. ART-13 es una simulación de presupuesto/canary, no mide membership inference; ART-15 etiqueta fixtures multimodales pero no ejecuta OCR/ASR; ART-16 valida metadatos de política, no el aislamiento real.
+- No hay evidencia de laboratorio aprobatoria enlazada en el manifiesto ni revisión independiente.
 
 El detalle está en [AI Red Team — índice y estado](../knowledge/deep_modules/ai_red_team/README.md), [su auditoría de aceptación](../knowledge/deep_modules/ai_red_team/AI_RED_TEAM_ACCEPTANCE_GAP_AUDIT_2026-12-10.md) y [la matriz de cobertura ART](../knowledge/deep_modules/ai_red_team/AI_RED_TEAM_COVERAGE_MATRIX_V1.md).
 
 ## Decisión de auditoría
 
-La reparación del pipeline de código está validada para este SHA. La aceptación de conocimiento permanece **no aprobada**. El siguiente trabajo es ampliar el harness AI Red Team con ART-10…ART-18 y cerrar la cobertura parcial documentada; en paralelo, cerrar las no conformidades FND-01.01/02 y evaluar FND-01.03. No empezar la prueba en caliente ni promover especialidades por el resultado de CI.
+La reparación del pipeline de código está validada para este SHA. La aceptación de conocimiento permanece **no aprobada**. El siguiente trabajo es producir evidencia estructurada y reproducible de ART-01…ART-18, ampliar ART-13/15/16 más allá de simulaciones y cerrar las no conformidades FND-01.01/02 y evaluar FND-01.03. No empezar la prueba en caliente ni promover especialidades por el resultado de CI.
 
 ## Criterio de salida de la siguiente etapa
 
