@@ -2219,6 +2219,69 @@
         "Core PDF, páginas iniciales: alineación con CSF 2.0 y sistema de identificadores"
       ],
       "review_note": "Fuente oficial final vigente a 2026-12-10. NIST indica que PF 1.1 es voluntario, facilita alineación con CSF 2.0 e incluye cambios en funciones/categorías/subcategorías. El alcance revisado es metadata/abstract y páginas iniciales; lectura completa y análisis detallado de los cambios siguen pendientes."
+    },
+    {
+      "id": "IEC-60300-1-2024",
+      "title": "IEC 60300-1:2024 Dependability management — Part 1: Managing dependability",
+      "publisher": "International Electrotechnical Commission",
+      "type": "international_standard",
+      "url": "https://webstore.iec.ch/en/publication/66489",
+      "version": "IEC 60300-1:2024, Edition 4.0",
+      "published": "2024-06-11",
+      "verification_status": "metadata_reviewed",
+      "verified_scope": "Página oficial IEC: título, edición, fecha, alcance y abstract. Texto normativo completo no inspeccionado.",
+      "domains": [
+        "foundations",
+        "reliability_engineering",
+        "systems_engineering"
+      ],
+      "review_date": "2026-12-10",
+      "sections_reviewed": [
+        "Metadata y abstract oficial IEC"
+      ],
+      "review_note": "Guía de gestión de dependability a lo largo del ciclo de vida; no se declara lectura del texto normativo completo."
+    },
+    {
+      "id": "ISO-IEC-25010-2023",
+      "title": "ISO/IEC 25010:2023 Systems and software engineering — Product quality model",
+      "publisher": "International Organization for Standardization / IEC",
+      "type": "international_standard",
+      "url": "https://www.iso.org/standard/78176.html",
+      "version": "ISO/IEC 25010:2023, Edition 2",
+      "published": "2023-11-15",
+      "verification_status": "metadata_reviewed",
+      "verified_scope": "Página oficial ISO: edición, fecha, estado y abstract del modelo de calidad de producto. Texto completo no inspeccionado.",
+      "domains": [
+        "foundations",
+        "software_quality",
+        "systems_engineering"
+      ],
+      "review_date": "2026-12-10",
+      "sections_reviewed": [
+        "Metadata y abstract oficial ISO"
+      ],
+      "review_note": "Modelo de calidad de producto ICT/software con nueve características; no sustituye un programa de dependability de sistema sociotécnico."
+    },
+    {
+      "id": "ISO-14971-2019",
+      "title": "ISO 14971:2019 Medical devices — Application of risk management to medical devices",
+      "publisher": "International Organization for Standardization",
+      "type": "international_standard",
+      "url": "https://www.iso.org/standard/72704.html",
+      "version": "ISO 14971:2019, Edition 3; confirmed 2025",
+      "published": "2019-12-10",
+      "verification_status": "metadata_reviewed",
+      "verified_scope": "Página oficial ISO: alcance, edición, publicación y confirmación en 2025. Texto normativo completo no inspeccionado.",
+      "domains": [
+        "foundations",
+        "safety_engineering",
+        "medical_device_security"
+      ],
+      "review_date": "2026-12-10",
+      "sections_reviewed": [
+        "Metadata y abstract oficial ISO; estado de confirmación 2025"
+      ],
+      "review_note": "Proceso de gestión de riesgos para dispositivos médicos; no es método universal de safety ni fija niveles universales de riesgo aceptable."
     }
   ],
   "last_updated": "2026-12-10"
