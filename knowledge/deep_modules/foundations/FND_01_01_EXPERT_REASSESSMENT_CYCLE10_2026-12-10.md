@@ -79,3 +79,8 @@ Se añadió `FND_01_01_PRIMARY_SOURCE_REVIEW_CYCLE10_2026-12-10.md` con seccione
 Las pruebas automatizadas de software validan el runner sintético; no administran T-03/T-08/T-46 a un candidato ni demuestran competencia de aprendizaje. Las pruebas C-01 a C-46 de la matriz de evaluación siguen requiriendo respuestas y evidencia de evaluación.
 
 No se cambia el estado de las doce capas, las cuatro capacidades, las puertas de evidencia ni la madurez: **T0/O0** hasta que se cierre la evidencia correspondiente. La evaluación supervisada y revisión disciplinar independiente no pueden declararse realizadas por esta implementación.
+
+
+## 9. Nuevas afirmaciones de trazabilidad
+
+Se añadieron C-47 a C-49 a la matriz para que la nueva cobertura de propiedades emergentes, privacidad por acción de datos y riesgo multidimensional tenga requisitos y pruebas explícitos. Los tres casos T-47 a T-49 están propuestos, no administrados. Se añadieron los criterios correspondientes al instrumento V2 y a la guía de evaluación. No cambia T0/O0.

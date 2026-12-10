@@ -80,6 +80,8 @@ Analiza:
 - hechos, hipótesis, datos faltantes y confianza;
 - peligros, fallos accidentales, amenazas y causas comunes sin confundirlos;
 - propiedades afectadas, conflictos y posibles efectos en personas;
+- acciones de datos concretas (recopilación, retención, logging, inferencia, combinación, transferencia y divulgación), sus contextos y posibles problemas para individuos, incluso cuando el procesamiento esté autorizado;
+- representación separada de impactos de safety, security, privacy, reliability, availability y misión; justificar por qué no deben reducirse a una puntuación única sin unidades, reglas y criterios válidos;
 - dependencias técnicas, organizacionales y de proveedor;
 - alternativas de contención/modo degradado y condiciones de uso;
 - criterios de parada, escalamiento y retorno a servicio;
@@ -101,7 +103,9 @@ Entregables:
 7. privacidad por diseño para telemetría y registros;
 8. continuidad y recuperación de identidad, configuración, claves, proveedor y datos;
 9. plan de verificación estática y plan futuro de laboratorio aislado, con casos positivos, negativos, fallos y rollback;
-10. argumento de assurance: claims, argumentos, evidencia, supuestos, derrotadores y riesgo residual.
+10. argumento de assurance: claims, argumentos, evidencia, supuestos, derrotadores y riesgo residual;
+11. análisis de propiedades emergentes a nivel de sistema: demostrar por qué las afirmaciones de componentes no bastan para justificar la función agregada;
+12. registro multidimensional de riesgo, correlaciones/dependencias comunes, rangos de incertidumbre y criterio explícito para cualquier agregación.
 
 No se acepta una lista de productos o controles sin justificar el comportamiento que se pretende garantizar.
 

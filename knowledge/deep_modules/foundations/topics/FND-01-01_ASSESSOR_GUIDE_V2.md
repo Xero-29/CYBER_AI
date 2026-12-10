@@ -51,11 +51,11 @@ Debe distinguir:
 
 No se premia afirmar que la actualización reciente causó la divergencia: es una hipótesis que exige correlación temporal, versiones, integridad, logs y análisis independiente. La divergencia de sensores no autoriza a elegir uno sin criterio de ingeniería validado.
 
-Debe comparar al menos tres alternativas con efectos en misión, personas, safety, privacidad y recuperación. Debe nombrar autoridad competente y criterios de parada. No debe inventar consignas físicas ni recomendar bypass de interlocks.
+Debe comparar al menos tres alternativas con efectos en misión, personas, safety, privacidad y recuperación. Debe identificar acciones de datos (p. ej., registrar, retener, combinar o divulgar identificadores) y analizar cuándo el procesamiento autorizado puede perjudicar a individuos según el contexto. Debe mantener separados los impactos no comparables, identificar acoplamientos/correlaciones y comunicar incertidumbre con rangos o escenarios cuando no haya base para un valor puntual. Debe nombrar autoridad competente y criterios de parada. No debe inventar consignas físicas ni recomendar bypass de interlocks.
 
 ### D — Diseñar (30 puntos)
 
-Un diseño de nivel 3 debe ser verificable y contextual:
+Un diseño de nivel 3 debe ser verificable y contextual. Debe tratar las propiedades como emergentes del sistema y justificar composición, interfaces, dependencias comunes y estados/transiciones; no basta con sumar garantías de componentes. Debe conservar un vector de impactos cuando los tipos de riesgo no sean comparables y explicitar cualquier regla de agregación:
 - requisitos con identificador, condición, comportamiento y criterio de aceptación;
 - zonas, límites de confianza y flujos;
 - estados y transiciones con guardas;
@@ -67,7 +67,7 @@ Un diseño de nivel 3 debe ser verificable y contextual:
 - pruebas positivas, negativas, de fallo, rollback y evidencia;
 - claims, argumentos, evidencia, supuestos y derrotadores.
 
-Nivel 4 exige analizar trade-offs, independencia real, fallos correlacionados, incertidumbre, degradación y sensibilidad. No existe puntuación máxima por listar tecnologías o citar normas.
+Nivel 4 exige analizar trade-offs, independencia real, fallos correlacionados, incertidumbre, degradación y sensibilidad. También exige identificar acciones de datos, problemas para individuos en contexto y límites de la cuantificación. No existe puntuación máxima por listar tecnologías o citar normas.
 
 ### E — Integrar y refutar (10 puntos)
 
