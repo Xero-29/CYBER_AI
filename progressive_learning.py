@@ -203,7 +203,7 @@ def read_verified_report(evidence_ref, *, agent=None):
 
 def _evidence_still_valid(event):
     """Comprueba que los hashes de todos los artefactos sigan coincidiendo."""
-    expected = event.get("evidence_digests")
+    expected = event.get("evidence_sha256")
     if not isinstance(expected, dict) or not expected:
         return False
     try:

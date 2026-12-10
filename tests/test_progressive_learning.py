@@ -100,7 +100,7 @@ class TestProgressiveLearning(unittest.TestCase):
         return report_ref
 
     def test_verified_success_requires_evidence_and_rewards(self):
-        evidence_ref = self.write_evidence()
+        evidence_ref = self.write_evidence(agent="FORJA")
         event = record_feedback(
             agent="FORJA",
             outcome="verified_success",
