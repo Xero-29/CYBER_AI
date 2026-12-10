@@ -27,16 +27,16 @@ Functional safety no es sinónimo de safety general ni de cybersecurity. Su apli
 
 ## 3. Dependability, reliability, availability y maintainability
 
-IEC 60300-1:2024 describe dependability como capacidad de funcionar como se requiere cuando se requiere, y como término paraguas para atributos cuantitativos y cualitativos que permiten operar como se desea y continuar haciéndolo a lo largo del tiempo. El estándar ofrece guía de gestión y aplicación a sistemas, productos y servicios durante el ciclo de vida.
+El abstract oficial de IEC 60300-1:2024 confirma que la publicación ofrece guía para gestionar dependability en sistemas, productos y servicios a lo largo del ciclo de vida. La revisión realizada fue de metadatos/abstract, no del texto normativo completo; por tanto, esa inspección no basta para atribuirle una taxonomía detallada ni para validar una definición normativa de dependability. La formulación amplia que sigue se mantiene como definición de trabajo hasta completar la lectura autorizada.
 
 ISO/IEC 25010:2023 define un modelo de calidad de producto para productos ICT/software con nueve características y subcaracterísticas. No debe tratarse como norma completa de dependability de todo sistema sociotécnico ni como sustituto de IEC 60300.
 
-**Consecuencia curricular:** distinguir:
+**Consecuencia curricular provisional:** enseñar y evaluar por separado estas dimensiones operativas, sin presentarlas como transcripción de cláusulas IEC hasta revisar el texto completo:
 - reliability: probabilidad de cumplir una función sin fallo durante un intervalo bajo condiciones especificadas;
 - availability: capacidad de estar en estado de realizar la función cuando se requiere;
 - maintainability: capacidad/eficacia de restaurar o mantener un elemento según condiciones y recursos definidos;
 - supportability: capacidad de sostener operación y mantenimiento mediante recursos/procesos de soporte;
-- dependability: paraguas que integra atributos pertinentes, no sinónimo de reliability.
+- dependability: concepto amplio de gestión que no debe usarse como sinónimo de reliability; la composición normativa exacta de sus atributos queda pendiente.
 
 La fórmula de disponibilidad estacionaria con tiempos medios es una aproximación condicionada. Deben declararse las definiciones de MUT/MDT o MTBF/MTTR, frontera del sistema, topología, mantenimiento, cobertura de conmutación, correlación y degradación.
 
@@ -64,7 +64,7 @@ ISO confirma que ISO 14971:2019 sigue vigente tras revisión de 2025. Es un proc
 
 1. Expresar seguridad en términos de activos, pérdidas, consecuencias y restricciones; no solo controles.
 2. Separar safety general, functional safety y cybersecurity.
-3. Usar dependability como término paraguas; no intercambiarlo con reliability.
+3. No intercambiar dependability con reliability; mantener provisional la taxonomía de atributos hasta revisar IEC 60300-1:2024 completo.
 4. Definir la unidad y el criterio de fallo antes de calcular confiabilidad.
 5. Definir disponibilidad como estado de servicio requerido, incluyendo degradación y frontera del sistema.
 6. No aplicar fórmulas serie/paralelo sin declarar independencia, necesidad de componentes y lógica de conmutación.
@@ -85,7 +85,7 @@ Todas las pruebas T-39 a T-43 están propuestas, no administradas. Se requiere l
 
 ## 9. Límites y dictamen
 
-- Las fuentes IEC/ISO se revisaron a nivel de página oficial, metadatos y abstract; no se inspeccionó el texto normativo completo.
+- Las fuentes IEC/ISO se revisaron a nivel de página oficial, metadatos y abstract; no se inspeccionó el texto normativo completo. Las definiciones/taxonomías derivadas de esas normas permanecen provisionales.
 - NIST SP 800-160 Vol. 1 y SP 800-30 se apoyaron en extractos oficiales pertinentes; no se declara lectura integral adicional en este ciclo.
 - PF 1.1 no se ha leído integralmente.
 - No hay revisión externa de safety, dependability, privacy engineering o ingeniería de sistemas.
