@@ -87,3 +87,42 @@ La matriz solo puede considerarse completa para administración cuando:
 | Adjudicar discrepancias y pilotar instrumento | Pendiente |
 
 **Dictamen:** esta matriz mejora la trazabilidad documental y permite preparar una ejecución controlada. No constituye evidencia de aprendizaje, validez psicométrica, conformidad normativa ni madurez. FND-01.01 permanece T0/O0.
+
+
+## 7. Extensión basada en la revisión primaria NIST Vol. 2 Rev. 1 — ciclo 3
+
+La siguiente extensión añade afirmaciones C-13 a C-21. Se conserva la matriz original; no se marcan pruebas como ejecutadas.
+
+| ID | Afirmación que debe sostenerse | Fuente primaria / ubicación | Requisito verificable | Prueba propuesta | Evidencia exigida | Estado |
+|---|---|---|---|---|---|---|
+| C-13 | Los objetivos y técnicas de resiliencia pueden producir conflictos y sinergias; la selección requiere trade-offs. | NIST SP 800-160 Vol. 2 Rev. 1, §3.1.4, p. 26; §3.1.5, pp. 27–28. | R-13: comparar al menos dos alternativas e identificar efectos favorables/adversos en resiliencia, safety, reliability, availability, rendimiento, operación y riesgo programático. | T-13: caso de MFA/IdP compartido en función crítica; comparar alternativas y modos degradados. | E-13: tabla de trade-offs, actores, dependencias, criterios, sensibilidad y decisión. | proposed_not_executed |
+| C-14 | La selección de constructos debe considerar disciplinas e inversiones existentes y ubicación arquitectónica. | NIST SP 800-160 Vol. 2 Rev. 1, §§3.1.5–3.1.6, pp. 27–30. | R-14: mapear constructos a capacidades existentes, componentes, interfaces, capas y sistemas de soporte. | T-14: mapa de capacidades y puntos arquitectónicos de un servicio replicado con dependencias comunes. | E-14: mapa de cobertura, inventario de capacidades y fuentes de confirmación. | proposed_not_executed |
+| C-15 | El análisis necesita contexto programático, arquitectónico, operacional, de soporte, dependencia y temporal. | NIST SP 800-160 Vol. 2 Rev. 1, §§3.2.1.1–3.2.1.3, pp. 33–36. | R-15: describir misión, funciones primarias/secundarias, criticidad, reliability requerida, administración, mantenimiento, dependencias y variaciones temporales. | T-15: reconstruir contexto de un sistema de acceso remoto de mantenimiento de infraestructura esencial. | E-15: diagramas de contexto, escenarios operacionales, mapa de dependencias, supuestos y límites. | proposed_not_executed |
+| C-16 | El contexto de amenazas debe incluir fuentes adversariales y no adversariales y sus efectos sobre misión. | NIST SP 800-160 Vol. 2 Rev. 1, §3.2.1.4, pp. 36–37. | R-16: describir fuentes, eventos, escenarios, horizonte, duración, alcance y recursos/funciones afectados. | T-16: diferenciar ataque, error de configuración, fallo de proveedor y pérdida de energía con hechos e hipótesis separados. | E-16: registro de escenarios, árbol causal, fuentes y datos faltantes. | proposed_not_executed |
+| C-17 | La mejora exige una línea base de capacidades y brechas sustentada por evidencia. | NIST SP 800-160 Vol. 2 Rev. 1, §3.2.2, pp. 38–39. | R-17: documentar capacidades presentes, evidencia de eficacia, cobertura, brechas, problemas y criterios de evaluación. | T-17: contrastar controles declarados con resultados de pruebas, incidentes, ejercicios y evaluaciones. | E-17: matriz de línea base, artefactos originales, brechas y criterios. | proposed_not_executed |
+| C-18 | Fragilidad y superficie de ataque dependen de recursos críticos, dependencias, centralidad y contexto ampliado. | NIST SP 800-160 Vol. 2 Rev. 1, §3.2.3.1, pp. 40–41. | R-18: identificar recursos críticos, puntos únicos, dependencias temporales, concentración, propagación y superficies técnicas/operacionales/de soporte. | T-18: grafo de dependencias, análisis de nodos centrales y escenarios de estrés. | E-18: grafo reproducible, supuestos, análisis de fragilidad y resultados. | proposed_not_executed |
+| C-19 | Cada oportunidad de mejora debe trazarse desde escenario y recurso hasta objetivo, elemento arquitectónico y efecto esperado. | NIST SP 800-160 Vol. 2 Rev. 1, §§3.2.3.2–3.2.3.3, pp. 41–42. | R-19: relacionar escenario, recurso crítico, objetivo priorizado, técnica/enfoque, componente y métrica de eficacia. | T-19: auditar una propuesta de mejora y detectar saltos de trazabilidad. | E-19: cadena escenario→recurso→objetivo→técnica→componente→métrica→prueba. | proposed_not_executed |
+| C-20 | Las soluciones pueden ser técnicas, procedimentales o combinadas y deben evaluarse con criterios explícitos. | NIST SP 800-160 Vol. 2 Rev. 1, §3.2.4, pp. 43–45. | R-20: comparar soluciones y registrar ambiente de evaluación, datos, criterios, incertidumbre y límites de generalización. | T-20: comparar alternativa técnica, procedimental e híbrida para una dependencia crítica. | E-20: análisis de alternativas, resultados, sensibilidad, costo/efectos y limitaciones. | proposed_not_executed |
+| C-21 | Una recomendación debe derivarse de alternativas analizadas y conservar la decisión y riesgo residual trazables. | NIST SP 800-160 Vol. 2 Rev. 1, §3.2.5, p. 46 y siguientes. | R-21: formular curso de acción con responsable, prioridad, alternativa descartada, aceptación de riesgo y disparadores de revisión. | T-21: revisión adversarial para identificar evidencia que cambiaría la recomendación. | E-21: decision record, criterios, supuestos, desacuerdos y aceptación de riesgo. | proposed_not_executed |
+
+### 7.1 Reglas de interpretación de las pruebas
+
+- T-13 a T-21 son diseños de evaluación, no resultados.
+- Una matriz de cobertura no prueba eficacia; cada capacidad debe enlazarse a evidencia adecuada.
+- Una puntuación cualitativa o semicuantitativa no es probabilidad calibrada salvo que exista método y datos que lo justifiquen.
+- Una prueba de laboratorio o modelo acredita comportamiento bajo las condiciones modeladas; no prueba automáticamente operación real.
+- No se debe declarar independencia de componentes o regiones sin análisis de dependencias y causa común.
+- Los escenarios y criterios de aceptación deben fijarse antes de ejecutar la prueba para evitar adaptar el umbral al resultado.
+
+### 7.2 Estado ampliado
+
+| Actividad | Estado |
+|---|---|
+| Añadir C-13 a C-21 y vínculos R/T/E | Diseñado documentalmente |
+| Ejecutar T-13 a T-21 | No ejecutado |
+| Revisar Appendix D y Appendix E completos de Vol. 2 | Pendiente |
+| Revisión de especialista en resilience/safety/reliability | Pendiente |
+| Evaluación fría V2 | No administrada |
+| Calificación independiente doble | Pendiente |
+
+**Dictamen:** la extensión amplía cobertura y trazabilidad sobre el proceso analítico de resiliencia; no constituye validación de las afirmaciones ni cierre de no conformidades. FND-01.01 permanece T0/O0.
