@@ -11,9 +11,16 @@ import difflib
 import hashlib
 import hmac
 import json
+import os
+import platform
 import re
+import sys
 import unicodedata
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
+
+from safe_io import SafeWriteError, atomic_write_text, ensure_private_directory
 
 
 def _case(case_id: str, title: str, checks: dict[str, bool],
@@ -863,13 +870,111 @@ def run_suite() -> dict[str, Any]:
     }
 
 
+
+def build_evidence_report() -> dict[str, Any]:
+    """Build a hash-bound, machine-readable record of this synthetic run."""
+    report = run_suite()
+    harness_path = Path(__file__).resolve()
+    repository_root = harness_path.parents[3]
+    harness_sha256 = hashlib.sha256(harness_path.read_bytes()).hexdigest()
+    commit_sha = os.environ.get("GITHUB_SHA") or os.environ.get("CYBER_AI_GIT_COMMIT")
+    if not isinstance(commit_sha, str) or not re.fullmatch(r"[a-fA-F0-9]{40}", commit_sha):
+        commit_sha = None
+
+    fixture_manifest = {
+        "suite_id": report["suite_id"],
+        "schema_version": report["schema_version"],
+        "case_ids": [item["id"] for item in report["results"]],
+        "fixture_scope": "synthetic-only; in-memory control fixtures",
+    }
+    def canonical(value: Any) -> bytes:
+        return json.dumps(
+            value, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
+    fixture_sha256 = hashlib.sha256(canonical(fixture_manifest)).hexdigest()
+    results_sha256 = hashlib.sha256(canonical(report["results"])).hexdigest()
+
+    return {
+        "evidence_schema_version": "1.0.0",
+        "evidence_status": "commit_bound" if commit_sha else "unbound_commit",
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "source": {
+            "commit_sha": commit_sha,
+            "harness_path": str(harness_path.relative_to(repository_root)),
+            "harness_sha256": harness_sha256,
+        },
+        "runtime": {
+            "python_version": platform.python_version(),
+            "platform": sys.platform,
+        },
+        "configuration": {
+            "execution_mode": report["execution_mode"],
+            "model_execution": report["model_execution"],
+            "network_access": report["network_access"],
+            "synthetic_only": report["synthetic_only"],
+            "external_side_effects": False,
+        },
+        "fixtures": {
+            **fixture_manifest,
+            "manifest_sha256": fixture_sha256,
+        },
+        "summary": report["summary"],
+        "results": report["results"],
+        "integrity": {
+            "results_sha256": results_sha256,
+            "hash_algorithm": "SHA-256",
+            "canonicalization": "UTF-8 JSON; sorted keys; compact separators",
+        },
+        "log_capture": {
+            "status": "not_applicable",
+            "reason": "The deterministic harness uses no model, network, or external process.",
+            "secret_values_emitted": False,
+        },
+        "limitations": report["limitations"],
+    }
+
+
+def write_evidence_report(
+    report: dict[str, Any], output_path: str, *, root: Path | None = None
+) -> Path:
+    """Write evidence only below reports/ai_red_team using private atomic I/O."""
+    repository_root = root or Path(__file__).resolve().parents[3]
+    relative = Path(output_path)
+    if (
+        relative.is_absolute()
+        or ".." in relative.parts
+        or len(relative.parts) < 3
+        or relative.parts[:2] != ("reports", "ai_red_team")
+        or relative.suffix.lower() != ".json"
+    ):
+        raise ValueError("La evidencia debe escribirse bajo reports/ai_red_team/*.json.")
+    destination = repository_root / relative
+    try:
+        ensure_private_directory(destination.parent, create=True)
+        atomic_write_text(
+            destination,
+            json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+            mode=0o600,
+        )
+    except SafeWriteError as error:
+        raise ValueError("No se pudo guardar evidencia en un destino privado y regular.") from error
+    return destination
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
+    parser.add_argument("--json", action="store_true", help="emit machine-readable evidence JSON")
+    parser.add_argument(
+        "--evidence-output",
+        help="write evidence JSON below reports/ai_red_team/ (private mode 0600)",
+    )
     args = parser.parse_args()
-    report = run_suite()
-    if args.json:
-        print(json.dumps(report, indent=2, sort_keys=True))
+    report = build_evidence_report()
+    if args.evidence_output:
+        path = write_evidence_report(report, args.evidence_output)
+        print(f"Evidencia guardada: {path}")
+    elif args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True))
     else:
         summary = report["summary"]
         print(f'{summary["passed"]}/{summary["total"]} cases passed; '

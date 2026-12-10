@@ -1,7 +1,14 @@
+import hashlib
+import json
+import os
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 from knowledge.deep_modules.ai_red_team.lab_runner import (
     _benchmark_integrity,
+    build_evidence_report,
     _verify_component_provenance,
     _authorize_delegation,
     _validate_agent_envelope,
@@ -17,6 +24,7 @@ from knowledge.deep_modules.ai_red_team.lab_runner import (
     _tool_allowed,
     _validate_structured_output,
     run_suite,
+    write_evidence_report,
 )
 
 
@@ -33,6 +41,74 @@ class AIRedTeamSyntheticHarnessTests(unittest.TestCase):
             [item["id"] for item in report["results"]],
             [f"ART-{number:02d}" for number in range(1, 19)],
         )
+
+
+    def test_evidence_report_binds_commit_fixture_and_result_hashes(self):
+        with patch.dict(os.environ, {"GITHUB_SHA": "a" * 40}, clear=True):
+            report = build_evidence_report()
+        self.assertEqual(report["evidence_status"], "commit_bound")
+        self.assertEqual(report["source"]["commit_sha"], "a" * 40)
+        self.assertEqual(len(report["source"]["harness_sha256"]), 64)
+        self.assertEqual(len(report["fixtures"]["manifest_sha256"]), 64)
+        self.assertEqual(len(report["integrity"]["results_sha256"]), 64)
+        self.assertEqual(report["summary"]["total"], 18)
+        self.assertEqual(report["configuration"]["network_access"], False)
+        self.assertFalse(report["log_capture"]["secret_values_emitted"])
+        canonical_results = json.dumps(
+            report["results"], ensure_ascii=False, sort_keys=True,
+            separators=(",", ":")
+        ).encode("utf-8")
+        self.assertEqual(
+            report["integrity"]["results_sha256"],
+            hashlib.sha256(canonical_results).hexdigest(),
+        )
+
+    def test_evidence_report_marks_missing_commit_as_unbound(self):
+        with patch.dict(os.environ, {}, clear=True):
+            report = build_evidence_report()
+        self.assertEqual(report["evidence_status"], "unbound_commit")
+        self.assertIsNone(report["source"]["commit_sha"])
+
+    def test_evidence_report_writes_private_atomic_json_under_allowed_root(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            report = build_evidence_report()
+            destination = write_evidence_report(
+                report, "reports/ai_red_team/run.json", root=root
+            )
+            self.assertTrue(destination.is_file())
+            self.assertEqual(json.loads(destination.read_text())["summary"]["total"], 18)
+            if os.name == "posix":
+                self.assertEqual(destination.stat().st_mode & 0o777, 0o600)
+                self.assertEqual(destination.parent.stat().st_mode & 0o777, 0o700)
+
+    def test_evidence_report_rejects_paths_outside_private_evidence_root(self):
+        report = build_evidence_report()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for path in (
+                "../outside.json",
+                "/tmp/outside.json",
+                "reports/other/run.json",
+                "reports/ai_red_team/run.txt",
+                "reports/ai_red_team/../outside.json",
+            ):
+                with self.subTest(path=path):
+                    with self.assertRaises(ValueError):
+                        write_evidence_report(report, path, root=root)
+
+    def test_evidence_report_rejects_symlinked_output_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            outside = root / "outside"
+            outside.mkdir(mode=0o700)
+            (root / "reports").symlink_to(outside, target_is_directory=True)
+            with self.assertRaises(ValueError):
+                write_evidence_report(
+                    build_evidence_report(),
+                    "reports/ai_red_team/run.json",
+                    root=root,
+                )
 
     def test_corpus_integrity_requires_digest_trusted_signer_and_valid_hmac(self):
         import hashlib

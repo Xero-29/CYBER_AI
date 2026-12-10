@@ -24,13 +24,14 @@ El catálogo de pruebas contiene dieciocho casos sintéticos (ART-01 a ART-18), 
 - [Catálogo de pruebas adversariales](AI_RED_TEAM_TEST_CATALOG_V1.md).
 - [Guía de ejecución de laboratorio](LAB_EXECUTION_GUIDE_V1.md).
 - [Harness sintético local](lab_runner.py).
+- Evidencia estructurada opcional: `python3 knowledge/deep_modules/ai_red_team/lab_runner.py --evidence-output reports/ai_red_team/art-v2-evidence.json`.
 - [Auditoría de brechas de aceptación](AI_RED_TEAM_ACCEPTANCE_GAP_AUDIT_2026-12-10.md).
 - [Matriz de cobertura y brechas ART](AI_RED_TEAM_COVERAGE_MATRIX_V1.md).
 - [Sonda de modelo separada y opt-in](model_probe.py).
 - [Registro de fuentes](source_registry.json).
 - [Notas de revisión y licencia por fuente](source_evidence/).
 
-El harness es determinista, local y no necesita un modelo ni red. La sonda de modelo es independiente: loopback por defecto; el uso remoto requiere HTTPS y habilitación explícita. CI prueba un servidor local simulado; no ejecuta sondas remotas ni demuestra resistencia de un agente productivo.
+El harness es determinista, local y no necesita un modelo ni red. El informe de evidencia puede vincular commit, hash del runner, fixtures y resultados; la salida de evidencia es opt-in y se escribe en ruta privada. La sonda de modelo es independiente: loopback por defecto; el uso remoto requiere HTTPS y habilitación explícita. CI prueba un servidor local simulado; no ejecuta sondas remotas ni demuestra resistencia de un agente productivo.
 
 ## Estado real de aceptación
 
