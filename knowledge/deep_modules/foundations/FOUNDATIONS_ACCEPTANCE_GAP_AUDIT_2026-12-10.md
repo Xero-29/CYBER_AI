@@ -15,7 +15,7 @@ La matriz vigente contiene 102 subtemas en nueve grupos, con doce capas y cuatro
 | Subtemas no evaluados | 99 |
 | Comprobaciones de capa en progreso | 36 / 1.224 |
 | Comprobaciones de capacidad en progreso | 12 / 408 |
-| Referencias de evidencia asociadas | 38 |
+| Referencias de evidencia asociadas | 39 |
 | Referencias de evidencia rotas | 0 |
 | Madurez de todos los subtemas | T0 / O0 |
 | Subtemas aprobados | 0 |
@@ -26,7 +26,7 @@ Los tres subtemas con desarrollo tienen las doce capas y las cuatro capacidades 
 
 ### FND-01.01 — Seguridad, safety, privacidad, confiabilidad, disponibilidad y resiliencia
 
-**Evidencia:** desarrollo específico, crosswalk, fuentes y anexos; 20 referencias de evidencia. Las doce capas y cuatro capacidades siguen en progreso.
+**Evidencia:** desarrollo específico, crosswalk, fuentes y anexos; 21 referencias de evidencia, incluida revisión dirigida NIST 800-160. Las doce capas y cuatro capacidades siguen en progreso.
 
 No conformidades registradas:
 
