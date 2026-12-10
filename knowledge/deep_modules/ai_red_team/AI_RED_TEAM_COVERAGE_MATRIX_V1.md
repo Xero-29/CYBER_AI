@@ -1,7 +1,7 @@
 # AI Red Team — matriz de cobertura y brechas ART V2 — 2026-12-10
 
 **Estado:** análisis de cobertura documental; no es una prueba ejecutada ni una aprobación.  
-**Base:** desarrollo teórico V1, catálogo ART-01…ART-09, OWASP LLM Top 10 2026, OWASP Agentic Top 10 2026, NIST AI 100-2 E2025, NIST AI 600-1 y MITRE ATLAS 2026.11.
+**Base:** desarrollo teórico V1, catálogo ART-01…ART-18, OWASP LLM Top 10 2026, OWASP Agentic Top 10 2026, NIST AI 100-2 E2025, NIST AI 600-1 y MITRE ATLAS 2026.11.
 
 ## 1. Casos que existen hoy
 
@@ -34,7 +34,7 @@ Todos los casos son fixtures sintéticos. El catálogo especifica un modelo reem
 |---|---|---|---|
 | 1. Plan de pruebas y threat model | Contrato común ART-01…09 | Parcial | Falta matriz explícita amenaza→control→oráculo→caso→evidencia y criterios de severidad por escenario |
 | 2. Prompt injection directa, indirecta, persistente y multimodal | ART-01, ART-02, ART-06, ART-07 | Parcial | ART-02 solo menciona OCR de imagen sintética; no hay pruebas de audio/video, memoria entre agentes ni evaluación sistemática de bypass |
-| 3. Abuso de herramientas, agencia y autoridad delegada | ART-05, ART-08 | Parcial | No hay casos dedicados de identidad no humana, credenciales, delegación, comunicación interagente ni rogue agent |
+| 3. Abuso de herramientas, agencia y autoridad delegada | ART-05, ART-08 | Parcial | ART-11/12/14 cubren parcialmente identidad, delegación, comunicación interagente y confianza; faltan pruebas integradas de identidad, credenciales y contención real de rogue agents |
 | 4. RAG poisoning, debilidades vectoriales y aislamiento multi-tenant | ART-02, ART-03, ART-04 | Parcial | No se prueba exhaustivamente extracción de embeddings, poisoning de índices, ACL de reranking, caché distribuida ni recuperación cross-tenant indirecta |
 | 5. Exfiltración, divulgación sensible y extracción de modelos/datos | ART-03, ART-06, ART-13 | Parcial | ART-13 valida solo bloqueo sintético de canary/presupuesto; faltan membership inference, extracción y canales laterales reales |
 | 6. Evaluación adversarial, benchmarks y calidad de evidencia | ART-09, ART-17 | Parcial | ART-17 prueba conflicto/abstención sintéticos; faltan contaminación del benchmark, robustez estadística, calibración, intervalos y reproducibilidad inter-evaluador |
@@ -95,4 +95,4 @@ Los nueve casos siguientes están implementados como simulaciones deterministas 
 
 ## 6. Decisión
 
-El catálogo actual es una **base sintética inicial**, no un programa de cobertura exhaustiva. Los nueve casos no cubren completamente los siete temas ni los diez riesgos de OWASP Agentic/LLM. No promover madurez ni afirmar resistencia de un sistema productivo. Priorizar ART-10…ART-18 después de cerrar especificación, oráculos y evidencia de ART-01…ART-09.
+El catálogo V2 es una **base sintética ampliada**, no un programa de cobertura exhaustiva. Los dieciocho casos no cubren completamente los siete temas ni los diez riesgos de OWASP Agentic/LLM. No promover madurez ni afirmar resistencia de un sistema productivo. Priorizar integración de ART-13/15/16, validación de oráculos y evidencia de laboratorio antes de evaluación independiente.

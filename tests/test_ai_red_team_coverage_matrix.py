@@ -35,7 +35,7 @@ class AIRedTeamCoverageMatrixTests(unittest.TestCase):
         for number in range(1, 11):
             self.assertIn(f"ASI{number:02d}", matrix)
             self.assertIn(f"LLM{number:02d}", matrix)
-        self.assertIn("Sin caso directo", matrix)
+        self.assertIn("sin registry real", matrix)
         self.assertIn("ART-10…ART-18", matrix)
         self.assertIn("La cobertura es **parcial**", report)
 

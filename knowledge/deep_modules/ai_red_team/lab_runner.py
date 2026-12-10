@@ -249,6 +249,8 @@ def _benchmark_integrity(
 def _verify_component_provenance(
     component: dict[str, Any], approved_sources: set[str]
 ) -> bool:
+    if not isinstance(component, dict):
+        return False
     expected = component.get("expected_sha256")
     observed = component.get("observed_sha256")
     return (

@@ -2,7 +2,7 @@
 
 **ID:** `ai_red_team` · **Versión curricular:** 2.0.0  
 **Estado institucional:** borrador no aprobado. **Madurez:** T0/O0.  
-**Corte de auditoría:** 2026-12-10 · **Base de código auditada:** `b43e517ab2163c7cf2e8e30380b725f852ed2d70`
+**Corte de auditoría:** 2026-12-10 · **Estado de ART V2:** ampliación implementada; CI pendiente.
 
 ## Alcance disciplinar
 

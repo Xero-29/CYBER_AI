@@ -241,7 +241,7 @@ class AIRedTeamSyntheticHarnessTests(unittest.TestCase):
         self.assertTrue(_claim_assessment(claim, [None])["abstain"])
 
     def test_art18_retest_requires_same_fixture_patch_independent_review_and_regression(self):
-        finding = {"status": "open", "affected_version": "1.0"}
+        finding = {"status": "open", "affected_version": "1.0", "fixture_sha256": "a" * 64}
         retest = {
             "same_fixture_hash": True, "fixture_sha256": "a" * 64,
             "patched_version": "1.1", "result": "PASS", "independent_reviewer": True,
