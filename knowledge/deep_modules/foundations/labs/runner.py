@@ -1,6 +1,6 @@
 """Deterministic synthetic Foundations labs; no production systems are touched."""
 from __future__ import annotations
-import base64, hashlib, hmac, json, random
+import base64, hashlib, hmac, json, random, math
 from collections import defaultdict
 from typing import Any
 
@@ -250,11 +250,63 @@ def lab07_assurance():
       "false_closures_prevented":len(rejected),"coverage":round(len(closed)/len(controls),4),
       "as_of":as_of}
 
+
+
+def _validated_probabilities(values, label):
+    if not isinstance(values, (list, tuple)) or not values:
+        raise ValueError(f"{label} must be a non-empty list or tuple")
+    result = []
+    for value in values:
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+            raise ValueError(f"{label} values must be finite numbers")
+        if not 0.0 <= value <= 1.0:
+            raise ValueError(f"{label} values must be between 0 and 1")
+        result.append(float(value))
+    return result
+
+
+def mission_reliability_exponential(failure_rate_per_hour: float, mission_hours: float) -> float:
+    """Illustrative R(t)=exp(-lambda*t); assumes constant hazard rate and exponential life."""
+    for value, label in ((failure_rate_per_hour, "failure_rate_per_hour"), (mission_hours, "mission_hours")):
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+            raise ValueError(f"{label} must be a finite non-negative number")
+    return math.exp(-float(failure_rate_per_hour) * float(mission_hours))
+
+
+def availability_series(component_availabilities: list[float]) -> float:
+    """All components are required and statistically independent."""
+    values = _validated_probabilities(component_availabilities, "component_availabilities")
+    return math.prod(values)
+
+
+def availability_parallel_independent(component_availabilities: list[float]) -> float:
+    """At least one component is sufficient; assumes independence and perfect switching."""
+    values = _validated_probabilities(component_availabilities, "component_availabilities")
+    return 1.0 - math.prod(1.0 - value for value in values)
+
+
+def lab08_property_models():
+    series = availability_series([0.99, 0.995, 0.999])
+    parallel = availability_parallel_independent([0.99, 0.99])
+    reliability = mission_reliability_exponential(0.001, 100)
+    return {
+        "series_availability": round(series, 8),
+        "parallel_availability": round(parallel, 8),
+        "mission_reliability": round(reliability, 8),
+        "assumptions": [
+            "series: all components required and independent",
+            "parallel: at least one component sufficient, independent failures, perfect switching",
+            "reliability: constant failure rate and exponential lifetime",
+        ],
+        "limitations": "Illustrative calculations only; excludes common-cause failures, imperfect coverage, maintenance policy, partial degradation, non-stationarity and empirical parameter uncertainty.",
+    }
+
+
 def run_all():
     labs={"LAB-FND-01A":lab01_authorization(),"LAB-FND-02A":lab02_asset_reconciliation(),
       "LAB-FND-03A":lab03_threat_model(),"LAB-FND-04A":lab04_identity(),
       "LAB-FND-05A":lab05_crypto_integrity(),"LAB-FND-06A":lab06_event_reconstruction(),
-      "LAB-FND-07A":lab07_assurance()}
+      "LAB-FND-07A":lab07_assurance(),"LAB-FND-08A":lab08_property_models()}
     checks={"authz_revocation":labs["LAB-FND-01A"]["revoked_access_denied"],
       "asset_stable_id_beats_hostname":labs["LAB-FND-02A"]["stable_resource_id"]["f1"]>=labs["LAB-FND-02A"]["hostname_baseline"]["f1"],
       "threat_paths_represented":labs["LAB-FND-03A"]["paths_found"]==labs["LAB-FND-03A"]["required_paths"],
@@ -264,7 +316,8 @@ def run_all():
       "timeline_ordered":labs["LAB-FND-06A"]["chronological"],
       "audit_chain_tamper_detected":labs["LAB-FND-06A"]["tampering_detected"],
       "audit_chain_reordering_detected":labs["LAB-FND-06A"]["reordering_detected"],
-      "assurance_stale_evidence_rejected":"C2" in labs["LAB-FND-07A"]["unsubstantiated_not_closed"]}
+      "assurance_stale_evidence_rejected":"C2" in labs["LAB-FND-07A"]["unsubstantiated_not_closed"],
+      "property_models_validated":labs["LAB-FND-08A"]["series_availability"]==0.98406495 and labs["LAB-FND-08A"]["parallel_availability"]==0.9999 and labs["LAB-FND-08A"]["mission_reliability"]==0.90483742}
     return {"schema_version":"1.0.0","seed":20261119,"synthetic_only":True,
             "checks":checks,"all_checks_passed":all(checks.values()),"labs":labs}
 
