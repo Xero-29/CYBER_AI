@@ -133,6 +133,9 @@ class KnowledgePackQualityTests(unittest.TestCase):
                 "publisher": "Organismo oficial",
                 "url": f"https://example.org/source-{index}",
                 "version": "2026-01",
+                "verification_status": "selected_sections_reviewed",
+                "verified_scope": "Secciones 1 y 2 revisadas; no lectura integral.",
+                "sections_reviewed": ["Sección 1", "Sección 2"],
                 "license": "CC BY 4.0",
                 "license_status": "approved",
                 "verified_at": "2026-11-22T00:00:00Z",
@@ -248,6 +251,32 @@ class KnowledgePackQualityTests(unittest.TestCase):
         self.assertFalse(report["areas"][0]["external_evidence_pending"])
         self.assertEqual(report["external_evidence_pending_count"], 0)
         self.assertEqual(report["areas"][0]["readiness_blockers"], [])
+
+    def test_metadata_only_source_is_not_counted_as_verified(self):
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = self._write_expert_fixture(Path(directory))
+            data = json.loads(fixture["sources"].read_text(encoding="utf-8"))
+            data["sources"][0]["verification_status"] = "official_metadata_and_abstract_reviewed"
+            data["sources"][0]["verified_scope"] = "Solo metadatos y abstract."
+            data["sources"][0]["sections_reviewed"] = ["Portada y abstract"]
+            self._write_json(fixture["sources"], data)
+            report = self._audit_fixture(fixture["manifest"])
+
+        self.assertEqual(report["areas"][0]["verified_external_sources"], 4)
+        self.assertIn(
+            "verified_sources_below_minimum",
+            report["areas"][0]["readiness_blockers"],
+        )
+
+    def test_source_without_reviewed_sections_is_not_counted_as_verified(self):
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = self._write_expert_fixture(Path(directory))
+            data = json.loads(fixture["sources"].read_text(encoding="utf-8"))
+            data["sources"][0]["sections_reviewed"] = []
+            self._write_json(fixture["sources"], data)
+            report = self._audit_fixture(fixture["manifest"])
+
+        self.assertEqual(report["areas"][0]["verified_external_sources"], 4)
 
     def test_pending_source_license_prevents_expert_ready(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -647,20 +647,20 @@
       "version": "Volume 1 Revision 1 Final",
       "published": "2022-11-16",
       "verification_status": "selected_sections_reviewed",
-      "verified_scope": "Inspección dirigida del PDF oficial completo (195 páginas) en secciones de ingeniería de seguridad como propiedad emergente, framework de contextos, assurance cases, confianza composicional, protección continua y evidencia; no lectura lineal integral.",
+      "verified_scope": "PDF 195 páginas: autoridad pp. i–iii, ingeniería de seguridad pp. 30–31, Appendix E p. 82 y Appendix F pp. 102–103; no lectura lineal.",
       "domains": [
         "foundations",
         "secure_arch",
         "governance"
       ],
-      "review_note": "Inspección dirigida por secciones del PDF oficial el 2026-11-19. No marcar full_text_reviewed: no se realizó lectura lineal de las 195 páginas ni revisión de todas las referencias. La página oficial CSRC de la publicación final también fue inspeccionada el 2026-11-19; se verificaron título, revisión, fecha final, DOI y enlace de descarga. Esto verifica metadatos de versión, no equivale a lectura integral del PDF.",
+      "review_note": "Inspección dirigida por secciones del PDF oficial el 2026-11-19. No marcar full_text_reviewed: no se realizó lectura lineal de las 195 páginas ni revisión de todas las referencias. La página oficial CSRC de la publicación final también fue inspeccionada el 2026-11-19; se verificaron título, revisión, fecha final, DOI y enlace de descarga. Esto verifica metadatos de versión, no equivale a lectura integral del PDF. | PDF 195 páginas: autoridad pp. i–iii, ingeniería de seguridad pp. 30–31, Appendix E p. 82 y Appendix F pp. 102–103; no lectura lineal.",
       "sections_reviewed": [
-        "PDF oficial, páginas impresas 31–32: actividades de ingeniería de seguridad y seguridad como propiedad emergente (sección Systems Security Engineering Framework).",
-        "PDF oficial, páginas impresas 35–36: contexto de trustworthiness y assurance case (claims, argumentos, evidencia y supuestos).",
-        "PDF oficial, páginas impresas 87–88: rigor proporcional, confianza composicional y protección continua (Appendix E).",
-        "PDF oficial, páginas impresas 102–103: assurance, confianza y evidencia objetiva; requisitos verificables (Appendix F)."
+        "Autoridad y licencia, pp. i–iii",
+        "Systems security engineering, pp. 30–31",
+        "Appendix E, design principles, p. 82",
+        "Appendix F, assurance case, pp. 102–103"
       ],
-      "review_date": "2026-11-19",
+      "review_date": "2026-12-10",
       "official_metadata_reviewed_on": "2026-11-19",
       "official_publication_page": "https://csrc.nist.gov/pubs/sp/800/160/v1/r1/final",
       "publication_status": "final",
@@ -672,7 +672,14 @@
         "DOI",
         "official download URL",
         "publication history"
-      ]
+      ],
+      "license": "Publicación técnica NIST; trabajos de empleados NIST generalmente no sujetos a copyright en EE. UU. (17 U.S.C. §105), atribución solicitada; contenido ISO/IEC/IEEE 15288 de terceros excluido de redistribución.",
+      "license_status": "approved",
+      "verified_at": "2026-12-10T12:53:52Z",
+      "verification_evidence": "Nota de revisión original con alcance, secciones, afirmaciones respaldadas, base de licencia y límites explícitos; no es revisión integral ni independiente.",
+      "verification_evidence_path": "knowledge/deep_modules/foundations/source_evidence/NIST-SP-800-160v1r1.md",
+      "verification_evidence_sha256": "f66a68331a42c976f9ad8191e2ad80ed9bd0a3a8f870232b9d8ebd9ece12566b",
+      "reviewer_role": "Auditoría técnica interna del repositorio; no revisión independiente."
     },
     {
       "id": "NIST-SP-800-160v2r1",
@@ -683,18 +690,22 @@
       "version": "Volume 2 Revision 1 Final",
       "published": "2021-12-09",
       "verification_status": "selected_sections_reviewed",
-      "verified_scope": "Inspección dirigida del PDF oficial de 310 páginas: marco de ingeniería de resiliencia cibernética, objetivos, relación con objetivos CIA y ciclo de vida; no lectura lineal integral.",
+      "verified_scope": "PDF 310 páginas: autoridad/abstract pp. i–ii, Executive Summary p. v, Chapter 2 pp. 16–17, Chapter 3 p. 30, Appendix C p. 79 y Appendix G pp. 251–252; no lectura lineal.",
       "domains": [
         "foundations",
         "cyber_resilience",
         "secure_arch"
       ],
-      "review_date": "2026-11-19",
+      "review_date": "2026-12-10",
       "sections_reviewed": [
-        "PDF oficial, páginas impresas 8–10: framework, goals, objectives, techniques, implementation approaches and design principles (Chapter 2, §§2.1–2.1.1).",
-        "PDF oficial, páginas impresas 136–137: aplicación de constructs y complementariedad de anticipar/resistir/recuperar/adaptar con CIA (Appendix D, §D.7)."
+        "Autoridad, abstract, pp. i–ii",
+        "Executive Summary, p. v",
+        "Chapter 2, risk management, pp. 16–17",
+        "Chapter 3, architectural locations, p. 30",
+        "Appendix C, safety engineering, p. 79",
+        "Appendix G, OT/ICS, pp. 251–252"
       ],
-      "review_note": "Inspección dirigida por secciones del PDF oficial el 2026-11-19. No marcar full_text_reviewed: no se realizó lectura lineal de las 310 páginas ni revisión completa de las referencias. La página oficial CSRC de la publicación final también fue inspeccionada el 2026-11-19; se verificaron título, revisión, fecha final, DOI y enlace de descarga. Esto verifica metadatos de versión, no equivale a lectura integral del PDF.",
+      "review_note": "Inspección dirigida por secciones del PDF oficial el 2026-11-19. No marcar full_text_reviewed: no se realizó lectura lineal de las 310 páginas ni revisión completa de las referencias. La página oficial CSRC de la publicación final también fue inspeccionada el 2026-11-19; se verificaron título, revisión, fecha final, DOI y enlace de descarga. Esto verifica metadatos de versión, no equivale a lectura integral del PDF. | PDF 310 páginas: autoridad/abstract pp. i–ii, Executive Summary p. v, Chapter 2 pp. 16–17, Chapter 3 p. 30, Appendix C p. 79 y Appendix G pp. 251–252; no lectura lineal.",
       "official_metadata_reviewed_on": "2026-11-19",
       "official_publication_page": "https://csrc.nist.gov/pubs/sp/800/160/v2/r1/final",
       "publication_status": "final",
@@ -706,7 +717,14 @@
         "DOI",
         "official download URL",
         "publication history"
-      ]
+      ],
+      "license": "Publicación técnica NIST; trabajos de empleados NIST generalmente no sujetos a copyright en EE. UU. (17 U.S.C. §105), atribución solicitada; derechos extranjeros y material de terceros respetados.",
+      "license_status": "approved",
+      "verified_at": "2026-12-10T12:53:52Z",
+      "verification_evidence": "Nota de revisión original con alcance, secciones, afirmaciones respaldadas, base de licencia y límites explícitos; no es revisión integral ni independiente.",
+      "verification_evidence_path": "knowledge/deep_modules/foundations/source_evidence/NIST-SP-800-160v2r1.md",
+      "verification_evidence_sha256": "561874dddf923ce30b3a63222e5d62d16e2d9bf5012253ef31fedfcf95e46a2b",
+      "reviewer_role": "Auditoría técnica interna del repositorio; no revisión independiente."
     },
     {
       "id": "NIST-SP-800-30r1",
@@ -717,17 +735,28 @@
       "version": "Revision 1",
       "published": "2012-09-17",
       "verification_status": "selected_sections_reviewed",
-      "verified_scope": "Guía para preparar, conducir y mantener evaluaciones de riesgo en sistemas y organizaciones; la aplicación requiere contexto y supuestos documentados.",
+      "verified_scope": "PDF 95 páginas: autoridad y alcance pp. ii–iv, introducción pp. 1–3, Chapter 2 pp. 6–19, Chapter 3 pp. 29–38, Appendices G–I; no lectura lineal.",
       "domains": [
         "foundations",
         "governance",
         "vuln_management"
       ],
-      "review_note": "Página oficial NIST y abstract inspeccionados el 2026-11-19. Texto completo, extracción por sección y contraste independiente pendientes. Selected official sections inspected and mapped in knowledge/deep_modules/foundations/SOURCE_REVIEW_AND_CLAIM_EVIDENCE_2026-11-19.md; this is not a claim of full linear reading.",
+      "review_note": "Página oficial NIST y abstract inspeccionados el 2026-11-19. Texto completo, extracción por sección y contraste independiente pendientes. Selected official sections inspected and mapped in knowledge/deep_modules/foundations/SOURCE_REVIEW_AND_CLAIM_EVIDENCE_2026-11-19.md; this is not a claim of full linear reading. | PDF 95 páginas: autoridad y alcance pp. ii–iv, introducción pp. 1–3, Chapter 2 pp. 6–19, Chapter 3 pp. 29–38, Appendices G–I; no lectura lineal.",
       "sections_reviewed": [
-        "Risk framing/model; threat sources/events; vulnerabilities/predisposing conditions; likelihood initiation/occurrence and impact; impact/risk determination; uncertainty and assumptions (Chapter 2, Chapter 3 and relevant appendices)."
+        "Autoridad y alcance, pp. ii–iv",
+        "Introduction / Purpose and Applicability, pp. 1–3",
+        "Key Risk Concepts, Chapter 2, pp. 6–19",
+        "Conducting the Risk Assessment, Chapter 3, pp. 29–38",
+        "Appendices G–I, escalas y plantillas"
       ],
-      "review_date": "2026-11-19"
+      "review_date": "2026-12-10",
+      "license": "Publicación técnica NIST; no sujeta a copyright en EE. UU., atribución solicitada; se conserva síntesis original y se respetan derechos extranjeros o de terceros.",
+      "license_status": "approved",
+      "verified_at": "2026-12-10T12:53:52Z",
+      "verification_evidence": "Nota de revisión original con alcance, secciones, afirmaciones respaldadas, base de licencia y límites explícitos; no es revisión integral ni independiente.",
+      "verification_evidence_path": "knowledge/deep_modules/foundations/source_evidence/NIST-SP-800-30r1.md",
+      "verification_evidence_sha256": "8da6c92139a9646bcb53c32b60fc630baeda8ec29fcf561503dfbff812d124de",
+      "reviewer_role": "Auditoría técnica interna del repositorio; no revisión independiente."
     },
     {
       "id": "NIST-SP-800-37r2",
@@ -738,17 +767,26 @@
       "version": "Revision 2 Final",
       "published": "2018-12-20",
       "verification_status": "selected_sections_reviewed",
-      "verified_scope": "Proceso RMF que conecta categorización, selección, implementación, evaluación, autorización y monitoreo continuo con el ciclo de vida.",
+      "verified_scope": "Página oficial y abstract revalidados; secciones Prepare, Categorize, Select, Implement, Assess, Authorize, Monitor y supply-chain risk management constan en revisión documental del 2026-11-19; PDF no accesible en esta revalidación.",
       "domains": [
         "foundations",
         "governance",
         "secure_arch"
       ],
-      "review_note": "Página oficial NIST y abstract inspeccionados el 2026-11-19. Texto completo, lectura por sección y análisis de aplicabilidad local pendientes. Selected official sections inspected and mapped in knowledge/deep_modules/foundations/SOURCE_REVIEW_AND_CLAIM_EVIDENCE_2026-11-19.md; this is not a claim of full linear reading.",
+      "review_note": "Página oficial NIST y abstract inspeccionados el 2026-11-19. Texto completo, lectura por sección y análisis de aplicabilidad local pendientes. Selected official sections inspected and mapped in knowledge/deep_modules/foundations/SOURCE_REVIEW_AND_CLAIM_EVIDENCE_2026-11-19.md; this is not a claim of full linear reading. | Página oficial y abstract revalidados; secciones Prepare, Categorize, Select, Implement, Assess, Authorize, Monitor y supply-chain risk management constan en revisión documental del 2026-11-19; PDF no accesible en esta revalidación.",
       "sections_reviewed": [
-        "Prepare organization/system levels including P-14 risk assessment and P-15 requirements definition; Categorize; Select; Implement; Assess; Authorize; Monitor; privacy/life-cycle/supply-chain integration."
+        "Página oficial CSRC y abstract, revalidación 2026-12-10",
+        "Revisión previa registrada: Introduction y pasos Prepare–Monitor",
+        "Revisión previa registrada: privacidad, ciclo de vida y supply-chain risk management"
       ],
-      "review_date": "2026-11-19"
+      "review_date": "2026-12-10",
+      "license": "Publicación técnica NIST; trabajos de empleados NIST generalmente no sujetos a copyright en EE. UU.; atribución; posibles derechos extranjeros y de terceros respetados.",
+      "license_status": "approved",
+      "verified_at": "2026-12-10T12:53:52Z",
+      "verification_evidence": "Nota de revisión original con alcance, secciones, afirmaciones respaldadas, base de licencia y límites explícitos; no es revisión integral ni independiente.",
+      "verification_evidence_path": "knowledge/deep_modules/foundations/source_evidence/NIST-SP-800-37r2.md",
+      "verification_evidence_sha256": "be3c24a3460715d0fb6f660230f07abdef09e040fadbab5260fdb83ee3e2efdd",
+      "reviewer_role": "Auditoría técnica interna del repositorio; no revisión independiente."
     },
     {
       "id": "NIST-SP-800-53r5",
@@ -759,7 +797,7 @@
       "version": "Revision 5",
       "published": "2020-09-23",
       "verification_status": "selected_sections_reviewed",
-      "verified_scope": "Catálogo adaptable de controles de seguridad y privacidad; la selección de controles no demuestra implementación ni eficacia.",
+      "verified_scope": "PDF 492 páginas: autoridad/abstract, Chapter 2 §§2.3–2.5 pp. 11–15, CM-8 pp. 108–110, PM-5 p. 206, CM-12/CM-13 pp. 114–115; no revisión del catálogo completo.",
       "domains": [
         "foundations",
         "governance",
@@ -767,25 +805,34 @@
         "identity",
         "data_security"
       ],
-      "review_note": "Selected control text reviewed from official NIST SP 800-53 Rev. 5 PDF. Apply Release 5.2.0 (2025-08-27) for current control catalog; this is not full-catalog review.",
-      "review_date": "2026-11-20",
+      "review_note": "Selected control text reviewed from official NIST SP 800-53 Rev. 5 PDF. Apply Release 5.2.0 (2025-08-27) for current control catalog; this is not full-catalog review. | PDF 492 páginas: autoridad/abstract, Chapter 2 §§2.3–2.5 pp. 11–15, CM-8 pp. 108–110, PM-5 p. 206, CM-12/CM-13 pp. 114–115; no revisión del catálogo completo.",
+      "review_date": "2026-12-10",
       "sections_reviewed": [
-        "CM-8 System Component Inventory",
-        "PM-5 System Inventory",
-        "CM-12 Information Location",
-        "CM-13 Data Action Mapping"
-      ]
+        "Autoridad, abstract y tabla de contenidos, pp. i–xiv",
+        "Chapter 2 §§2.3–2.5, pp. 11–15",
+        "CM-8 System Component Inventory, pp. 108–110",
+        "PM-5 System Inventory, p. 206",
+        "CM-12 Information Location, p. 114",
+        "CM-13 Data Action Mapping, pp. 114–115"
+      ],
+      "license": "Publicación técnica NIST; trabajos de empleados NIST generalmente no sujetos a copyright en EE. UU.; atribución; posibles derechos extranjeros y de terceros respetados.",
+      "license_status": "approved",
+      "verified_at": "2026-12-10T12:53:52Z",
+      "verification_evidence": "Nota de revisión original con alcance, secciones, afirmaciones respaldadas, base de licencia y límites explícitos; no es revisión integral ni independiente.",
+      "verification_evidence_path": "knowledge/deep_modules/foundations/source_evidence/NIST-SP-800-53r5.md",
+      "verification_evidence_sha256": "41c4d1ab2d385af1281b62dfd28fbf23bb3cca6ff693c2f34adfc497b3685245",
+      "reviewer_role": "Auditoría técnica interna del repositorio; no revisión independiente."
     },
     {
       "id": "NIST-SP-800-53r5-2.0",
       "title": "Security and Privacy Controls for Information Systems and Organizations",
       "publisher": "National Institute of Standards and Technology",
       "type": "official_security_privacy_control_catalog",
-      "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/final",
+      "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
       "version": "Release 5.2.0",
       "published": "2025-08-27",
       "verification_status": "official_release_notice_and_change_summary_reviewed",
-      "verified_scope": "Release 5.2.0 incorpora cambios sobre resiliencia, pruebas de desarrollo, despliegue/gestión de actualizaciones e integridad de software; SP 800-53A 5.2.0 se actualiza en correspondencia.",
+      "verified_scope": "Página oficial CSRC, anuncio del 2025-08-27 y resumen de cambios de dos páginas; no revisión del catálogo completo Release 5.2.0.",
       "domains": [
         "foundations",
         "governance",
@@ -793,12 +840,20 @@
         "identity",
         "data_security"
       ],
-      "review_note": "Release 5.2.0 published 2025-08-27; adds SA-24 Design for Cyber Resiliency and SA-15(13) Logging Syntax, SI-02(07) Root Cause Analysis; revises SI-07(12). This is a targeted change-summary review, not full catalog review.",
+      "review_note": "Release 5.2.0 published 2025-08-27; adds SA-24 Design for Cyber Resiliency and SA-15(13) Logging Syntax, SI-02(07) Root Cause Analysis; revises SI-07(12). This is a targeted change-summary review, not full catalog review. | Página oficial CSRC, anuncio del 2025-08-27 y resumen de cambios de dos páginas; no revisión del catálogo completo Release 5.2.0.",
       "sections_reviewed": [
-        "NIST official Release 5.2.0 announcement (2025-08-27)",
-        "Official change summary: SA-15(13), SA-24, SI-02(07), SI-07(12) and discussion changes"
+        "Página oficial SP 800-53 Rev. 5 / Release 5.2.0",
+        "Anuncio oficial de NIST, 2025-08-27",
+        "Resumen oficial de cambios Release 5.2.0, pp. 1–2"
       ],
-      "review_date": "2026-11-19"
+      "review_date": "2026-12-10",
+      "license": "Publicación técnica y aviso NIST; trabajos de empleados NIST generalmente no sujetos a copyright en EE. UU.; atribución; derechos extranjeros y material de terceros respetados.",
+      "license_status": "approved",
+      "verified_at": "2026-12-10T12:53:52Z",
+      "verification_evidence": "Nota de revisión original con alcance, secciones, afirmaciones respaldadas, base de licencia y límites explícitos; no es revisión integral ni independiente.",
+      "verification_evidence_path": "knowledge/deep_modules/foundations/source_evidence/NIST-SP-800-53r5-2.0.md",
+      "verification_evidence_sha256": "57beb05b321dcceab2dd2eda57012e50749357d4fcd47e97950d9efb4165e571",
+      "reviewer_role": "Auditoría técnica interna del repositorio; no revisión independiente."
     },
     {
       "id": "NIST-SP-800-57pt1r5",

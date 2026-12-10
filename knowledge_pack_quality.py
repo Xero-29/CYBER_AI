@@ -31,6 +31,11 @@ DNS_LABEL_RE = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\Z")
 MAX_PACK_BYTES = 16 * 1024 * 1024
 MAX_EVIDENCE_BYTES = 16 * 1024 * 1024
 MAX_REVIEW_KEY_BYTES = 16 * 1024
+VERIFIED_SOURCE_STATUSES = frozenset({
+    "selected_sections_reviewed",
+    "full_text_reviewed",
+    "official_release_notice_and_change_summary_reviewed",
+})
 REVIEW_PUBLIC_KEY_ENV = "CYBER_AI_KNOWLEDGE_REVIEW_PUBLIC_KEY_PEM"
 REVIEW_PUBLIC_KEY_SHA256_ENV = "CYBER_AI_KNOWLEDGE_REVIEW_PUBLIC_KEY_SHA256"
 REVIEWER_ID_ENV = "CYBER_AI_KNOWLEDGE_REVIEWER_ID"
@@ -256,6 +261,15 @@ def _source_is_verified(source, root):
         isinstance(source.get("publisher"), str) and bool(source["publisher"].strip()),
         _public_https_reference(source.get("url")),
         isinstance(source.get("version"), str) and bool(source["version"].strip()),
+        source.get("verification_status") in VERIFIED_SOURCE_STATUSES,
+        isinstance(source.get("verified_scope"), str)
+        and bool(source["verified_scope"].strip()),
+        isinstance(source.get("sections_reviewed"), list)
+        and bool(source["sections_reviewed"])
+        and all(
+            isinstance(section, str) and bool(section.strip())
+            for section in source["sections_reviewed"]
+        ),
         isinstance(source.get("license"), str) and bool(source["license"].strip()),
         source.get("license_status") == "approved",
         _aware_timestamp(source.get("verified_at")),
