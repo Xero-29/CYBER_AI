@@ -291,3 +291,65 @@ La V1 de evaluación en frío queda supersedida: sus ponderaciones sumaban 110 p
 La revisión dirigida ampliada de NIST SP 800-160 Vol. 1 Rev. 1, Vol. 2 Rev. 1 y NISTIR 8062 se documenta en [FND_01_01_PRIMARY_SOURCE_SYNTHESIS_2026-11-19.md](../FND_01_01_PRIMARY_SOURCE_SYNTHESIS_2026-11-19.md). Se inspeccionaron secciones sobre propiedades emergentes, confianza composicional, assurance, resiliencia y riesgo de privacidad. Esta revisión mejora el soporte de las afirmaciones, pero no es lectura lineal integral ni revisión de todas las referencias.
 
 La guía reservada de corrección [FND-01-01_ASSESSOR_GUIDE_V2.md](FND-01-01_ASSESSOR_GUIDE_V2.md) complementa el instrumento V2 con anclas por bloque, respuestas mínimas esperadas por variante, criterios de fallas críticas, hoja de puntuación y adjudicación. No debe entregarse al candidato. No es una validación psicométrica ni reemplaza el pilotaje y la doble evaluación independiente.
+
+
+## Integración de ingeniería basada en la revisión primaria NIST SP 800-160 — ciclo 3 y 4
+
+Esta sección integra hallazgos de las revisiones dirigidas:
+- [Proceso analítico de resiliencia — Vol. 2 Rev. 1, ciclo 3](../FND_01_01_NIST_800_160V2_ANALYTIC_PROCESS_REVIEW_CYCLE3_2026-12-10.md).
+- [Ciclo de vida, decisión y assurance — Vol. 1 Rev. 1, ciclo 4](../FND_01_01_NIST_800_160V1_LIFECYCLE_DECISION_ASSURANCE_REVIEW_CYCLE4_2026-12-10.md).
+
+**No equivale a lectura integral de los dos volúmenes.** Las referencias a secciones y páginas deben conservarse y las brechas de lectura completa continúan abiertas.
+
+### Del problema de misión a la decisión de ingeniería
+
+El razonamiento debe seguir una secuencia trazable, adaptable e iterativa:
+
+1. **Definir el problema/oportunidad:** misión, stakeholders, pérdidas/daños, necesidades de protección, restricciones y tolerancias relevantes.
+2. **Construir contexto:** arquitectura, interfaces, administración, mantenimiento, dependencias, sistemas de apoyo, operación normal/degradada y variación temporal.
+3. **Definir requisitos:** convertir necesidades en funciones, restricciones, medidas de desempeño y assurance; cubrir estados, modos y transiciones.
+4. **Establecer línea base:** distinguir capacidad documentada de capacidad demostrada mediante pruebas, ejercicios, incidentes y evaluaciones.
+5. **Analizar sistema y escenarios:** recursos críticos, puntos únicos, concentración, fragilidad, superficie de ataque y eventos adversariales/no adversariales.
+6. **Derivar oportunidades:** enlazar escenario, recurso, objetivo prioritario, técnica/enfoque, elemento arquitectónico y efecto esperado.
+7. **Comparar alternativas:** considerar soluciones técnicas, procedimentales e híbridas; evaluar sinergias, conflictos, efectos secundarios, costo, rendimiento y riesgo programático.
+8. **Verificar:** obtener evidencia objetiva de cumplimiento de requisitos especificados y registrar anomalías/cobertura.
+9. **Validar:** demostrar que el sistema en uso satisface objetivos de misión y necesidades de stakeholders en el entorno previsto.
+10. **Operar y mantener:** definir modos normales, degradados y de contingencia; personal competente; transición a mantenimiento; rollback, restauración y reaceptación.
+11. **Gestionar decisión y riesgo:** conservar autoridad, criterios, umbrales, rationale, supuestos, riesgo residual y monitorización continua.
+
+La secuencia no debe interpretarse como cascada rígida: el análisis se revisa cuando cambian misión, arquitectura, operación, dependencias, proveedores o amenazas.
+
+### Línea base: presencia no es eficacia
+
+Para cada capacidad declarada, separar al menos:
+- **Documentada:** aparece en política, arquitectura, inventario o procedimiento.
+- **Implementada:** existe en el entorno y su configuración se ha inspeccionado.
+- **Verificada:** se ha comprobado contra un requisito definido.
+- **Validada:** contribuye a la necesidad de stakeholders en el contexto de uso previsto.
+- **Sostenida:** permanece eficaz durante operación, mantenimiento y cambios.
+
+No elevar una capacidad a “demostrada” por una declaración, una captura o la existencia de una herramienta. La evidencia debe identificar alcance, fecha, entorno, criterio, entradas, resultados, anomalías y límites.
+
+### Conflictos y efectos colaterales
+
+Toda alternativa debe registrar:
+- qué objetivo mejora y cuál podría degradar;
+- qué función crítica puede quedar bloqueada;
+- qué dependencias nuevas introduce;
+- qué condiciones hacen fallar la alternativa;
+- cómo se entra/sale de modo degradado;
+- quién tiene autoridad para aceptar el riesgo residual;
+- qué evidencia haría revertir o reconsiderar la decisión.
+
+Un control de autenticación puede elevar la protección frente a abuso y a la vez afectar disponibilidad si depende de un único proveedor. Una redundancia puede mejorar tolerancia a fallo individual y mantener un punto común de fallo. Un mecanismo de recuperación puede restaurar servicio sin restaurar integridad o confianza. Estas interacciones deben probarse, no resolverse con slogans.
+
+### Verificación frente a validación: regla de evaluación
+
+- **Verificación:** ¿el artefacto cumple los requisitos especificados?
+- **Validación:** ¿el sistema satisface las necesidades y objetivos de stakeholders en el entorno de uso previsto?
+
+Un conjunto de pruebas unitarias exitosas no demuestra por sí solo que la arquitectura satisface la misión. Una prueba de aceptación tampoco prueba propiedades que no estén incluidas en sus criterios. La evaluación debe mostrar el vínculo entre necesidad, requisito, método, resultado y decisión.
+
+### Estado de evidencia
+
+La integración conceptual se ha añadido al borrador curricular. No se han ejecutado las pruebas T-13 a T-27 de la matriz, no se ha administrado la evaluación fría V2 y no existe todavía validación por dos evaluadores independientes. Esta actualización no cambia la madurez: **FND-01.01 permanece T0/O0.**
