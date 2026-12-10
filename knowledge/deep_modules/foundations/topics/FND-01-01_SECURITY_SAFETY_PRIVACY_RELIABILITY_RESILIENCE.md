@@ -46,7 +46,7 @@ Para un sistema reparable/no reparable, bajo supuestos apropiados, la confiabili
 [
 R(t)=P(	ext{función especificada sin fallo durante }[0,t]mid C)
 ]
-No asumir tasa de fallo constante ni distribución exponencial sin evidencia. Si se usa (R(t)=e^{-\lambda t}), declarar el supuesto de tasa de fallo constante y condiciones estacionarias.
+No asumir tasa de fallo constante ni distribución exponencial sin evidencia. Si se usa \(R(t)=e^{-\lambda t}\), declarar el supuesto de tasa de fallo constante y condiciones estacionarias.
 
 ### Disponibilidad
 La disponibilidad estacionaria simplificada de un componente reparable puede aproximarse por:
@@ -387,7 +387,7 @@ La revisión también refuerza que algunas técnicas pueden contribuir a la resi
 1. **Safety no equivale a functional safety.** En esta unidad, safety se usa para el dominio general de peligros/daños; functional safety se presenta como una parte específica de safety relacionada con sistemas E/E/PE y sus funciones de seguridad. La ciberseguridad puede contribuir a safety, pero no la sustituye.
 2. **Confiabilidad, disponibilidad y dependability no son sinónimos.** Reliability trata la continuidad del cumplimiento de una función bajo condiciones y horizonte definidos. Availability trata la disponibilidad/utilizabilidad en un instante o intervalo. Dependability es un término paraguas cuyo alcance depende de la fuente; no debe usarse como traducción intercambiable de reliability.
 3. **Modelos cuantitativos condicionados.** La función exponencial (R(t)=e^{-\lambda t}) solo se utiliza bajo hipótesis de tasa de fallo constante y modelo exponencial. La disponibilidad simplificada usa tiempos medios de operación y reparación con definiciones consistentes; no debe aplicarse a topologías complejas sin modelar dependencias, cobertura de conmutación, mantenimiento y fallos comunes.
-4. **Pérdida esperada.** La suma (E[L\mid C,T]=\sum_i P(S_i\mid C,T)L_i) solo es válida para escenarios (S_i) mutuamente excluyentes y exhaustivos en el espacio de análisis, con pérdidas comparables y probabilidades condicionadas defendibles. No representa por sí sola colas, distribución de pérdidas, incertidumbre epistémica, derechos o impactos no monetizables.
+4. **Pérdida esperada.** La suma \(E[L\mid C,T]=\sum_i P(S_i\mid C,T)L_i\) solo es válida para escenarios (S_i) mutuamente excluyentes y exhaustivos en el espacio de análisis, con pérdidas comparables y probabilidades condicionadas defendibles. No representa por sí sola colas, distribución de pérdidas, incertidumbre epistémica, derechos o impactos no monetizables.
 5. **Actualización de privacidad.** PF 1.1 final se publicó el 2026-12-08. PF 1.0 se conserva como antecedente; NISTIR 8062 se mantiene como fuente técnica independiente para objetivos de ingeniería de privacidad. No se atribuye la taxonomía de NISTIR 8062 a PF 1.1.
 6. **Pruebas del modelo.** Se incorpora LAB-FND-08A para probar aritmética de confiabilidad/disponibilidad bajo supuestos explícitos. El laboratorio no demuestra que los supuestos se cumplan en un sistema real ni valida safety, confiabilidad empírica o resiliencia operacional.
 
