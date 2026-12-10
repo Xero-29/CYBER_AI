@@ -465,3 +465,8 @@ NIST SP 800-30 exige considerar incertidumbre y no prescribe un algoritmo univer
 ISO 14971:2019 se mantiene vigente tras confirmación de 2025, pero su ámbito es la gestión de riesgos de dispositivos médicos. No generalizar sus requisitos a otros sectores sin justificar la aplicabilidad.
 
 **Trazabilidad propuesta:** C-39 a C-43, R-39 a R-43, T-39 a T-43 y E-39 a E-43 en la matriz maestra. Todas las pruebas siguen propuestas, no administradas. No cambia la madurez: **FND-01.01 permanece T0/O0.**
+
+
+## Caso integral de referencia
+
+Se incorpora el [caso integral de control local y supervisión remota](FND-01-01_END_TO_END_REFERENCE_CASE_V1.md), que conecta misión, pérdidas, propiedades, hazards/threats/failures, dependencias comunes, alternativas, requisitos, métricas, máquina de estados, verificación/validación y assurance. Es un caso sintético; no sustituye análisis sectorial ni demuestra ejecución. Todas sus pruebas permanecen propuestas y FND-01.01 continúa T0/O0.
