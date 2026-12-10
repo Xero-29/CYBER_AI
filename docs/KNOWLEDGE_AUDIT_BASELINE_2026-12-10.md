@@ -27,9 +27,10 @@ El manifiesto mantiene 48/48 especialidades en `authored_foundation_unverified`.
 - Especialidades `expert_ready`: 0.
 - Estado editorial: 46 borradores estructurales; Foundations y AI Red Team sin secciones faltantes, pero pendientes de evidencia externa.
 - Especialidades con fuentes externas pendientes: 48.
-- Bloqueos de evidencia: fuentes 47, laboratorios 48, revisión independiente 48.
-- Fuentes externas con secciones revisadas y evidencia hash: 6 en Foundations; 0 en AI Red Team y en las otras 46 áreas.
-- Los seis registros no son lecturas integrales: cuatro documentan secciones seleccionadas, uno combina revisión previa de secciones con revalidación de metadatos/abstract, y uno cubre el aviso y resumen de cambios de Release 5.2.0.
+- Bloqueos de evidencia: fuentes 46, laboratorios 48, revisión independiente 48.
+- Fuentes externas con secciones revisadas y evidencia hash: 6 en Foundations y 7 en AI Red Team; 0 en las otras 46 áreas.
+- Los trece registros tienen alcances parciales y límites explícitos; no son lecturas integrales ni aprobación disciplinar.
+- Foundations conserva 59 fuentes, seis con evidencia formal. AI Red Team conserva 27 registros, siete con evidencia formal y cuatro alias históricos/duplicados que no se cuentan.
 - Rutas de evidencia de laboratorio enlazadas: 0.
 - Rutas de revisión de calidad enlazadas: 0.
 - Registro global de fuentes: 226 IDs; 3 revisiones de metadatos; 52 páginas/documentos revisados; 63 referencias sin revisión de contenido. El registro específico de Foundations tiene 59 entradas; seis ahora disponen de nota de revisión, alcance, licencia y hash.
@@ -53,14 +54,16 @@ El detalle y la ruta de trabajo están en [FOUNDATIONS — índice y estado](../
 
 - Desarrollo teórico estructurado para siete temas y catálogo de nueve casos sintéticos.
 - Harness local sin modelo ni red; sonda de modelo separada y remota solo con opt-in explícito.
-- Cero fuentes externas verificadas en el manifiesto; sin rutas enlazadas de evidencia de laboratorio o revisión independiente.
-- Los casos sintéticos no acreditan resistencia de un agente productivo ni madurez operativa.
+- Siete fuentes externas con secciones revisadas y notas de evidencia hash; no son lecturas integrales.
+- No hay rutas enlazadas de evidencia de laboratorio ni revisión independiente.
+- Los nueve casos sintéticos cubren parcialmente los siete temas; faltan casos directos para supply chain, comunicación interagente, confianza humana, misinformation, model extraction/membership inference y retest end-to-end.
+- ART-10…ART-18 son propuestas de ampliación, no casos implementados.
 
-El detalle y las brechas están en [AI Red Team — índice y estado](../knowledge/deep_modules/ai_red_team/README.md).
+El detalle está en [AI Red Team — índice y estado](../knowledge/deep_modules/ai_red_team/README.md), [su auditoría de aceptación](../knowledge/deep_modules/ai_red_team/AI_RED_TEAM_ACCEPTANCE_GAP_AUDIT_2026-12-10.md) y [la matriz de cobertura ART](../knowledge/deep_modules/ai_red_team/AI_RED_TEAM_COVERAGE_MATRIX_V1.md).
 
 ## Decisión de auditoría
 
-La fase de reparación del pipeline de código está aprobada para este SHA. La fase de aceptación de conocimiento permanece **no aprobada**. La siguiente etapa es auditoría y remediación documental por evidencia, empezando por Foundations FND-01.01 a FND-01.03 y el mapeo de los nueve grupos; AI Red Team se revisa en paralelo. No empezar la prueba en caliente ni promover especialidades por el resultado de CI.
+La reparación del pipeline de código está validada para este SHA. La aceptación de conocimiento permanece **no aprobada**. El siguiente trabajo es ampliar el harness AI Red Team con ART-10…ART-18 y cerrar la cobertura parcial documentada; en paralelo, cerrar las no conformidades FND-01.01/02 y evaluar FND-01.03. No empezar la prueba en caliente ni promover especialidades por el resultado de CI.
 
 ## Criterio de salida de la siguiente etapa
 
