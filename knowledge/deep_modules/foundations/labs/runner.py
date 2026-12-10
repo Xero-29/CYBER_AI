@@ -302,11 +302,66 @@ def lab08_property_models():
     }
 
 
+
+
+def classify_reference_state(*, idp_available: bool, local_degraded_mode_validated: bool,
+                              sensor_consistency_confirmed: bool, incident_suspected: bool = False,
+                              recovery_checks_passed: bool = False,
+                              process_authority_approved: bool = False) -> str:
+    """Classify a synthetic reference state; it never commands equipment or selects a physical safe state."""
+    values = {
+        "idp_available": idp_available,
+        "local_degraded_mode_validated": local_degraded_mode_validated,
+        "sensor_consistency_confirmed": sensor_consistency_confirmed,
+        "incident_suspected": incident_suspected,
+        "recovery_checks_passed": recovery_checks_passed,
+        "process_authority_approved": process_authority_approved,
+    }
+    if any(type(value) is not bool for value in values.values()):
+        raise ValueError("all state inputs must be booleans")
+    if incident_suspected or recovery_checks_passed or process_authority_approved:
+        if not recovery_checks_passed or not sensor_consistency_confirmed:
+            return "RECOVERY_ISOLATED"
+        if not process_authority_approved:
+            return "CONTROLLED_REENTRY_PENDING"
+        return "CONTROLLED_REENTRY"
+    if not sensor_consistency_confirmed:
+        return "ENGINEERING_REVIEW_REQUIRED"
+    if not idp_available:
+        return "DEGRADED_LOCAL" if local_degraded_mode_validated else "ENGINEERING_REVIEW_REQUIRED"
+    return "NORMAL"
+
+
+def lab09_reference_state_guards():
+    cases = {
+        "normal": classify_reference_state(idp_available=True, local_degraded_mode_validated=False, sensor_consistency_confirmed=True),
+        "validated_local_degraded": classify_reference_state(idp_available=False, local_degraded_mode_validated=True, sensor_consistency_confirmed=True),
+        "unvalidated_local_mode": classify_reference_state(idp_available=False, local_degraded_mode_validated=False, sensor_consistency_confirmed=True),
+        "sensor_disagreement": classify_reference_state(idp_available=True, local_degraded_mode_validated=True, sensor_consistency_confirmed=False),
+        "incident_unchecked": classify_reference_state(idp_available=True, local_degraded_mode_validated=True, sensor_consistency_confirmed=True, incident_suspected=True),
+        "checks_without_authority": classify_reference_state(idp_available=True, local_degraded_mode_validated=True, sensor_consistency_confirmed=True, recovery_checks_passed=True),
+        "authorized_reentry": classify_reference_state(idp_available=True, local_degraded_mode_validated=True, sensor_consistency_confirmed=True, incident_suspected=True, recovery_checks_passed=True, process_authority_approved=True),
+        "sensor_uncertain_during_recovery": classify_reference_state(idp_available=True, local_degraded_mode_validated=True, sensor_consistency_confirmed=False, incident_suspected=True, recovery_checks_passed=True, process_authority_approved=True),
+    }
+    expected = {
+        "normal": "NORMAL",
+        "validated_local_degraded": "DEGRADED_LOCAL",
+        "unvalidated_local_mode": "ENGINEERING_REVIEW_REQUIRED",
+        "sensor_disagreement": "ENGINEERING_REVIEW_REQUIRED",
+        "incident_unchecked": "RECOVERY_ISOLATED",
+        "checks_without_authority": "CONTROLLED_REENTRY_PENDING",
+        "authorized_reentry": "CONTROLLED_REENTRY",
+        "sensor_uncertain_during_recovery": "RECOVERY_ISOLATED",
+    }
+    return {"cases": cases, "expected": expected, "all_expected": cases == expected,
+            "limitations": "Synthetic state classification only; no actuator command, no process safety logic, no operational parameters and no validation of a real safety state."}
+
+
 def run_all():
     labs={"LAB-FND-01A":lab01_authorization(),"LAB-FND-02A":lab02_asset_reconciliation(),
       "LAB-FND-03A":lab03_threat_model(),"LAB-FND-04A":lab04_identity(),
       "LAB-FND-05A":lab05_crypto_integrity(),"LAB-FND-06A":lab06_event_reconstruction(),
-      "LAB-FND-07A":lab07_assurance(),"LAB-FND-08A":lab08_property_models()}
+      "LAB-FND-07A":lab07_assurance(),"LAB-FND-08A":lab08_property_models(),"LAB-FND-09A":lab09_reference_state_guards()}
     checks={"authz_revocation":labs["LAB-FND-01A"]["revoked_access_denied"],
       "asset_stable_id_beats_hostname":labs["LAB-FND-02A"]["stable_resource_id"]["f1"]>=labs["LAB-FND-02A"]["hostname_baseline"]["f1"],
       "threat_paths_represented":labs["LAB-FND-03A"]["paths_found"]==labs["LAB-FND-03A"]["required_paths"],
@@ -317,7 +372,8 @@ def run_all():
       "audit_chain_tamper_detected":labs["LAB-FND-06A"]["tampering_detected"],
       "audit_chain_reordering_detected":labs["LAB-FND-06A"]["reordering_detected"],
       "assurance_stale_evidence_rejected":"C2" in labs["LAB-FND-07A"]["unsubstantiated_not_closed"],
-      "property_models_validated":labs["LAB-FND-08A"]["series_availability"]==0.98406495 and labs["LAB-FND-08A"]["parallel_availability"]==0.9999 and labs["LAB-FND-08A"]["mission_reliability"]==0.90483742}
+      "property_models_validated":labs["LAB-FND-08A"]["series_availability"]==0.98406495 and labs["LAB-FND-08A"]["parallel_availability"]==0.9999 and labs["LAB-FND-08A"]["mission_reliability"]==0.90483742,
+      "reference_state_guards_valid":labs["LAB-FND-09A"]["all_expected"]}
     return {"schema_version":"1.0.0","seed":20261119,"synthetic_only":True,
             "checks":checks,"all_checks_passed":all(checks.values()),"labs":labs}
 
