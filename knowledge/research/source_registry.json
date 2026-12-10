@@ -2083,18 +2083,23 @@
       "version": "Volume 2 Revision 1 Final",
       "published": "2021-12-09",
       "verification_status": "selected_sections_reviewed",
-      "verified_scope": "Inspección dirigida del PDF oficial de 310 páginas: marco de ingeniería de resiliencia cibernética, objetivos, relación con objetivos CIA y ciclo de vida; no lectura lineal integral.",
+      "verified_scope": "Inspección dirigida del PDF oficial de 310 páginas: resumen ejecutivo y marco de resiliencia, proceso analítico del capítulo 3 y constructos/controles de los apéndices D/E. No lectura lineal integral ni revisión completa de todas las tablas, enfoques o referencias.",
       "domains": [
         "foundations",
         "cyber_resilience",
         "secure_arch"
       ],
-      "review_date": "2026-11-19",
+      "review_date": "2026-12-10",
       "sections_reviewed": [
-        "PDF oficial, páginas impresas 8–10: framework, goals, objectives, techniques, implementation approaches and design principles (Chapter 2, §§2.1–2.1.1).",
-        "PDF oficial, páginas impresas 136–137: aplicación de constructs y complementariedad de anticipar/resistir/recuperar/adaptar con CIA (Appendix D, §D.7)."
+        "PDF oficial, páginas impresas v–vi: Executive Summary, definición contextual de cyber resiliency y trustworthiness.",
+        "Chapter 2, §§2.1–2.1.1, pp. 8–10: framework, goals, objectives, techniques, approaches y design principles.",
+        "Chapter 3, §3.1.4, p. 26; §§3.1.5–3.1.6, pp. 27–30: conflictos/sinergias, disciplinas existentes y ubicación arquitectónica.",
+        "Chapter 3, §§3.2.1.1–3.2.1.4, pp. 33–37: contexto programático, arquitectónico, operacional, de dependencia, temporal y amenazas.",
+        "Chapter 3, §§3.2.2–3.2.5, pp. 38–46: línea base, análisis del sistema, alternativas y recomendaciones.",
+        "Appendix D.1–D.7, pp. 85–137: metas, objetivos, técnicas, enfoques, principios, relaciones y aplicación de constructos.",
+        "Appendix E, pp. 138–154: criterios y mapeo de controles que apoyan resiliencia."
       ],
-      "review_note": "Inspección dirigida por secciones del PDF oficial el 2026-11-19. No marcar full_text_reviewed: no se realizó lectura lineal de las 310 páginas ni revisión completa de las referencias. La página oficial CSRC de la publicación final también fue inspeccionada el 2026-11-19; se verificaron título, revisión, fecha final, DOI y enlace de descarga. Esto verifica metadatos de versión, no equivale a lectura integral del PDF.",
+      "review_note": "Inspección dirigida documentada en FND_01_01_NIST_800_160_PRIMARY_REVIEW_CYCLE2_2026-12-10.md, FND_01_01_NIST_800_160V2_ANALYTIC_PROCESS_REVIEW_CYCLE3_2026-12-10.md y FND_01_01_NIST_800_160V2_CONSTRUCTS_CONTROLS_REVIEW_CYCLE5_2026-12-10.md. Verificados ficha oficial y PDF final. No marcar full_text_reviewed: la revisión no fue lineal ni cubrió todas las tablas, referencias o bibliografía; no es revisión externa ni prueba de implementación.",
       "official_metadata_reviewed_on": "2026-11-19",
       "official_publication_page": "https://csrc.nist.gov/pubs/sp/800/160/v2/r1/final",
       "publication_status": "final",
