@@ -172,3 +172,19 @@ Fuente primaria: NIST SP 800-160 Vol. 2 Rev. 1, Appendix D, pp. 85–137; Append
 - Appendix E no convierte automáticamente controles preventivos en capacidades para mantener la misión después de una intrusión.
 
 **Dictamen:** C-28 a C-34 amplían trazabilidad de constructos, métricas, interacciones y mapeo de controles. Pruebas no ejecutadas; revisión experta y evaluación fría pendientes. FND-01.01 permanece T0/O0.
+
+
+## 10. Extensión de trazabilidad — auditoría y remediación ciclo 6
+
+| ID | Afirmación que debe sostenerse | Fuente / alcance | Requisito verificable | Prueba | Evidencia | Estado |
+|---|---|---|---|---|---|---|
+| C-35 | Safety y functional safety están relacionados, pero no son equivalentes; functional safety es un ámbito específico dentro de safety. | NIST SP 800-160 Vol. 1 Rev. 1, glosario; normas sectoriales E/E/PE aplicables, por verificar en su texto vigente. | R-35: distinguir hazard/safety de amenazas de ciberseguridad y explicar qué parte del argumento requiere functional safety sectorial. | T-35: clasificar un escenario con fallo accidental, ataque y fallo de función de seguridad sin confundir dominios. | E-35: análisis de peligros, mapa de causas y justificación de alcance normativo. | proposed_not_executed |
+| C-36 | Los modelos de confiabilidad y disponibilidad dependen de supuestos de distribución, topología, independencia, mantenimiento y conmutación. | NIST SP 800-160 Vol. 1 Rev. 1; IEC 60300-1:2024 (metadata oficial); modelo matemático declarado en FND-01.01. | R-36: seleccionar y justificar modelo, parámetros, unidad, horizonte, dependencias y limitaciones. | T-36: resolver sistema serie/paralelo, identificar cuándo las fórmulas dejan de aplicar y analizar una causa común. | E-36: cálculo reproducible, entradas, pruebas unitarias y análisis de sensibilidad. | proposed_not_executed |
+| C-37 | NIST Privacy Framework 1.1 final (2026-12-08) es la versión vigente; NISTIR 8062 es una fuente técnica distinta y no debe confundirse con la estructura de PF 1.1. | NIST CSWP 40 final; portal NIST Privacy Framework; NISTIR 8062. PF 1.1 revisado a nivel de metadata/abstract y páginas iniciales, no integral. | R-37: identificar versión/estado y atribuir correctamente los constructos a la fuente específica. | T-37: corregir una explicación que cita PF 1.0 como vigente y atribuye a PF 1.1 objetivos tomados de NISTIR 8062. | E-37: registro de fuente, versión, fecha, alcance leído y corrección justificada. | proposed_not_executed |
+| C-38 | Una pregunta de investigación no constituye evidencia; se requiere protocolo falsable, variables operacionalizadas, comparadores, criterios de refutación y amenazas a validez. | CYBER_AI EXPERT_RESEARCH_STANDARD; COLD_KNOWLEDGE_EXECUTION_PROTOCOL; metodología documentada para el estudio. | R-38: elaborar protocolo reproducible y separar resultados propuestos de observados. | T-38: auditar un diseño incompleto e identificar qué conclusiones no puede sostener. | E-38: protocolo, diccionario de variables, plan de análisis, dataset/procedencia, resultados y limitaciones. | proposed_not_executed |
+
+### 10.1 Remediación técnica LAB-FND-08A
+
+El código de laboratorio añadido expone funciones de referencia para confiabilidad exponencial, disponibilidad en serie y disponibilidad en paralelo independiente. Las pruebas unitarias comprueban valores esperados y rechazan valores negativos, no finitos, booleanos o probabilidades fuera de [0,1]. El artefacto de resultados incluye supuestos y limitaciones. El test no valida datos de campo, causas comunes, switching imperfecto ni seguridad funcional.
+
+**Trazabilidad:** LAB-FND-08A → funciones de modelo → tests unitarios → `results.json` → CI por SHA. La ejecución CI del nuevo HEAD debe verificarse antes de cerrar la NC de reproducibilidad.
