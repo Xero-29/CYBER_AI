@@ -42,3 +42,10 @@ El laboratorio incorpora tres funciones puras:
 - Disponibilidad en paralelo: (1-\prod_i(1-A_i)), solo si al menos un componente basta, los fallos son independientes y la conmutación es perfecta.
 
 Incluye validación de entradas no finitas, booleanas, fuera de rango o negativas. Las pruebas unitarias comprueban valores de referencia y entradas inválidas. No estima parámetros reales ni representa causa común, cobertura de conmutación imperfecta, mantenimiento, degradación parcial o incertidumbre de parámetros. Los resultados en `results.json` son esperados/reproducibles, no datos de campo.
+
+
+### LAB-FND-09A — Guardas de estado y reentrada controlada
+
+El laboratorio clasifica estados lógicos de referencia sin accionar equipos: NORMAL, DEGRADED_LOCAL, ENGINEERING_REVIEW_REQUIRED, RECOVERY_ISOLATED, CONTROLLED_REENTRY_PENDING y CONTROLLED_REENTRY. Comprueba que un modo local no validado no se asume permitido, que una discrepancia de sensores exige revisión y que recuperación no retorna a reentrada sin checks e autorización de proceso.
+
+No determina ni ordena el estado físico seguro. No contiene parámetros de proceso y no valida un sistema real. Es un modelo lógico didáctico, no software operacional.
