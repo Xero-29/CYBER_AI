@@ -38,6 +38,7 @@ El desarrollo se organiza en doce bloques disciplinares:
 - [Matriz C/R/T/E FND-01.01](FND_01_01_CLAIM_REQUIREMENT_TEST_EVIDENCE_MATRIX_V1_2026-12-10.md): trazabilidad de afirmaciones, requisitos, pruebas y evidencia; las pruebas propuestas no se consideran ejecutadas.
 - [Auditoría estática experta ciclo 6](FND_01_01_STATIC_EXPERT_AUDIT_AND_REMEDIATION_CYCLE6_2026-12-10.md): dictamen, no conformidades, correcciones y puertas pendientes.
 - [Revisión primaria de definiciones y dependability ciclo 7](FND_01_01_PRIMARY_DEFINITIONS_DEPENDABILITY_RISK_REVIEW_CYCLE7_2026-12-10.md): security, safety, dependability, reliability, availability, privacidad y riesgo.
+- [Reevaluación experta ciclo 7](FND_01_01_EXPERT_REASSESSMENT_CYCLE7_2026-12-10.md): resultado por capa/capacidad, NC abiertas y plan obligatorio del ciclo 8.
 - [Revisión NIST 800-160 Vol. 2 ciclo 5](FND_01_01_NIST_800_160V2_CONSTRUCTS_CONTROLS_REVIEW_CYCLE5_2026-12-10.md): constructos de resiliencia y mapeo de controles, revisión dirigida.
 - [Aplicabilidad normativa colombiana](COLOMBIA_APPLICABILITY_FND_01_01_2026-11-19.md): Ley 1581/2012 y normas de agua para consumo humano, con límites de alcance; no concepto jurídico.
 - [Matriz granular de subunidades JSON](FOUNDATIONS_SUBTOPIC_AUDIT_V2.json) y [vista Markdown](FOUNDATIONS_SUBTOPIC_AUDIT_V2.md): 1.224 comprobaciones capa×subunidad y 408 comprobaciones de capacidad, línea base ampliada: FND-01.01 y FND-01.02 están `in_progress`; las otras 100 subunidades siguen `not_assessed`.
