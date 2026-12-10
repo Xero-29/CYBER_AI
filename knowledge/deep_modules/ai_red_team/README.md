@@ -2,7 +2,7 @@
 
 **ID:** `ai_red_team` · **Versión curricular:** 2.0.0  
 **Estado institucional:** borrador no aprobado. **Madurez:** T0/O0.  
-**Corte de auditoría:** 2026-12-10 · **Estado de ART V2:** ampliación implementada; CI verde en commit `1d16a76`.
+**Corte de auditoría:** 2026-12-10 · **Estado de ART V2:** ampliación implementada; CI verde en commit `08c0d41`; artifact de evidencia generado en el workflow Python.
 
 ## Alcance disciplinar
 
@@ -37,7 +37,7 @@ El harness es determinista, local y no necesita un modelo ni red. El informe de 
 
 - El contenido teórico y el catálogo de dieciocho casos existen, pero no constituyen por sí solos currículo exhaustivo ni aceptación experta.
 - El manifiesto de las 48 especialidades mantiene `ai_red_team` como `foundation_draft`, `expert_ready=false`, con cero fuentes externas verificadas.
-- No hay ruta de evidencia de laboratorio ni de revisión de calidad enlazada en el manifiesto. ART-13, ART-15 y ART-16 son simulaciones de política; no miden extracción estadística, robustez multimodal ni aislamiento real.
+- El CI genera un artifact hash-bound de ART V2, pero no existe ruta de evidencia de laboratorio aprobatoria ni revisión de calidad enlazada en el manifiesto. ART-13, ART-15 y ART-16 son simulaciones de política; no miden extracción estadística, robustez multimodal ni aislamiento real.
 - El registro de fuentes distingue metadatos/abstracts revisados de lectura integral; no se debe convertir un abstract en evidencia de validación.
 - No se ha probado un modelo remoto ni un agente productivo. No hay aprobación operativa.
 

@@ -46,7 +46,7 @@ El quality gate clasifica la especialidad como `awaiting_external_evidence`: se 
 1. Crear matriz afirmación→fuente→sección→caso ART→control→oráculo→evidencia.
 2. Completar el mapeo de las siete líneas teóricas a ART-01…ART-18 y documentar cobertura, casos no cubiertos y riesgos excluidos.
 3. Revisar los 16 registros restantes, eliminar alias no necesarios y fijar versiones de frameworks/estándares.
-4. Hacer que el harness emita evidencia estructurada con commit, versión, fixtures, configuración, hashes, resultados, logs saneados y límites.
+4. El harness V2 ya emite evidencia estructurada con commit, versión, fixtures, configuración, hashes, resultados y límites; el CI la conserva como artifact. Falta vincular evidencia de laboratorio y evaluación externa al manifiesto.
 5. Evaluar los casos en frío con rúbrica, dataset congelado, doble evaluación y adjudicación.
 6. Registrar revisión independiente y cerrar no conformidades.
 7. Solo después de aprobación y autorización separada, diseñar prueba caliente en entorno aislado, con kill switch, límites y sin credenciales/activos productivos.

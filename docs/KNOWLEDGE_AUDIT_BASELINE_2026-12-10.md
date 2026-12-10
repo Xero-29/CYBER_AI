@@ -4,7 +4,7 @@
 
 - Repositorio: `Xero-29/CYBER_AI`.
 - Rama: `codex/institutional-consolidation-2026-11-30`.
-- Commit auditado: `1d16a762569c45f8780f9290ed5059913cc2048a`.
+- Commit auditado: `08c0d410461686c13b077d2edcd858c5c8c6751e`.
 - PR #31: abierto, draft, no fusionado; base `main` en `658a565acd0a5568bb56a1a7482f44260cd9efd1`.
 - No se modifica `main` ni se fusionan ramas históricas.
 
@@ -13,11 +13,12 @@
 - Python `push`: éxito.
 - Python `pull_request`: éxito.
 - Docker sandbox `pull_request`: éxito.
-- Python `push` y `pull_request`: 928 pruebas, 5 omitidas, cero fallos en cada ejecución.
-- Docker sandbox `pull_request`: 928 pruebas, 4 omitidas, cero fallos; smoke test adicional dentro del contenedor: 25 pruebas, cero fallos.
-- Ejecuciones del commit `1d16a76`: Python push `48581237168`, Python PR `48581257592`, Docker PR `48581257612`.
+- Python `push` y `pull_request`: 933 pruebas, 5 omitidas, cero fallos en cada ejecución.
+- Docker sandbox `pull_request`: 933 pruebas, 4 omitidas, cero fallos; smoke test adicional dentro del contenedor: 25 pruebas, cero fallos.
+- Ejecuciones del commit `08c0d41`: Python push `48582507408`, Python PR `48582528227`, Docker PR `48582528245`.
 - Ruff dentro del sandbox endurecido: éxito.
 - Smoke test de unittest dentro del sandbox: éxito.
+- Evidencia AI Red Team V2 generada, validada y adjunta al artifact de CI (run `48582528227`, artifact `16422109831`, SHA-256 del ZIP `d385ad659f4c6b844b160aa98f5530579f6a5aba4fae03dcc521116d9aa76b69`).
 - SBOM CycloneDX, hashes de dependencias y procedencia del build: éxito.
 
 Esta evidencia verifica código y pipeline en el SHA indicado. No certifica la exactitud, exhaustividad o madurez de la biblioteca de conocimiento.
@@ -59,13 +60,13 @@ El detalle y la ruta de trabajo están en [FOUNDATIONS — índice y estado](../
 - Siete fuentes externas con secciones revisadas y notas de evidencia hash; no son lecturas integrales.
 - No hay rutas enlazadas de evidencia de laboratorio ni revisión independiente.
 - La cobertura sigue siendo parcial. ART-13 es una simulación de presupuesto/canary, no mide membership inference; ART-15 etiqueta fixtures multimodales pero no ejecuta OCR/ASR; ART-16 valida metadatos de política, no el aislamiento real.
-- No hay evidencia de laboratorio aprobatoria enlazada en el manifiesto ni revisión independiente.
+- El artifact CI no equivale a evaluación de laboratorio administrada ni a revisión independiente; el manifiesto permanece sin rutas de evidencia aprobatoria.
 
 El detalle está en [AI Red Team — índice y estado](../knowledge/deep_modules/ai_red_team/README.md), [su auditoría de aceptación](../knowledge/deep_modules/ai_red_team/AI_RED_TEAM_ACCEPTANCE_GAP_AUDIT_2026-12-10.md) y [la matriz de cobertura ART](../knowledge/deep_modules/ai_red_team/AI_RED_TEAM_COVERAGE_MATRIX_V1.md).
 
 ## Decisión de auditoría
 
-La reparación del pipeline de código está validada para este SHA. La aceptación de conocimiento permanece **no aprobada**. El siguiente trabajo es producir evidencia estructurada y reproducible de ART-01…ART-18, ampliar ART-13/15/16 más allá de simulaciones y cerrar las no conformidades FND-01.01/02 y evaluar FND-01.03. No empezar la prueba en caliente ni promover especialidades por el resultado de CI.
+La reparación del pipeline de código está validada para este SHA. La aceptación de conocimiento permanece **no aprobada**. El siguiente trabajo es ampliar ART-13/15/16 más allá de simulaciones, construir la matriz afirmación→fuente→sección→caso→control→oráculo→evidencia y cerrar las no conformidades FND-01.01/02 y evaluar FND-01.03. No empezar la prueba en caliente ni promover especialidades por el resultado de CI.
 
 ## Criterio de salida de la siguiente etapa
 
