@@ -57,7 +57,7 @@ Para cada afirmación, registrar: ID, texto exacto del claim, fuente, sección/p
 - S-13: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=34492
 - S-14: https://csrc.nist.gov/glossary
 - S-15: https://doi.org/10.1109/TDSC.2004.2 (registro y texto de autores: https://www.landwehr.org/2004-aviz-laprie-randell.pdf)
-- S-16: https://mitpress.mit.edu/978026201986 safety-world/ (MIT Press; recurso abierto de MIT PSAS: https://psas.mit.edu/handbooks)
+- S-16: https://mitpress.mit.edu/9780262019868/engineering-a-safer-world/ (MIT Press; recurso abierto de MIT PSAS: https://psas.mit.edu/handbooks)
 
 ## 4. Mapa inicial de afirmaciones y evidencia
 
