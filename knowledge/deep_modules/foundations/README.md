@@ -26,6 +26,8 @@ El desarrollo se organiza en doce bloques disciplinares:
 
 ## Documentos del módulo
 
+- [Biblioteca de investigación profunda FND-01.01](research/README.md): dossier conceptual y técnico ampliado, registro de fuentes, mapa de afirmaciones y pendientes de revisión primaria. Material para revisión manual; no cambia T0/O0 ni aprueba el subtema.
+
 - [Mapa curricular exhaustivo V2](FOUNDATIONS_CURRICULUM_MAP_V2.md): nueve unidades disciplinares, 102 subunidades, dependencias, fronteras y brechas G1. Mapa en progreso; no es aprobación de cobertura.
 - [FND-01.02 — CIA y propiedades ampliadas](topics/FND-01-02_SECURITY_PROPERTIES_CIA_EXTENDED.md): doce capas y cuatro capacidades en borrador; no aprobada.
 - [Evaluación en frío FND-01.01](topics/FND-01-01_COLD_ASSESSMENT_V1.md) y [guía del evaluador](topics/FND-01-01_ASSESSOR_GUIDE_V1.md): instrumento preparado; aún no administrado ni validado independientemente.
