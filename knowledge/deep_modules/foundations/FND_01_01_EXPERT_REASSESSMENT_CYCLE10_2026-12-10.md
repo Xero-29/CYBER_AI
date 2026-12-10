@@ -4,7 +4,7 @@
 **Rama de trabajo:** `codex/fnd-0101-evidence-closure-2026-12-10`  
 **Base:** `02d7217e643c1df5c56a2df4603e5b1d6d36ba97`  
 **Alcance:** LAB-FND-08A, modelos cuantitativos de confiabilidad/disponibilidad y sus pruebas.  
-**Estado:** implementación preparada; ejecución CI pendiente al crear este registro.  
+**Estado:** implementación y pruebas CI completadas con éxito.  
 **Madurez FND-01.01:** permanece T0/O0; no se promueve ningún nivel.
 
 ## 1. Hallazgo que se remedia
@@ -64,7 +64,15 @@ Esta corrección no modela:
 
 No se debe reutilizar el modelo como estimador de disponibilidad real ni como safety case sin datos, arquitectura, supuestos, frontera, validación y autoridad de ingeniería aplicables.
 
-## 6. Dictamen de cierre
+## 6. Verificación CI
+
+GitHub Actions ejecutó la suite aislada de Foundations en Python 3.11, 3.12 y 3.13 y la verificación global `bash verify.sh`; los cuatro jobs terminaron en `success`. Run: https://github.com/Xero-29/CYBER_AI/actions/runs/48666679569. El artefacto `labs/results.json` coincidió con la salida del runner en las tres versiones.
+
+## 7. Revisión primaria adicional
+
+Se añadió `FND_01_01_PRIMARY_SOURCE_REVIEW_CYCLE10_2026-12-10.md` con secciones seleccionadas de NIST SP 800-160 Vol. 1 Rev. 1, NISTIR 8062 y NIST SP 800-30 Rev. 1. El módulo incorporó propiedades emergentes, composición, vector de riesgos, incertidumbre y análisis de privacidad centrado en acciones de datos. NC-01 sigue abierta porque no hubo lectura integral de todas las fuentes y referencias.
+
+## 8. Dictamen de cierre
 
 **NC-FND-01.01-05 queda parcialmente mitigada, no cerrada.** El módulo ahora incluye un ejemplo cuantitativo ejecutable de causa común y conmutación imperfecta, pero el contraste integral de modelos de reliability/safety y la revisión primaria siguen pendientes.
 

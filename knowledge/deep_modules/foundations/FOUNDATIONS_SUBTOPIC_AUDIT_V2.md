@@ -133,3 +133,6 @@ La matriz histórica de siete temas se conserva. Esta matriz añade granularidad
 
 
 **Ciclo 10:** se amplió LAB-FND-08A con causa común y cobertura imperfecta de conmutación. La corrección es parcial, sintética y no cambia T0/O0. Ver `FND_01_01_EXPERT_REASSESSMENT_CYCLE10_2026-12-10.md`.
+
+
+**Ciclo 10 — revisión primaria:** se añadieron secciones dirigidas de NIST SP 800-160 Vol. 1 Rev. 1, NISTIR 8062 y NIST SP 800-30 Rev. 1, además de ampliar el módulo con propiedades emergentes, riesgo multidimensional, incertidumbre y privacidad por acción de datos. NC-01 sigue abierta. Ver `FND_01_01_PRIMARY_SOURCE_REVIEW_CYCLE10_2026-12-10.md`.

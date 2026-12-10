@@ -71,10 +71,11 @@
         "topics/FND-01-01_INDEPENDENT_ASSESSOR_PROTOCOL_V1.md",
         "FND_01_01_PRIMARY_SOURCE_SYNTHESIS_2026-11-19.md",
         "topics/FND-01-01_ASSESSOR_GUIDE_V2.md",
-        "FND_01_01_EXPERT_REASSESSMENT_CYCLE10_2026-12-10.md"
+        "FND_01_01_EXPERT_REASSESSMENT_CYCLE10_2026-12-10.md",
+        "FND_01_01_PRIMARY_SOURCE_REVIEW_CYCLE10_2026-12-10.md"
       ],
       "nonconformities": [
-        "NC-FND-01.01-01: revisión integral de fuentes primarias y referencias críticas pendiente, incluidas las publicaciones NIST 800-160; las revisiones dirigidas no equivalen a lectura integral.",
+        "NC-FND-01.01-01: revisión integral de fuentes primarias y referencias críticas pendiente. Ciclo 10 amplió la revisión dirigida de NIST SP 800-160 Vol. 1 Rev. 1, NISTIR 8062 y NIST SP 800-30 Rev. 1; no equivale a lectura lineal integral ni cubre todas las referencias.",
         "NC-FND-01.01-02: mapa colombiano parcial para Ley 1581/2012 y agua de consumo humano; normas de safety funcional/sectoriales y validación jurídica independiente pendientes.",
         "NC-FND-01.01-03: instrumento V2 corregido y protocolo de doble calificación preparados; faltan administración supervisada, dos evaluadores independientes cualificados, hojas originales y adjudicación.",
         "NC-FND-01.01-04: revisión disciplinar independiente pendiente",

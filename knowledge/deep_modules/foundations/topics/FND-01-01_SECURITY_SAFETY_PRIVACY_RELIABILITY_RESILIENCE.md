@@ -459,6 +459,67 @@ El laboratorio LAB-FND-08A ejecuta ambos modelos, valida entradas y fronteras, c
 
 Estos resultados no son datos empíricos. El modelo no representa reparación/mantenimiento, degradación parcial, detección imperfecta, carga compartida, dependencias temporales ni incertidumbre estadística. La sensibilidad determinista no equivale a un intervalo de confianza. No utilizar estas fórmulas como estimación de un sistema real ni como evidencia de safety sin justificar estructura, datos, frontera y supuestos en el contexto aplicable.
 
+### Modelo integrado: propiedades emergentes, riesgo multidimensional y privacidad
+
+#### 1. Propiedades emergentes y composición
+
+Security, safety, reliability, resilience, availability y maintainability no se demuestran sumando controles o puntuaciones de componentes. NIST SP 800-160 Vol. 1 Rev. 1 trata estas propiedades como emergentes del sistema y exige evaluar la composición de elementos e interacciones. La confianza de cada componente no permite inferir automáticamente la confianza del agregado: el argumento debe cubrir el sistema y la función como conjunto (Appendix E.7, compositional trustworthiness).
+
+Consecuencias de ingeniería:
+- definir la frontera del sistema, misión, funciones y condiciones de operación;
+- identificar dependencias técnicas, humanas, organizacionales y de proveedores;
+- modelar interfaces, modos, estados y transiciones;
+- identificar dependencias comunes y propagación de fallos;
+- demostrar los claims a nivel de la función de sistema, no solo por controles aislados;
+- conservar supuestos, derrotadores, incertidumbre y evidencia.
+
+NIST SP 800-160 Vol. 1 Rev. 1 también exige contemplar estados seguros, inseguros e indeterminados, además de transiciones de recuperación. Un estado desconocido no debe tratarse automáticamente como seguro. La recuperación debe volver a un estado confiable mediante evidencia y autoridad pertinentes; no basta con que el servicio vuelva a responder.
+
+#### 2. Riesgo multidimensional y dependencias
+
+El riesgo de un sistema puede requerir una representación vectorial cuando los impactos tienen naturalezas distintas. NIST SP 800-30 Rev. 1 admite representar riesgo como un valor o como un vector de valores, manteniendo separados tipos de impacto distintos. También indica que la agregación debe considerar relaciones, acoplamiento y correlación entre riesgos, especialmente cuando varios eventos ocurren concurrentemente o se repiten.
+
+Para FND-01.01, un vector ilustrativo puede ser:
+
+\[
+\mathbf{R}=(R_{safety},R_{security},R_{privacy},R_{reliability},R_{availability},R_{mission})
+\]
+
+No sumar automáticamente sus componentes. Solo se puede construir un indicador agregado si existen unidades, horizonte, población, reglas de normalización, preferencias/ponderaciones legítimas y criterio de decisión explícitos. La ponderación no elimina derechos, límites de safety ni impactos no monetizables.
+
+La incertidumbre debe registrarse como parte del resultado. Puede proceder de datos históricos poco representativos, conocimiento incompleto de amenazas, vulnerabilidades no descubiertas, dependencias no reconocidas o de la fase del ciclo de vida. Cuando la evidencia no justifica un valor puntual, utilizar rangos, escenarios o una representación cualitativa; no ocultar la incertidumbre detrás de un decimal. La sensibilidad determinista del LAB-FND-08A muestra cómo cambian resultados bajo parámetros alternativos, pero no constituye un intervalo de confianza ni cuantifica por sí sola incertidumbre epistémica.
+
+#### 3. Ingeniería de privacidad: acción de datos, individuo y contexto
+
+NISTIR 8062 es un informe introductorio de ingeniería de privacidad para sistemas federales de EE. UU.; no es legislación colombiana ni una norma de conformidad. Su modelo es útil para distinguir riesgo de privacidad de riesgo de seguridad:
+
+- Identificar cada acción de datos: recopilar, conservar, registrar, analizar, inferir, combinar, divulgar, transferir o eliminar información personal.
+- Determinar si la acción puede convertirse en problemática para individuos.
+- Evaluar la probabilidad en el contexto de uso y las percepciones/intereses de las personas.
+- Evaluar el impacto sobre individuos, no solo el costo para la organización.
+- Considerar las salvaguardas y la finalidad, proporcionalidad, calidad y retención.
+
+La privacidad puede verse afectada por procesamiento autorizado. Por tanto, control de acceso, cifrado y ausencia de brechas no demuestran por sí solos privacidad adecuada. NISTIR 8062 propone los objetivos de predictability, manageability y disassociability; este último aborda exposiciones de identidad o actividad incluso dentro de un perímetro autorizado. No atribuir esos objetivos a NIST Privacy Framework 1.1: son constructos de NISTIR 8062.
+
+**Ejemplo de análisis:** un sistema registra identificadores de operadores para seguridad operacional. Aunque solo personal autorizado consulta los registros, la retención indefinida, la reutilización para medir productividad o la vinculación con patrones de presencia pueden generar problemas de privacidad. El análisis debe registrar finalidad, base jurídica aplicable, minimización, granularidad, retención, acceso, contexto y efecto sobre las personas. La decisión jurídica depende de jurisdicción y actividad concretas.
+
+#### 4. Plantilla mínima de argumento integrado
+
+Para cada decisión relevante, registrar:
+
+| Elemento | Pregunta de control |
+|---|---|
+| Claim | ¿Qué propiedad o resultado del sistema se afirma? |
+| Contexto | ¿Para qué misión, función, población, horizonte y condiciones? |
+| Argumento | ¿Por qué la arquitectura y sus interacciones sostienen el claim? |
+| Evidencia | ¿Qué análisis, inspección, demostración o prueba lo respalda? |
+| Supuestos | ¿Qué debe ser cierto para que el argumento se sostenga? |
+| Derrotadores | ¿Qué evidencia refutaría el claim o cambiaría la decisión? |
+| Incertidumbre | ¿Qué no se conoce y cómo afecta la conclusión? |
+| Riesgo residual | ¿Quién tiene autoridad para aceptarlo y con qué criterio? |
+
+Este esquema impide confundir presencia de controles con demostración de una propiedad emergente y obliga a conectar seguridad, safety, privacidad, confiabilidad, disponibilidad y resiliencia con las consecuencias de la misión.
+
 ### Investigación: requisitos mínimos para convertir la pregunta en estudio
 
 Antes de recolectar resultados, el estudio debe:
