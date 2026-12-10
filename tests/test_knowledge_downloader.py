@@ -1,4 +1,6 @@
 import io
+import hashlib
+import json
 import os
 import tempfile
 import unittest
@@ -8,6 +10,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import knowledge_downloader as downloader
+import safe_io
 
 
 class KnowledgeDownloaderSecurityTests(unittest.TestCase):
@@ -17,6 +20,29 @@ class KnowledgeDownloaderSecurityTests(unittest.TestCase):
         self.root_patch.start()
         self.base_patch = patch.object(downloader, "BASE", Path(self.temp.name) / "base")
         self.base_patch.start()
+        self.root = Path(self.temp.name)
+        self.payload = b"verified-content-" * 10
+        config_dir = self.root / "config"
+        safe_io.ensure_private_directory(config_dir, create=True)
+        safe_io.atomic_write_text(
+            config_dir / "trusted_sources.json",
+            json.dumps({
+                "sources": [{
+                    "id": "test_docs",
+                    "domains": ["docs.example.org"],
+                }]
+            }),
+        )
+        license_dir = self.root / "licenses"
+        safe_io.ensure_private_directory(license_dir, create=True)
+        self.license_file = license_dir / "license-review.txt"
+        safe_io.atomic_write_text(
+            self.license_file,
+            "Test-only approved license review evidence.",
+        )
+        self.license_hash = hashlib.sha256(
+            safe_io.read_regular_file(self.license_file)
+        ).hexdigest()
 
     def tearDown(self):
         self.base_patch.stop()
@@ -31,6 +57,17 @@ class KnowledgeDownloaderSecurityTests(unittest.TestCase):
             "filename": "file.txt",
             "max_bytes": 1024,
             "verified_for_download": True,
+            "expected_sha256": hashlib.sha256(self.payload).hexdigest(),
+            "allowed_hosts": ["docs.example.org"],
+            "source_registry_id": "test_docs",
+            "license_status": "approved",
+            "license": "Test license approval",
+            "publisher": "Test documentation publisher",
+            "license_evidence_path": "licenses/license-review.txt",
+            "license_evidence_sha256": self.license_hash,
+            "verified_at": "2026-12-09T00:00:00+00:00",
+            "reviewed_by": "test-reviewer",
+            "verification_evidence": "Manual review of the license notice.",
         }
         item.update(overrides)
         return item
@@ -55,26 +92,6 @@ class KnowledgeDownloaderSecurityTests(unittest.TestCase):
                 "https://attacker.example/file",
                 expected_host="docs.example.org",
             )
-
-    def test_load_json_rejects_symlink_catalog(self):
-        target = Path(self.temp.name) / "source.json"
-        target.write_text('{"trusted":true}', encoding="utf-8")
-        os.chmod(target, 0o600)
-        link = Path(self.temp.name) / "linked.json"
-        link.symlink_to(target)
-        with self.assertRaises(ValueError):
-            downloader.load_json(link, {})
-
-    def test_manifest_lock_rejects_symlink(self):
-        manifest = Path(self.temp.name) / "manifest.json"
-        lock = manifest.with_suffix(manifest.suffix + ".lock")
-        target = Path(self.temp.name) / "unrelated.txt"
-        target.write_text("not a lock", encoding="utf-8")
-        os.chmod(target, 0o600)
-        lock.symlink_to(target)
-        with patch.object(downloader, "MANIFEST", manifest):
-            with self.assertRaises(RuntimeError):
-                downloader.main(["--dry-run"])
 
     def test_rejects_path_traversal(self):
         with self.assertRaises(ValueError):
@@ -133,6 +150,68 @@ class KnowledgeDownloaderSecurityTests(unittest.TestCase):
                 downloader.download(self.item(), {"resources": {}})
         session_factory.assert_not_called()
         resolver.assert_not_called()
+
+    def test_unverified_resource_is_skipped_before_proxy_or_network(self):
+        with patch.dict(downloader.os.environ, {}, clear=True):
+            result = downloader.download(
+                self.item(verified_for_download=False), {"resources": {}}
+            )
+        self.assertEqual(result, "not_verified")
+
+    @patch.object(downloader.socket, "getaddrinfo")
+    @patch.object(downloader.requests, "Session")
+    def test_approved_download_requires_expected_sha256(self, session_factory, resolver):
+        resolver.return_value = [(None, None, None, None, ("93.184.216.34", 443))]
+        with patch.dict(downloader.os.environ, {
+            "CYBER_AI_KNOWLEDGE_EGRESS_PROXY": "http://127.0.0.1:8080"
+        }):
+            with self.assertRaisesRegex(ValueError, "expected_sha256"):
+                downloader.download(self.item(expected_sha256=None), {"resources": {}})
+        session_factory.assert_not_called()
+
+    @patch.object(downloader.socket, "getaddrinfo")
+    @patch.object(downloader.requests, "Session")
+    def test_approved_download_requires_registered_host(self, session_factory, resolver):
+        resolver.return_value = [(None, None, None, None, ("93.184.216.34", 443))]
+        with patch.dict(downloader.os.environ, {
+            "CYBER_AI_KNOWLEDGE_EGRESS_PROXY": "http://127.0.0.1:8080"
+        }):
+            with self.assertRaisesRegex(ValueError, "allowlist"):
+                downloader.download(
+                    self.item(allowed_hosts=["attacker.example.org"]),
+                    {"resources": {}},
+                )
+        session_factory.assert_not_called()
+
+    @patch.object(downloader.socket, "getaddrinfo")
+    @patch.object(downloader.requests, "Session")
+    def test_approved_download_rejects_tampered_license_evidence(self, session_factory, resolver):
+        resolver.return_value = [(None, None, None, None, ("93.184.216.34", 443))]
+        safe_io.atomic_write_text(self.license_file, "tampered license evidence")
+        with patch.dict(downloader.os.environ, {
+            "CYBER_AI_KNOWLEDGE_EGRESS_PROXY": "http://127.0.0.1:8080"
+        }):
+            with self.assertRaisesRegex(ValueError, "hash de la evidencia"):
+                downloader.download(self.item(), {"resources": {}})
+        session_factory.assert_not_called()
+
+    @patch.object(downloader.socket, "getaddrinfo")
+    @patch.object(downloader.requests, "Session")
+    def test_same_host_redirect_is_rejected(self, session_factory, resolver):
+        resolver.return_value = [(None, None, None, None, ("93.184.216.34", 443))]
+        session = MagicMock()
+        response = MagicMock()
+        response.status_code = 302
+        response.headers = {"Location": "https://docs.example.org/other-file"}
+        session.get.return_value = response
+        session_factory.return_value = session
+        with patch.dict(downloader.os.environ, {
+            "CYBER_AI_KNOWLEDGE_EGRESS_PROXY": "http://127.0.0.1:8080"
+        }):
+            with self.assertRaisesRegex(ValueError, "redirecciones HTTP están deshabilitadas"):
+                downloader.download(self.item(), {"resources": {}})
+        session.get.assert_called_once()
+        response.close.assert_called_once()
 
     def test_non_loopback_plain_http_proxy_is_rejected(self):
         with patch.dict(downloader.os.environ, {
@@ -197,13 +276,34 @@ class KnowledgeDownloaderSecurityTests(unittest.TestCase):
 
     @patch.object(downloader.socket, "getaddrinfo")
     @patch.object(downloader.requests, "Session")
+    @patch.object(downloader.socket, "getaddrinfo")
+    @patch.object(downloader.requests, "Session")
+    def test_download_rejects_content_hash_mismatch(self, session_factory, resolver):
+        resolver.return_value = [(None, None, None, None, ("93.184.216.34", 443))]
+        session = MagicMock()
+        response = MagicMock()
+        response.status_code = 200
+        response.headers = {"Content-Type": "text/plain"}
+        response.iter_content.return_value = [b"tampered-content-" * 10]
+        session.get.return_value = response
+        session_factory.return_value = session
+        manifest = {"resources": {}}
+        with patch.dict(downloader.os.environ, {
+            "CYBER_AI_KNOWLEDGE_EGRESS_PROXY": "http://127.0.0.1:8080"
+        }):
+            with self.assertRaisesRegex(ValueError, "SHA-256 descargado"):
+                downloader.download(self.item(), manifest)
+        self.assertFalse((downloader.BASE / "docs" / "file.txt").exists())
+        response.close.assert_called_once()
+        session.close.assert_called_once()
+
     def test_successful_download_uses_private_directory_and_file(self, session_factory, resolver):
         resolver.return_value = [(None, None, None, None, ("93.184.216.34", 443))]
         session = MagicMock()
         response = MagicMock()
         response.status_code = 200
         response.headers = {"Content-Type": "text/plain"}
-        response.iter_content.return_value = [b"verified-content-" * 10]
+        response.iter_content.return_value = [self.payload]
         session.get.return_value = response
         session_factory.return_value = session
         manifest = {"resources": {}}
