@@ -559,7 +559,7 @@ Un estudiante avanzado debe poder:
 La bibliografía detallada, estado, alcance, uso permitido y límites de cada fuente se conserva en el archivo hermano **FND-01.01_SOURCE_REGISTER_AND_CLAIM_MAP_V1_2026-12-10.md**. Las fuentes normativas y oficiales deben leerse en la edición y alcance aplicables. Se incorporan además dos referencias académicas fundacionales para evitar una visión reducida a marcos de ciberseguridad:
 
 - Avižienis, A., Laprie, J.-C., Randell, B. y Landwehr, C. (2004). *Basic Concepts and Taxonomy of Dependable and Secure Computing*. IEEE Transactions on Dependable and Secure Computing, 1(1), 11–33. DOI: https://doi.org/10.1109/TDSC.2004.2. Texto PDF localizado: https://www.landwehr.org/2004-aviz-laprie-randell.pdf. Aporta la taxonomía de faults, errors, failures, dependability, reliability, availability, safety, maintainability y medios de tratamiento. Debe contrastarse con terminología sectorial actual.
-- Leveson, N. (2012). *Engineering a Safer World: Systems Thinking Applied to Safety*. MIT Press. https://mitpress.mit.edu/9780262019868/engineering-a-safer-world/. Recurso y handbooks relacionados: https://psas.mit.edu/handbooks. Fuente para STAMP, STPA y análisis causal sistémico; no sustituye normas sectoriales.
+- Leveson, N. (2012). *Engineering a Safer World: Systems Thinking Applied to Safety*. MIT Press. https://mitpress.mit.edu/9780262016629/engineering-a-safer-world/. Recurso y handbooks relacionados: https://psas.mit.edu/handbooks. Fuente para STAMP, STPA y análisis causal sistémico; no sustituye normas sectoriales.
 
 Fuentes centrales oficiales:
 
