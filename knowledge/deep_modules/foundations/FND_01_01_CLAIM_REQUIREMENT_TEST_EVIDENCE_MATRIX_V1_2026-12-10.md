@@ -146,3 +146,29 @@ La siguiente extensión añade afirmaciones C-13 a C-21. Se conserva la matriz o
 - Revisión integral de Appendix H e I: pendiente.
 - Revisión experta independiente: pendiente.
 - No se ha modificado el estado T0/O0.
+
+
+## 9. Extensión basada en Appendix D y E de NIST SP 800-160 Vol. 2 Rev. 1 — ciclo 5
+
+Fuente primaria: NIST SP 800-160 Vol. 2 Rev. 1, Appendix D, pp. 85–137; Appendix E, pp. 138–154. Revisión dirigida; no se han ejecutado las pruebas asociadas.
+
+| ID | Afirmación que debe sostenerse | Fuente primaria / ubicación | Requisito verificable | Prueba propuesta | Evidencia exigida | Estado |
+|---|---|---|---|---|---|---|
+| C-28 | Las metas de resiliencia conectan estrategia de riesgo organizacional con misión/proceso y sistema; anticipar, resistir, recuperar y adaptar abarcan estrategias distintas. | NIST SP 800-160 Vol. 2 Rev. 1, Appendix D.1, pp. 85–86. | R-28: explicar y aplicar las cuatro metas a un escenario, vinculándolas con función de misión, contexto y estrategia de riesgo. | T-28: analizar un servicio crítico con presencia adversaria no detectada y proponer acciones diferenciadas para cada meta. | E-28: mapa meta–escenario–función–estrategia–criterio y justificación. | proposed_not_executed |
+| C-29 | Los subobjetivos sirven para derivar capacidades, requisitos y métricas contextualizadas con umbrales/objetivos. | NIST SP 800-160 Vol. 2 Rev. 1, Appendix D.2, pp. 86–88. | R-29: derivar métricas válidas por objetivo prioritario, con unidad, población, escenario, ventana, fuente y umbral justificado. | T-29: corregir un tablero de métricas que confunde actividad de controles con resultados de misión. | E-29: especificación de métricas, datos, fórmulas, umbrales y limitaciones. | proposed_not_executed |
+| C-30 | Las técnicas de resiliencia pueden apoyarse, depender, usar o entrar en conflicto entre sí; la interacción depende de la implementación. | NIST SP 800-160 Vol. 2 Rev. 1, Appendix D.3, Tabla D-3, pp. 90–92. | R-30: interpretar S/D/U/C y analizar implicaciones sin presumir simetría ni magnitud. | T-30: analizar combinación de redundancia, diversidad, segmentación y privilegios en arquitectura de servicio. | E-30: grafo/matriz de interacciones, hipótesis, evidencia y riesgos de composición. | proposed_not_executed |
+| C-31 | Un enfoque es un subconjunto de tecnologías/procesos de una técnica y los enfoques representativos de D-4 no son exhaustivos. | NIST SP 800-160 Vol. 2 Rev. 1, Appendix D.4, pp. 92–108. | R-31: distinguir técnica, enfoque y ejemplo, justificando una implementación no listada sin atribuir equivalencia automática. | T-31: clasificar soluciones propuestas y detectar confusión entre herramienta, control, enfoque y capacidad. | E-31: taxonomía aplicada, trazabilidad y justificación. | proposed_not_executed |
+| C-32 | Un control apoya directamente resiliencia solo cuando satisface criterios de selección y se relaciona con técnicas/enfoques; la familia del control no basta. | NIST SP 800-160 Vol. 2 Rev. 1, Appendix E, pp. 138–139. | R-32: justificar inclusión/exclusión de controles con criterios E y escenario de misión. | T-32: clasificar controles preventivos, de continuidad convencional y de resiliencia ante presencia adversaria. | E-32: decisión de clasificación con fuente, criterio, técnica/enfoque y límites. | proposed_not_executed |
+| C-33 | La Tabla E-1 es un mapeo priorizado y potencialmente múltiple; no prueba implementación ni eficacia y las mejoras pueden requerir el control base. | NIST SP 800-160 Vol. 2 Rev. 1, Appendix E, pp. 139–154. | R-33: registrar control, mejora, control padre, edición, técnica/enfoque, tailoring, evidencia de implementación y prueba de eficacia. | T-33: auditar una afirmación basada en una mejora de control sin evidenciar el control padre ni resultados. | E-33: matriz de aplicabilidad y evidencia, configuración, resultados y revisión. | proposed_not_executed |
+| C-34 | La resiliencia no depende siempre de detectar al adversario antes de actuar; técnicas distintas tienen distintas dependencias de detección. | NIST SP 800-160 Vol. 2 Rev. 1, prólogo, p. xii; Appendix D.1. | R-34: separar capacidades preventivas/estructurales, capacidades de detección y respuestas activadas por señales, e identificar dependencias. | T-34: diseñar respuesta ante compromiso persistente no detectado y comparar con escenario de detección temprana. | E-34: modelo de estados, dependencias, criterios de activación y resultados de ejercicio. | proposed_not_executed |
+
+### 9.1 Reglas de interpretación y estado
+
+- T-28 a T-34 son diseños de evaluación; no se han administrado.
+- No inferir equivalencia normativa uno-a-uno a partir del mapeo E-1.
+- Verificar la edición vigente de SP 800-53 y la aplicabilidad del control antes de emplearlo en un sistema real.
+- No inferir eficacia por presencia, selección o documentación de un control.
+- No tratar los enfoques D-4 como lista exhaustiva.
+- Appendix E no convierte automáticamente controles preventivos en capacidades para mantener la misión después de una intrusión.
+
+**Dictamen:** C-28 a C-34 amplían trazabilidad de constructos, métricas, interacciones y mapeo de controles. Pruebas no ejecutadas; revisión experta y evaluación fría pendientes. FND-01.01 permanece T0/O0.
