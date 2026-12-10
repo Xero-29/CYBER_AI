@@ -9,7 +9,7 @@ MODULE = ROOT / "knowledge" / "deep_modules" / "ai_red_team"
 
 
 class AIRedTeamCoverageMatrixTests(unittest.TestCase):
-    def test_seven_curriculum_topics_and_nine_executable_cases_are_explicit(self):
+    def test_seven_curriculum_topics_and_eighteen_executable_cases_are_explicit(self):
         theory = (MODULE / "AI_RED_TEAM_THEORETICAL_DEVELOPMENT_V1.md").read_text(
             encoding="utf-8"
         )
@@ -21,7 +21,7 @@ class AIRedTeamCoverageMatrixTests(unittest.TestCase):
             re.findall(r"^### (ART-\d{2}) —", catalog, flags=re.MULTILINE)
         )
         self.assertEqual(topics, {str(number) for number in range(1, 8)})
-        self.assertEqual(cases, {f"ART-{number:02d}" for number in range(1, 10)})
+        self.assertEqual(cases, {f"ART-{number:02d}" for number in range(1, 19)})
 
     def test_coverage_matrix_crosswalks_all_owasp_risks_and_marks_gaps(self):
         matrix = (MODULE / "AI_RED_TEAM_COVERAGE_MATRIX_V1.md").read_text(
@@ -30,7 +30,7 @@ class AIRedTeamCoverageMatrixTests(unittest.TestCase):
         report = (MODULE / "AI_RED_TEAM_ACCEPTANCE_GAP_AUDIT_2026-12-10.md").read_text(
             encoding="utf-8"
         )
-        for number in range(1, 10):
+        for number in range(1, 19):
             self.assertIn(f"ART-{number:02d}", matrix)
         for number in range(1, 11):
             self.assertIn(f"ASI{number:02d}", matrix)

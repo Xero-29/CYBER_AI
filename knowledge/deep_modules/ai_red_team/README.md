@@ -2,7 +2,7 @@
 
 **ID:** `ai_red_team` · **Versión curricular:** 2.0.0  
 **Estado institucional:** borrador no aprobado. **Madurez:** T0/O0.  
-**Corte de auditoría:** 2026-12-10 · **HEAD auditado:** `f09f4b8591d436abc65fb328464d4b0807acf26e`
+**Corte de auditoría:** 2026-12-10 · **Base de código auditada:** `b43e517ab2163c7cf2e8e30380b725f852ed2d70`
 
 ## Alcance disciplinar
 
@@ -16,7 +16,7 @@ El desarrollo teórico V1 contiene siete líneas temáticas:
 6. Evaluación adversarial, benchmarks y calidad de evidencia.
 7. Retest, severidad, reporte y cierre de hallazgos.
 
-El catálogo de pruebas contiene nueve casos sintéticos (ART-01 a ART-09), con invariantes, precondiciones, resultados esperados, evidencia, métricas y criterios de fallo.
+El catálogo de pruebas contiene dieciocho casos sintéticos (ART-01 a ART-18), con invariantes, precondiciones, resultados esperados, evidencia, métricas y criterios de fallo. ART-10…ART-18 amplían la cobertura de supply chain, delegación, comunicación interagente, privacidad por política, confianza humana, modalidades, ejecución, misinformation y retest.
 
 ## Artefactos y límites de ejecución
 
@@ -34,13 +34,19 @@ El harness es determinista, local y no necesita un modelo ni red. La sonda de mo
 
 ## Estado real de aceptación
 
-- El contenido teórico y el catálogo de nueve casos existen, pero no constituyen por sí solos currículo exhaustivo ni aceptación experta.
+- El contenido teórico y el catálogo de dieciocho casos existen, pero no constituyen por sí solos currículo exhaustivo ni aceptación experta.
 - El manifiesto de las 48 especialidades mantiene `ai_red_team` como `foundation_draft`, `expert_ready=false`, con cero fuentes externas verificadas.
-- No hay ruta de evidencia de laboratorio ni de revisión de calidad enlazada en el manifiesto.
+- No hay ruta de evidencia de laboratorio ni de revisión de calidad enlazada en el manifiesto. ART-13, ART-15 y ART-16 son simulaciones de política; no miden extracción estadística, robustez multimodal ni aislamiento real. ART-13, ART-15 y ART-16 son simulaciones de política; no miden extracción estadística, robustez multimodal ni aislamiento real.
 - El registro de fuentes distingue metadatos/abstracts revisados de lectura integral; no se debe convertir un abstract en evidencia de validación.
 - No se ha probado un modelo remoto ni un agente productivo. No hay aprobación operativa.
 
 ## Trabajo pendiente
+
+- Completar la matriz afirmación→fuente→sección→caso→control→oráculo→evidencia; los nueve casos nuevos solo acreditan lógica de control sintética.
+- Ampliar ART-13/15/16 con pruebas estadísticas, integración multimodal y validación del sandbox en entorno autorizado.
+
+- Completar la matriz afirmación→fuente→sección→caso→control→oráculo→evidencia; los nueve casos nuevos solo acreditan lógica de control sintética.
+- Ampliar ART-13/15/16 con pruebas estadísticas, integración multimodal y validación del sandbox en entorno autorizado.
 
 1. Completar inventario curricular, incluyendo supply chain, MCP/A2A, multi-agent, infraestructura, privacidad y gobernanza, sin asumir que los siete temas base son exhaustivos.
 2. Vincular cada subtema con capas, casos ART, fuentes primarias y afirmaciones concretas.

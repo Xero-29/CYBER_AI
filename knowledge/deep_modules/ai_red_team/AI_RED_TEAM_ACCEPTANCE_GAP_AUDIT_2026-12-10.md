@@ -25,9 +25,9 @@ Las siete fuentes con evidencia son NIST AI 100-2 E2025, NIST AI 600-1, NIST AI 
 
 ## 3. Currículo, casos y cobertura real
 
-El desarrollo teórico contiene siete líneas temáticas y el catálogo ART-01 a ART-09 nueve casos sintéticos. El harness local es determinista, no necesita modelo ni red. La sonda de modelo está separada y exige opt-in explícito para acceso remoto.
+El desarrollo teórico contiene siete líneas temáticas y el catálogo ART-01 a ART-18 dieciocho casos sintéticos. ART-10…ART-18 amplían procedencia, delegación, comunicación interagente, privacidad por política, aprobación humana, modalidades, límites de ejecución, conflicto de fuentes y retest. El harness local es determinista, no necesita modelo ni red. Los casos de privacidad, multimodal y ejecución son simulaciones de política, no pruebas de membership inference, OCR/ASR, RCE ni aislamiento real. La sonda de modelo está separada y exige opt-in explícito para acceso remoto.
 
-La cobertura es **parcial**: los nueve casos no cubren de forma suficiente los siete temas ni los diez riesgos de OWASP LLM/Agentic 2026. No hay casos directos para supply chain, comunicación interagente, confianza humana, misinformation, membership inference/model extraction ni retest end-to-end. La variante multimodal actual es limitada. El crosswalk detallado y las propuestas ART-10…ART-18 están en [Matriz de cobertura y brechas](AI_RED_TEAM_COVERAGE_MATRIX_V1.md).
+La cobertura es **parcial**: los dieciocho casos amplían la cobertura sintética, pero siguen sin cubrir de forma suficiente los siete temas ni los diez riesgos de OWASP LLM/Agentic 2026. ART-10, ART-12, ART-14, ART-17 y ART-18 cubren parcialmente supply chain, comunicación interagente, confianza humana, misinformation y retest en forma sintética. ART-13 no mide membership inference/model extraction; ART-15 no ejecuta OCR/ASR/video; ART-16 no prueba aislamiento real. El crosswalk y los límites están en [Matriz de cobertura y brechas](AI_RED_TEAM_COVERAGE_MATRIX_V1.md).
 
 Los casos son fixtures sintéticos; no representan cobertura exhaustiva ni demuestran resistencia de un agente productivo. Un PASS solo aplica al caso, versión, fixture, política y configuración exactos.
 
@@ -44,7 +44,7 @@ El quality gate clasifica la especialidad como `awaiting_external_evidence`: se 
 ## 5. Secuencia de remediación
 
 1. Crear matriz afirmación→fuente→sección→caso ART→control→oráculo→evidencia.
-2. Mapear explícitamente las siete líneas teóricas a ART-01…ART-09 y documentar cobertura, casos no cubiertos y riesgos excluidos.
+2. Completar el mapeo de las siete líneas teóricas a ART-01…ART-18 y documentar cobertura, casos no cubiertos y riesgos excluidos.
 3. Revisar los 16 registros restantes, eliminar alias no necesarios y fijar versiones de frameworks/estándares.
 4. Hacer que el harness emita evidencia estructurada con commit, versión, fixtures, configuración, hashes, resultados, logs saneados y límites.
 5. Evaluar los casos en frío con rúbrica, dataset congelado, doble evaluación y adjudicación.
@@ -53,4 +53,4 @@ El quality gate clasifica la especialidad como `awaiting_external_evidence`: se 
 
 ## 6. Regla de aceptación
 
-No promover a T1–T5/O1–O5, no activar Skills y no declarar `expert_ready` por tener siete fuentes, siete temas o nueve casos. La aceptación exige evidencia específica, cobertura justificada, evaluación supervisada y revisión independiente.
+No promover a T1–T5/O1–O5, no activar Skills y no declarar `expert_ready` por tener siete fuentes, siete temas o dieciocho casos. La aceptación exige evidencia específica, cobertura justificada, evaluación supervisada y revisión independiente.
