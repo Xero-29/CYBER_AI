@@ -95,12 +95,16 @@ Se revisaron las doce capas del tema, las cuatro capacidades y la trazabilidad. 
 
 ## 5. Verificación técnica que debe obtenerse
 
-Para cerrar la remediación del código, el nuevo HEAD debe tener:
-- ejecución de `python -m unittest discover -s tests -p test_foundations_labs.py -v`;
-- ejecución de la suite global `bash verify.sh`;
-- comparación exacta entre `run_all()` y `labs/results.json`;
-- CI reproducible en Python 3.11, 3.12 y 3.13;
-- cero errores y artefactos asociados al SHA exacto.
+### Evidencia CI verificada
+
+Run: https://github.com/Xero-29/CYBER_AI/actions/runs/48594885637 (run #3558, commit `316d47f0ef7cf16636343542a498b2cd5d6b688c`).
+
+- El paso `Run complete local verification` (`bash verify.sh`) terminó con éxito.
+- Los pasos `Run isolated Foundations tests` y `Verify deterministic result artifact` terminaron con éxito en Python 3.11, 3.12 y 3.13.
+- El job general también completó la generación del SBOM; la carga final del artefacto fue cancelada por concurrencia de ejecuciones posteriores, por lo que el run completo figura `cancelled`, no `success`.
+- Se compararon los SHA de los tres artefactos relevantes entre el commit ejecutado y el HEAD actual: `runner.py` `7989904096166f5cb1fb33326bcd7b175a974b7c`, `test_foundations_labs.py` `92043097c36bd7829e0795ad2a927c09c68279a1` y `results.json` `f73fe4608cc77853796dc655ac6e041efe450d73`; los tres blobs son idénticos en ambos commits.
+
+Esto acredita ejecución exitosa de los tests de laboratorio y de `verify.sh` para exactamente los mismos blobs de código/datos presentes en el HEAD actual, aunque el commit de documentación posterior no tenga un run CI propio. No acredita revisión del contenido curricular, evaluación de candidato ni validez empírica de los modelos.
 
 Un CI exitoso prueba solo esos checks. No acredita T4 ni valida los modelos con datos reales.
 
@@ -112,9 +116,9 @@ Un CI exitoso prueba solo esos checks. No acredita T4 ni valida los modelos con 
 | G2 Fuentes primarias | in_progress |
 | G3 Profundidad | in_progress |
 | G4 Aplicación técnica | in_progress |
-| G5 Experimentación específica | in_progress |
+| G5 Experimentación específica | in_progress; LAB-FND-08A ejecutado en CI, sin evidencia operacional ni de campo |
 | G6 Evaluación fría | blocked |
-| G7 Reproducibilidad | in_progress hasta CI del nuevo HEAD |
+| G7 Reproducibilidad | passed para los blobs de código/datos de LAB-FND-08A y suite global; no equivale a reproducción externa |
 | G8 Revisión independiente | blocked |
 
 **Dictamen final del ciclo 6:** el contenido mejoró y tres defectos de precisión/actualidad, además de la ausencia de laboratorio cuantitativo específico, recibieron remediación documental o técnica. Sin embargo, el material no demuestra todavía cobertura disciplinar exhaustiva, evaluación de transferencia administrada, ni revisión externa. Por el estándar vigente, **FND-01.01 no pasa a nivel experto T4**. Se mantiene **T0/O0** hasta evaluación formal; O0 es correcto porque no se ha acreditado ejecución de laboratorio en el entorno operativo del usuario. La unidad no debe abandonarse ni sustituirse por otro tema.
