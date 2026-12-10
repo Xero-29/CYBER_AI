@@ -19,9 +19,9 @@ Prerrequisitos: sistema, activo, stakeholder, misión, dato, amenaza, evento, co
 
 **Seguridad** es una condición de protección de sistemas, información y misión frente a circunstancias o eventos adversos. No se reduce a impedir intrusiones: incluye prevención, detección, corrección y recuperación. En ciberseguridad, la protección suele analizarse mediante confidencialidad, integridad y disponibilidad (CIA), pero autenticidad, responsabilidad, trazabilidad, privacidad, confiabilidad y safety pueden ser propiedades críticas adicionales. El glosario de NIST advierte que cada definición debe interpretarse en el contexto de su documento fuente; no existe una definición aislada que sustituya el contexto sectorial.
 
-**Safety (seguridad funcional / ausencia de daño inaceptable)** trata los peligros y daños no aceptables a personas, bienes o ambiente, incluidos accidentes, fallos y combinaciones de condiciones. No presupone adversario. Un atacante puede provocar un peligro, pero un sistema puede ser inseguro para safety sin que exista ataque: por ejemplo, un sensor defectuoso puede producir una orden física peligrosa.
+**Safety (seguridad frente a peligros y daños inaceptables)** trata las condiciones en las que un sistema puede causar daño a personas, bienes o ambiente, incluidos accidentes, fallos, errores, interacciones y combinaciones de condiciones. No presupone adversario. Un atacante puede provocar un peligro, pero un sistema puede ser inseguro para safety sin que exista ataque: por ejemplo, un sensor defectuoso puede producir una orden física peligrosa. **Functional safety (seguridad funcional)** es una parte de la safety que depende de que los sistemas eléctricos/electrónicos/electrónicos programables relacionados con la seguridad respondan correctamente a sus entradas y fallos para alcanzar o mantener un estado seguro; no es sinónimo de toda la disciplina de safety ni de ciberseguridad.
 
-**Privacidad** trata el impacto del procesamiento de datos sobre individuos, su autonomía y sus expectativas legítimas. No es equivalente a secreto ni a confidencialidad. Un conjunto de datos puede estar cifrado y tener acceso restringido, pero su recolección, inferencia, retención o uso puede ser desproporcionado o inesperado. NIST Privacy Framework 1.0 organiza el tratamiento de riesgo de privacidad a lo largo del ciclo de vida de datos y define objetivos de ingeniería como predictability, manageability y disassociability. Estos objetivos no sustituyen obligaciones legales locales.
+**Privacidad** trata el impacto del procesamiento de datos sobre individuos, su autonomía y sus expectativas legítimas. No es equivalente a secreto ni a confidencialidad. Un conjunto de datos puede estar cifrado y tener acceso restringido, pero su recolección, inferencia, retención o uso puede ser desproporcionado o inesperado. NIST Privacy Framework 1.1 (final, 2026-12-08) es la versión vigente consultada para gestión organizacional del riesgo de privacidad y mantiene alineación con CSF 2.0; PF 1.0 (2020) queda como antecedente histórico. NISTIR 8062 aporta un modelo técnico anterior de ingeniería de privacidad, incluidos los objetivos predictability, manageability y disassociability. No confundir esos objetivos de NISTIR 8062 con categorías o resultados actuales de PF 1.1. Ninguno sustituye obligaciones legales locales.
 
 **Confiabilidad (reliability)** describe la probabilidad o capacidad de que un elemento cumpla una función especificada durante un intervalo y bajo condiciones definidas. Requiere función, condiciones, población, horizonte y criterio de éxito. Un servicio puede ser confiable en su comportamiento funcional y aun así inseguro frente a un adversario.
 
@@ -46,7 +46,7 @@ Para un sistema reparable/no reparable, bajo supuestos apropiados, la confiabili
 [
 R(t)=P(	ext{función especificada sin fallo durante }[0,t]mid C)
 ]
-No asumir tasa de fallo constante ni distribución exponencial sin evidencia. Si se usa (R(t)=e^{-lambda t}), declarar el supuesto de tasa de fallo constante y condiciones estacionarias.
+No asumir tasa de fallo constante ni distribución exponencial sin evidencia. Si se usa (R(t)=e^{-\lambda t}), declarar el supuesto de tasa de fallo constante y condiciones estacionarias.
 
 ### Disponibilidad
 La disponibilidad estacionaria simplificada de un componente reparable puede aproximarse por:
@@ -56,9 +56,9 @@ A=rac{MTBF}{MTBF+MTTR}
 Solo es una aproximación bajo definiciones y condiciones consistentes. No incluye automáticamente mantenimiento programado, dependencias, degradación parcial, fallos de causa común ni distribución de tiempos. La disponibilidad de un servicio compuesto depende de su topología y de la correlación entre fallos; no multiplicar disponibilidades de componentes si no se justifica independencia.
 
 ### Riesgo
-No reducir riesgo a un producto universal de escalas. Para escenarios discretos y probabilidades defendibles:
+No reducir riesgo a un producto universal de escalas. Para escenarios discretos, mutuamente excluyentes y exhaustivos dentro del alcance, y probabilidades defendibles:
 [
-E[Lmid C,T]=sum_i P(S_imid C,T)L_i
+E[L\mid C,T]=\sum_i P(S_i\mid C,T)L_i
 ]
 La pérdida esperada no representa por sí sola impactos extremos, distribución, incertidumbre epistémica ni consecuencias no monetizables.
 
@@ -85,7 +85,8 @@ Un diagrama útil no es solo un dibujo de cajas: representa límites de confianz
 ## L4. Estándares y metodologías
 
 - **NIST CSRC Glossary:** reúne definiciones de distintas publicaciones. El propio glosario indica que cada término debe leerse en el contexto de su fuente y que la agregación no convierte todas las definiciones en una definición universal.
-- **NIST Privacy Framework 1.0 (2020):** marco voluntario para gestionar riesgo de privacidad empresarial; introduce objetivos de ingeniería y ciclo de vida de datos. No es ley ni certificación.
+- **NIST Privacy Framework 1.1 (2026-12-08):** marco voluntario final para gestionar riesgo de privacidad, actualizado para alinearse con CSF 2.0 y responder a riesgos actuales. No es ley ni certificación. PF 1.0 (2020) es antecedente, no la versión vigente.
+- **NISTIR 8062 (2017):** informe técnico de ingeniería de privacidad; sus objetivos predictability, manageability y disassociability siguen siendo útiles como conceptos, pero no deben atribuirse como si fueran la estructura de PF 1.1.
 - **NISTIR 8062 (2017):** introduce ingeniería de privacidad y modelo de riesgo de privacidad; útil para distinguir riesgo para individuos del riesgo organizacional.
 - **NIST SP 800-160 Vol. 1 Rev. 1:** integra trustworthiness y seguridad en ingeniería de sistemas a lo largo del ciclo de vida.
 - **NIST SP 800-37 Rev. 2:** integra gestión de seguridad y privacidad en ciclo de vida y decisiones de riesgo.
@@ -377,3 +378,40 @@ Appendix E no clasifica un control como resiliencia por pertenecer a una familia
 La revisión también refuerza que algunas técnicas pueden contribuir a la resiliencia sin detección previa del adversario; por tanto, el diseño no puede depender exclusivamente de identificar la intrusión antes de preservar funciones críticas.
 
 **Trazabilidad añadida:** C-28 a C-34, R-28 a R-34, T-28 a T-34 y E-28 a E-34 en la matriz maestra. Todas las pruebas permanecen proposed_not_executed. No cambia la madurez: **FND-01.01 permanece T0/O0.**
+
+
+## Revisión estática experta y remediación — ciclo 6
+
+### Hallazgos y correcciones de precisión
+
+1. **Safety no equivale a functional safety.** En esta unidad, safety se usa para el dominio general de peligros/daños; functional safety se presenta como una parte específica de safety relacionada con sistemas E/E/PE y sus funciones de seguridad. La ciberseguridad puede contribuir a safety, pero no la sustituye.
+2. **Confiabilidad, disponibilidad y dependability no son sinónimos.** Reliability trata la continuidad del cumplimiento de una función bajo condiciones y horizonte definidos. Availability trata la disponibilidad/utilizabilidad en un instante o intervalo. Dependability es un término paraguas cuyo alcance depende de la fuente; no debe usarse como traducción intercambiable de reliability.
+3. **Modelos cuantitativos condicionados.** La función exponencial (R(t)=e^{-\lambda t}) solo se utiliza bajo hipótesis de tasa de fallo constante y modelo exponencial. La disponibilidad simplificada usa tiempos medios de operación y reparación con definiciones consistentes; no debe aplicarse a topologías complejas sin modelar dependencias, cobertura de conmutación, mantenimiento y fallos comunes.
+4. **Pérdida esperada.** La suma (E[L\mid C,T]=\sum_i P(S_i\mid C,T)L_i) solo es válida para escenarios (S_i) mutuamente excluyentes y exhaustivos en el espacio de análisis, con pérdidas comparables y probabilidades condicionadas defendibles. No representa por sí sola colas, distribución de pérdidas, incertidumbre epistémica, derechos o impactos no monetizables.
+5. **Actualización de privacidad.** PF 1.1 final se publicó el 2026-12-08. PF 1.0 se conserva como antecedente; NISTIR 8062 se mantiene como fuente técnica independiente para objetivos de ingeniería de privacidad. No se atribuye la taxonomía de NISTIR 8062 a PF 1.1.
+6. **Pruebas del modelo.** Se incorpora LAB-FND-08A para probar aritmética de confiabilidad/disponibilidad bajo supuestos explícitos. El laboratorio no demuestra que los supuestos se cumplan en un sistema real ni valida safety, confiabilidad empírica o resiliencia operacional.
+
+### Protocolo mínimo de análisis de un resultado cuantitativo
+
+Todo resultado debe registrar: variable de entrada, unidad, ventana, población, definición operacional, topología, distribución asumida, independencia/correlación, tratamiento de mantenimiento y degradación, datos faltantes, sensibilidad y decisión que se pretende apoyar. Si alguno de estos elementos no está disponible, el resultado debe etiquetarse como ilustrativo y no como estimación del sistema real.
+
+### Investigación: requisitos mínimos para convertir la pregunta en estudio
+
+Antes de recolectar resultados, el estudio debe:
+- fijar una pregunta acotada y una hipótesis falsable o justificar diseño exploratorio;
+- definir la unidad de análisis y el marco de escenarios;
+- operacionalizar cada factor (p. ej., dependencia común presente/ausente, política de autenticación, retención de logs);
+- definir outcomes separados por propiedad, con denominador, ventana y reglas de cálculo;
+- especificar baseline, comparadores, semillas, repeticiones, datos sintéticos, criterios de exclusión y amenazas a validez;
+- definir de antemano qué observación refuta la hipótesis y qué decisión no puede derivarse del experimento;
+- conservar protocolo, código, dataset, hashes y resultados brutos saneados.
+
+La pregunta de L8 sigue siendo propuesta; no se presenta como resultado de investigación. No se ha realizado análisis estadístico ni estudio empírico.
+
+### Alcance de las pruebas existentes
+
+Los siete laboratorios existentes son prototipos deterministas de Foundations. Algunos aportan mecanismos útiles (autorización, JWS, integridad de logs, assurance), pero no constituyen por sí mismos evidencia directa de que el estudiante domina esta unidad. LAB-FND-08A añade una prueba matemática específica; las cuatro capacidades siguen requiriendo evaluación en frío de un candidato y revisión independiente.
+
+### Estado de cierre
+
+Las correcciones documentales de notación, taxonomía safety/functional safety y actualización de PF 1.1 quedan aplicadas en este ciclo. Permanecen abiertas la lectura profunda de fuentes sectoriales primarias, la validación de cada afirmación de la matriz, la evaluación fría administrada, la doble calificación independiente y la revisión disciplinar externa. **No se asigna T4 ni se cambia la madurez teórica/operativa por esta corrección estática.**
