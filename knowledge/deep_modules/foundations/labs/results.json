@@ -13,7 +13,8 @@
     "audit_chain_tamper_detected": true,
     "audit_chain_reordering_detected": true,
     "assurance_stale_evidence_rejected": true,
-    "property_models_validated": true
+    "property_models_validated": true,
+    "reference_state_guards_valid": true
   },
   "all_checks_passed": true,
   "labs": {
@@ -125,6 +126,20 @@
         "reliability: constant failure rate and exponential lifetime"
       ],
       "limitations": "Illustrative calculations only; excludes common-cause failures, imperfect coverage, maintenance policy, partial degradation, non-stationarity and empirical parameter uncertainty."
+    },
+    "LAB-FND-09A": {
+      "cases": {
+        "normal": "NORMAL",
+        "validated_local_degraded": "DEGRADED_LOCAL",
+        "unvalidated_local_mode": "ENGINEERING_REVIEW_REQUIRED",
+        "sensor_disagreement": "ENGINEERING_REVIEW_REQUIRED",
+        "incident_unchecked": "RECOVERY_ISOLATED",
+        "checks_without_authority": "CONTROLLED_REENTRY_PENDING",
+        "authorized_reentry": "CONTROLLED_REENTRY",
+        "sensor_uncertain_during_recovery": "RECOVERY_ISOLATED"
+      },
+      "all_expected": true,
+      "limitations": "Synthetic state classification only; no actuator command, no process safety logic, no operational parameters and no validation of a real safety state."
     }
   }
 }
