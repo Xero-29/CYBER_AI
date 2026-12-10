@@ -296,6 +296,20 @@ class KnowledgePackQualityTests(unittest.TestCase):
         self.assertEqual(report["expert_ready_count"], 0)
         self.assertFalse(report["areas"][0]["independent_review_approved"])
 
+    def test_priority_specialties_have_complete_editorial_sections_but_remain_blocked(self):
+        for area_id in ("foundations", "ai_red_team"):
+            with self.subTest(area_id=area_id):
+                report = audit_packs(area_id=area_id)
+                self.assertEqual(report["status"], "audited")
+                self.assertEqual(report["area_count"], 1)
+                area = report["areas"][0]
+                self.assertEqual(area["missing_sections"], [])
+                self.assertEqual(area["quality_status"], "awaiting_external_evidence")
+                self.assertFalse(area["expert_ready"])
+                self.assertEqual(area["verified_external_sources"], 0)
+                self.assertFalse(area["lab_evidence_verified"])
+                self.assertFalse(area["independent_review_approved"])
+
     def test_invalid_ed25519_signature_blocks_expert_ready(self):
         with tempfile.TemporaryDirectory() as directory:
             fixture = self._write_expert_fixture(Path(directory))
