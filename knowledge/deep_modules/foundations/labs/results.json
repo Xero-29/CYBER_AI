@@ -12,7 +12,8 @@
     "timeline_ordered": true,
     "audit_chain_tamper_detected": true,
     "audit_chain_reordering_detected": true,
-    "assurance_stale_evidence_rejected": true
+    "assurance_stale_evidence_rejected": true,
+    "property_models_validated": true
   },
   "all_checks_passed": true,
   "labs": {
@@ -113,6 +114,17 @@
         "C1"
       ],
       "as_of": "2026-11-19"
+    },
+    "LAB-FND-08A": {
+      "series_availability": 0.98406495,
+      "parallel_availability": 0.9999,
+      "mission_reliability": 0.90483742,
+      "assumptions": [
+        "series: all components required and independent",
+        "parallel: at least one component sufficient, independent failures, perfect switching",
+        "reliability: constant failure rate and exponential lifetime"
+      ],
+      "limitations": "Illustrative calculations only; excludes common-cause failures, imperfect coverage, maintenance policy, partial degradation, non-stationarity and empirical parameter uncertainty."
     }
   }
 }
