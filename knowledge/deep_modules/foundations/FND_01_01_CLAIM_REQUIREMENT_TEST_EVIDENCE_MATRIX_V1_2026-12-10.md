@@ -126,3 +126,23 @@ La siguiente extensión añade afirmaciones C-13 a C-21. Se conserva la matriz o
 | Calificación independiente doble | Pendiente |
 
 **Dictamen:** la extensión amplía cobertura y trazabilidad sobre el proceso analítico de resiliencia; no constituye validación de las afirmaciones ni cierre de no conformidades. FND-01.01 permanece T0/O0.
+
+
+## 8. Extensión basada en la revisión primaria NIST Vol. 1 Rev. 1 — ciclo 4
+
+| ID | Afirmación que debe sostenerse | Fuente primaria / ubicación | Requisito verificable | Prueba propuesta | Evidencia exigida | Estado |
+|---|---|---|---|---|---|---|
+| C-22 | La ingeniería de seguridad comienza por el problema de misión, stakeholders, necesidades de protección y trade-offs, no por seleccionar controles primero. | NIST SP 800-160 Vol. 1 Rev. 1, Appendix H.1, pp. 115–116; H.2, pp. 117–119. | R-22: derivar objetivos y restricciones desde misión, problema, stakeholders, activos y pérdidas/impactos. | T-22: comparar solución tecnológica propuesta prematuramente con alternativas derivadas del problema. | E-22: contexto, necesidades, trade-offs, decisión y trazabilidad bidireccional. | proposed_not_executed |
+| C-23 | Los requisitos de seguridad deben cubrir funciones, interfaces, estados, modos, condiciones, transiciones, restricciones y rationale. | NIST SP 800-160 Vol. 1 Rev. 1, Appendix H.3, pp. 120–122. | R-23: formular requisitos verificables y analizar consistencia/interferencia para todos los modos relevantes. | T-23: revisar una especificación que cubre solo modo nominal e identificar omisiones y conflictos. | E-23: requisitos versionados, metadatos, matriz de cobertura, análisis de interferencia y métodos de verificación. | proposed_not_executed |
+| C-24 | El análisis técnico requiere método adecuado, datos, supuestos validados, rigor proporcional y revisión experta. | NIST SP 800-160 Vol. 1 Rev. 1, Appendix H.6, pp. 127–129. | R-24: justificar método, fidelidad, rigor, datos, incertidumbre, supuestos y revisión de calidad. | T-24: auditar una conclusión sin datos y reconstruir su base analítica. | E-24: método, entradas, supuestos, revisión, resultados y trazabilidad bidireccional. | proposed_not_executed |
+| C-25 | Verificación y validación son procesos distintos y necesitan evidencia propia. | NIST SP 800-160 Vol. 1 Rev. 1, Appendix H.9, pp. 133–134; H.11, pp. 137–139. | R-25: separar cumplimiento de requisitos especificados de satisfacción de necesidades/uso en entorno previsto. | T-25: analizar un sistema que pasa pruebas de requisitos pero falla en contexto de misión. | E-25: planes/resultados V&V, criterios, anomalías, entorno, requisitos y correlación de incidentes. | proposed_not_executed |
+| C-26 | Operación y mantenimiento requieren modos, procedimientos, personal competente, transiciones y evidencia durante el ciclo de vida. | NIST SP 800-160 Vol. 1 Rev. 1, Appendix H.12, pp. 140–142; H.13, pp. 143–145. | R-26: definir criterios para modo normal, degradado, contingencia, mantenimiento, rollback y reaceptación. | T-26: revisar un cambio de software bajo condición operacional y evaluar mantenimiento, rollback y retorno. | E-26: procedimientos, roles, formación, registros, pruebas, autorización y reaceptación. | proposed_not_executed |
+| C-27 | Decisiones y riesgo son procesos continuos con autoridad, criterios, umbrales, rationale y monitorización. | NIST SP 800-160 Vol. 1 Rev. 1, Appendix I.3, pp. 153–154; I.4, pp. 154–156. | R-27: mantener decision record y perfil de riesgo actualizado, con responsables, umbrales, tratamientos y disparadores. | T-27: evaluar un cambio de contexto que invalida un tratamiento anterior y exige reevaluación. | E-27: decisión, perfil de riesgo, medidas de eficacia, revisión y contingencia. | proposed_not_executed |
+
+### 8.1 Estado de ejecución de C-22 a C-27
+
+- Afirmaciones y requisitos añadidos a la matriz: diseñados documentalmente.
+- Pruebas T-22 a T-27: no ejecutadas.
+- Revisión integral de Appendix H e I: pendiente.
+- Revisión experta independiente: pendiente.
+- No se ha modificado el estado T0/O0.
