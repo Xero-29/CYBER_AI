@@ -74,4 +74,39 @@ class FoundationsLabTests(unittest.TestCase):
         signature=base64.urlsafe_b64encode(hmac.new(key,signed.encode(),hashlib.sha256).digest()).rstrip(b"=").decode()
         self.assertFalse(validate_hs256_jwt(f"{signed}.{signature}",key=key,issuer="issuer",audience="api",now=1000,required_scope="read",revoked=set()))
 
+    def test_13_fnd0101_reference_state_guard_invariants_exhaustive(self):
+        from itertools import product
+
+        recovery_states = {
+            "RECOVERY_ISOLATED",
+            "CONTROLLED_REENTRY_PENDING",
+            "CONTROLLED_REENTRY",
+        }
+        for idp, degraded_valid, sensors_ok, incident, checks, authority in product((False, True), repeat=6):
+            with self.subTest(
+                idp=idp, degraded_valid=degraded_valid, sensors_ok=sensors_ok,
+                incident=incident, checks=checks, authority=authority,
+            ):
+                state = classify_reference_state(
+                    idp_available=idp,
+                    local_degraded_mode_validated=degraded_valid,
+                    sensor_consistency_confirmed=sensors_ok,
+                    incident_suspected=incident,
+                    recovery_checks_passed=checks,
+                    process_authority_approved=authority,
+                )
+                if incident or checks or authority:
+                    self.assertIn(state, recovery_states)
+                if state == "CONTROLLED_REENTRY":
+                    self.assertTrue(checks)
+                    self.assertTrue(sensors_ok)
+                    self.assertTrue(authority)
+                if state == "DEGRADED_LOCAL":
+                    self.assertFalse(idp)
+                    self.assertTrue(degraded_valid)
+                    self.assertTrue(sensors_ok)
+                    self.assertFalse(incident or checks or authority)
+                if not sensors_ok and (incident or checks or authority):
+                    self.assertEqual(state, "RECOVERY_ISOLATED")
+
 if __name__=="__main__": unittest.main()
