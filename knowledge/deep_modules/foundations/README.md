@@ -37,7 +37,7 @@ Cada subtema debe superar doce capas y cuatro capacidades (enseñar, explicar, a
 - [Auditoría estructurada de subtemas](FOUNDATIONS_SUBTOPIC_AUDIT_V2.json) y [versión legible](FOUNDATIONS_SUBTOPIC_AUDIT_V2.md).
 - [Mapa de cobertura de las doce capas](FOUNDATIONS_LAYER_COVERAGE_MAP_2026-11-20.md).
 - [Evaluación de competencias](FOUNDATIONS_COMPETENCY_ASSESSMENT_V1.md).
-- [Registro de fuentes](source_registry.json).
+- [Registro de fuentes](source_registry.json) y [notas de revisión con licencia y hash](source_evidence/).
 - [Laboratorios sintéticos](labs/README.md) y [resultados registrados](labs/results.json).
 
 Unidades de contenido principales:

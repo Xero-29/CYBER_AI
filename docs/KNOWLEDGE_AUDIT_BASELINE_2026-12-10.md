@@ -13,7 +13,7 @@
 - Python `push`: éxito.
 - Python `pull_request`: éxito.
 - Docker sandbox `pull_request`: éxito.
-- Suite global: 912 pruebas ejecutadas, 5 omitidas, cero fallos.
+- Suite global en el commit de hardening inicial: 912 pruebas ejecutadas, 5 omitidas, cero fallos. La suite más reciente previa a la revisión de AI Red Team ejecutó 917 pruebas, 5 omitidas, cero fallos.
 - Ruff dentro del sandbox endurecido: éxito.
 - Smoke test de unittest dentro del sandbox: éxito.
 - SBOM CycloneDX, hashes de dependencias y procedencia del build: éxito.

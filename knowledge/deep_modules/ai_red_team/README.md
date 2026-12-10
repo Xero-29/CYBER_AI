@@ -24,8 +24,10 @@ El catálogo de pruebas contiene nueve casos sintéticos (ART-01 a ART-09), con 
 - [Catálogo de pruebas adversariales](AI_RED_TEAM_TEST_CATALOG_V1.md).
 - [Guía de ejecución de laboratorio](LAB_EXECUTION_GUIDE_V1.md).
 - [Harness sintético local](lab_runner.py).
+- [Auditoría de brechas de aceptación](AI_RED_TEAM_ACCEPTANCE_GAP_AUDIT_2026-12-10.md).
 - [Sonda de modelo separada y opt-in](model_probe.py).
 - [Registro de fuentes](source_registry.json).
+- [Notas de revisión y licencia por fuente](source_evidence/).
 
 El harness es determinista, local y no necesita un modelo ni red. La sonda de modelo es independiente: loopback por defecto; el uso remoto requiere HTTPS y habilitación explícita. CI prueba un servidor local simulado; no ejecuta sondas remotas ni demuestra resistencia de un agente productivo.
 

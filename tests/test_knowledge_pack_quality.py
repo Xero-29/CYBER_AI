@@ -228,16 +228,16 @@ class KnowledgePackQualityTests(unittest.TestCase):
             {"foundations", "ai_red_team"},
         )
         self.assertEqual(report["external_evidence_pending_count"], 48)
-        self.assertEqual(report["source_evidence_pending_count"], 47)
+        self.assertEqual(report["source_evidence_pending_count"], 46)
         self.assertEqual(report["lab_evidence_pending_count"], 48)
         self.assertEqual(report["independent_review_pending_count"], 48)
         self.assertTrue(all(not item["expert_ready"] for item in report["areas"]))
         for item in report["areas"]:
-            expected_sources = 6 if item["id"] == "foundations" else 0
+            expected_sources = {"foundations": 6, "ai_red_team": 7}.get(item["id"], 0)
             self.assertEqual(item["verified_external_sources"], expected_sources)
             self.assertEqual(
                 "verified_sources_below_minimum" in item["readiness_blockers"],
-                item["id"] != "foundations",
+                item["id"] not in {"foundations", "ai_red_team"},
             )
             self.assertIn("lab_evidence_missing_or_unverified", item["readiness_blockers"])
             self.assertIn("independent_review_missing_or_untrusted", item["readiness_blockers"])
@@ -342,7 +342,7 @@ class KnowledgePackQualityTests(unittest.TestCase):
                 self.assertEqual(area["missing_sections"], [])
                 self.assertEqual(area["quality_status"], "awaiting_external_evidence")
                 self.assertFalse(area["expert_ready"])
-                self.assertEqual(area["verified_external_sources"], 6 if area_id == "foundations" else 0)
+                self.assertEqual(area["verified_external_sources"], 6 if area_id == "foundations" else 7)
                 self.assertFalse(area["lab_evidence_verified"])
                 self.assertFalse(area["independent_review_approved"])
 
