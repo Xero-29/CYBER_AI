@@ -22,9 +22,10 @@ Esta evidencia verifica código y pipeline en el SHA indicado. No certifica la e
 
 ## Auditoría de las 48 especialidades
 
-El manifiesto contiene 48/48 especialidades en `foundation_draft` y `authored_foundation_unverified`. Resultado de la auditoría automatizada:
+El manifiesto mantiene 48/48 especialidades en `authored_foundation_unverified`. Tras completar las secciones editoriales obligatorias de Foundations y AI Red Team, el auditor clasifica 46 en `foundation_draft` y 2 en `awaiting_external_evidence`. Ninguna está aprobada. Resultado de la auditoría automatizada:
 
 - Especialidades `expert_ready`: 0.
+- Estado editorial: 46 borradores estructurales; Foundations y AI Red Team sin secciones faltantes, pero pendientes de evidencia externa.
 - Especialidades con fuentes externas pendientes: 48.
 - Bloqueos de evidencia: fuentes 48, laboratorios 48, revisión independiente 48.
 - Registros de fuentes externas verificadas declaradas por el manifiesto: 0.

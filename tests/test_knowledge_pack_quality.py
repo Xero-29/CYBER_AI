@@ -218,7 +218,12 @@ class KnowledgePackQualityTests(unittest.TestCase):
         self.assertEqual(report["status"], "audited")
         self.assertEqual(report["area_count"], 48)
         self.assertEqual(report["expert_ready_count"], 0)
-        self.assertEqual(report["foundation_draft_count"], 48)
+        self.assertEqual(report["foundation_draft_count"], 46)
+        self.assertEqual(report["awaiting_external_evidence_count"], 2)
+        self.assertEqual(
+            {item["id"] for item in report["areas"] if item["quality_status"] == "awaiting_external_evidence"},
+            {"foundations", "ai_red_team"},
+        )
         self.assertEqual(report["external_evidence_pending_count"], 48)
         self.assertEqual(report["source_evidence_pending_count"], 48)
         self.assertEqual(report["lab_evidence_pending_count"], 48)
