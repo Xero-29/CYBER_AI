@@ -276,8 +276,6 @@ class KnowledgeDownloaderSecurityTests(unittest.TestCase):
 
     @patch.object(downloader.socket, "getaddrinfo")
     @patch.object(downloader.requests, "Session")
-    @patch.object(downloader.socket, "getaddrinfo")
-    @patch.object(downloader.requests, "Session")
     def test_download_rejects_content_hash_mismatch(self, session_factory, resolver):
         resolver.return_value = [(None, None, None, None, ("93.184.216.34", 443))]
         session = MagicMock()
@@ -297,6 +295,8 @@ class KnowledgeDownloaderSecurityTests(unittest.TestCase):
         response.close.assert_called_once()
         session.close.assert_called_once()
 
+    @patch.object(downloader.socket, "getaddrinfo")
+    @patch.object(downloader.requests, "Session")
     def test_successful_download_uses_private_directory_and_file(self, session_factory, resolver):
         resolver.return_value = [(None, None, None, None, ("93.184.216.34", 443))]
         session = MagicMock()
