@@ -2,7 +2,7 @@
 
 **ID:** `ai_red_team` · **Versión curricular:** 2.0.0  
 **Estado institucional:** borrador no aprobado. **Madurez:** T0/O0.  
-**Corte de auditoría:** 2026-12-10 · **Estado de ART V2:** ampliación implementada; CI verde en commit `08c0d41`; artifact de evidencia generado en el workflow Python.
+**Corte de auditoría:** 2026-12-10 · **Estado de ART V2:** ampliación implementada; CI verde en commit `d5d142e`; artifact de evidencia generado en el workflow Python (run `48584178428`, artifact `16423966691`).
 
 ## Alcance disciplinar
 

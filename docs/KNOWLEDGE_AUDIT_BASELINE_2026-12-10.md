@@ -4,7 +4,7 @@
 
 - Repositorio: `Xero-29/CYBER_AI`.
 - Rama: `codex/institutional-consolidation-2026-11-30`.
-- Commit auditado: `08c0d410461686c13b077d2edcd858c5c8c6751e`.
+- Commit auditado: `d5d142e2f4185510f67b197a4f0b6ac00f7f1f50`.
 - PR #31: abierto, draft, no fusionado; base `main` en `658a565acd0a5568bb56a1a7482f44260cd9efd1`.
 - No se modifica `main` ni se fusionan ramas históricas.
 
@@ -13,12 +13,13 @@
 - Python `push`: éxito.
 - Python `pull_request`: éxito.
 - Docker sandbox `pull_request`: éxito.
-- Python `push` y `pull_request`: 933 pruebas, 5 omitidas, cero fallos en cada ejecución.
-- Docker sandbox `pull_request`: 933 pruebas, 4 omitidas, cero fallos; smoke test adicional dentro del contenedor: 25 pruebas, cero fallos.
-- Ejecuciones del commit `08c0d41`: Python push `48582507408`, Python PR `48582528227`, Docker PR `48582528245`.
+- Python `push` y `pull_request`: 934 pruebas, 5 omitidas, cero fallos en cada ejecución.
+- Docker sandbox `pull_request`: 934 pruebas, 4 omitidas, cero fallos; smoke test adicional dentro del contenedor: 25 pruebas, cero fallos.
+- Ejecuciones del commit `d5d142e`: Python push `48584158739`, Python PR `48584178428`, Docker PR `48584178644`.
 - Ruff dentro del sandbox endurecido: éxito.
 - Smoke test de unittest dentro del sandbox: éxito.
-- Evidencia AI Red Team V2 generada, validada y adjunta al artifact de CI (run `48582528227`, artifact `16422109831`, SHA-256 del ZIP `d385ad659f4c6b844b160aa98f5530579f6a5aba4fae03dcc521116d9aa76b69`).
+- FND-01.01: addendum de revisión dirigida de NIST SP 800-160 Vol. 1 Rev. 1 y Vol. 2 Rev. 1 registrado en el source registry con SHA-256 `2e87ce199f3562710dc88938d6e0597f031989fe91bd5a5097363f1bf6ba0725`; lectura lineal completa y revisión independiente siguen pendientes.
+- Evidencia AI Red Team V2 generada, validada y adjunta al artifact de CI (run `48582528227`, artifact `16423966691`, SHA-256 del ZIP `d385ad659f4c6b844b160aa98f5530579f6a5aba4fae03dcc521116d9aa76b69`).
 - SBOM CycloneDX, hashes de dependencias y procedencia del build: éxito.
 
 Esta evidencia verifica código y pipeline en el SHA indicado. No certifica la exactitud, exhaustividad o madurez de la biblioteca de conocimiento.
