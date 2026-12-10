@@ -139,7 +139,17 @@
         "sensor_uncertain_during_recovery": "RECOVERY_ISOLATED"
       },
       "all_expected": true,
-      "limitations": "Synthetic state classification only; no actuator command, no process safety logic, no operational parameters and no validation of a real safety state."
+      "limitations": "Synthetic state classification only; no actuator command, no process safety logic, no operational parameters and no validation of a real safety state.",
+      "expected": {
+        "normal": "NORMAL",
+        "validated_local_degraded": "DEGRADED_LOCAL",
+        "unvalidated_local_mode": "ENGINEERING_REVIEW_REQUIRED",
+        "sensor_disagreement": "ENGINEERING_REVIEW_REQUIRED",
+        "incident_unchecked": "RECOVERY_ISOLATED",
+        "checks_without_authority": "CONTROLLED_REENTRY_PENDING",
+        "authorized_reentry": "CONTROLLED_REENTRY",
+        "sensor_uncertain_during_recovery": "RECOVERY_ISOLATED"
+      }
     }
   }
 }
