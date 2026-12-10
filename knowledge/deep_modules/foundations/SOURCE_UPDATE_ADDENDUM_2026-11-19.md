@@ -71,3 +71,23 @@ Fuentes:
 - SP 800-63-4: https://csrc.nist.gov/pubs/sp/800/63/4/final
 - SP 800-63B-4: https://csrc.nist.gov/pubs/sp/800/63/b/4/final
 - SP 800-63C-4: https://csrc.nist.gov/pubs/sp/800/63/c/4/final
+
+
+
+## Actualización crítica de NIST Privacy Framework 1.1 — 2026-12-10
+
+NIST publicó la versión **final** de Privacy Framework 1.1 el 8 de diciembre de 2026. La ficha oficial CSRC identifica CSWP 40 como final y el portal NIST ya presenta PF 1.1 como versión vigente. Por tanto:
+- PF 1.0 (2020) pasa a antecedente histórico.
+- El IPD de PF 1.1 de 2025 queda como borrador histórico, sustituido por la publicación final.
+- La unidad FND-01.01 no debe presentar PF 1.0 como edición vigente ni atribuir automáticamente a PF 1.1 los objetivos de ingeniería descritos en NISTIR 8062.
+- PF 1.1 es un marco voluntario, no una ley ni una certificación. La revisión de este ciclo verificó ficha, abstract, portal y páginas iniciales del Core; no se declara lectura integral.
+
+**Cambios curriculares aplicados:** actualización de la referencia de L1/L4 en FND-01.01; separación explícita entre PF 1.1 y los objetivos de ingeniería de NISTIR 8062; registro de la fuente final en `knowledge/research/source_registry.json`.
+
+**Fuentes oficiales consultadas:**
+- CSRC, NIST Privacy Framework 1.1: https://csrc.nist.gov/pubs/cswp/40/nist-privacy-framework-11/final
+- NIST, portal Privacy Framework: https://www.nist.gov/privacy-framework/privacy-framework
+- NIST, noticia de publicación final (2026-12-08): https://www.nist.gov/news-events/news/2026/12/nist-finalizes-update-privacy-framework-releases-version-11
+- NIST Privacy Framework 1.1 Core PDF: https://www.nist.gov/system/files/documents/2026/12/08/NIST%20Privacy%20Framework%201.1%20Core.pdf
+
+**Estado:** metadata y abstract revisados; lectura integral pendiente. No elevar la madurez teórica por una actualización de referencia.
