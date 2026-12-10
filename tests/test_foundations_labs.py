@@ -56,6 +56,12 @@ class FoundationsLabTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             classify_reference_state(idp_available=1, local_degraded_mode_validated=True, sensor_consistency_confirmed=True)
 
+    def test_12_full_suite_includes_cycle9_lab(self):
+        result = run_all()
+        self.assertIn("LAB-FND-09A", result["labs"])
+        self.assertTrue(result["checks"]["reference_state_guards_valid"])
+        self.assertTrue(result["all_checks_passed"])
+
     def test_08_full_suite(self):
         r=run_all(); self.assertTrue(r["synthetic_only"]); self.assertTrue(r["all_checks_passed"])
     def test_09_jwt_rejects_duplicate_json_members(self):
