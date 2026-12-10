@@ -19,11 +19,11 @@ Prerrequisitos: sistema, activo, stakeholder, misión, dato, amenaza, evento, co
 
 **Security (seguridad de sistemas/información)** puede definirse, en el marco de NIST SP 800-160 Vol. 1 Rev. 1, como libertad frente a condiciones que pueden causar pérdidas de activos con consecuencias inaceptables. El alcance debe identificar activos, consecuencias y contexto; la adversidad puede ser intencional o no intencional. No se reduce a impedir intrusiones: incluye restricciones de comportamiento, protección continua y capacidad de entregar la función requerida bajo adversidad. En ciberseguridad, la protección suele analizarse mediante confidencialidad, integridad y disponibilidad (CIA), pero autenticidad, responsabilidad, trazabilidad, privacidad, confiabilidad y safety pueden ser propiedades críticas adicionales. El glosario de NIST advierte que cada definición debe interpretarse en el contexto de su documento fuente; no existe una definición aislada que sustituya el contexto sectorial.
 
-**Safety (seguridad frente a peligros y daños inaceptables)** trata las condiciones en las que un sistema puede causar daño a personas, bienes o ambiente, incluidos accidentes, fallos, errores, interacciones y combinaciones de condiciones. No presupone adversario. Un atacante puede provocar un peligro, pero un sistema puede ser inseguro para safety sin que exista ataque: por ejemplo, un sensor defectuoso puede producir una orden física peligrosa. **Functional safety (seguridad funcional)** es una parte de la safety que depende de que los sistemas eléctricos/electrónicos/electrónicos programables relacionados con la seguridad respondan correctamente a sus entradas y fallos para alcanzar o mantener un estado seguro; no es sinónimo de toda la disciplina de safety ni de ciberseguridad.
+**Safety (seguridad frente a peligros y daños inaceptables)** es la expectativa de que, bajo condiciones definidas, un sistema no conduzca a un estado en que la vida, salud, propiedad o ambiente estén en peligro. Incluye peligros por accidentes, fallos, errores, interacciones y combinaciones de condiciones; no presupone adversario. Un atacante puede provocar un peligro, pero un sistema puede ser inseguro para safety sin que exista ataque. **Functional safety (seguridad funcional)** es un ámbito específico dentro de safety, asociado a que las funciones de seguridad y los sistemas relacionados respondan correctamente ante entradas y fallos según el estándar sectorial aplicable; no es sinónimo de safety general ni de ciberseguridad.
 
 **Privacidad** trata el impacto del procesamiento de datos sobre individuos, su autonomía y sus expectativas legítimas. No es equivalente a secreto ni a confidencialidad. Un conjunto de datos puede estar cifrado y tener acceso restringido, pero su recolección, inferencia, retención o uso puede ser desproporcionado o inesperado. NIST Privacy Framework 1.1 (final, 2026-12-08) es la versión vigente consultada para gestión organizacional del riesgo de privacidad y mantiene alineación con CSF 2.0; PF 1.0 (2020) queda como antecedente histórico. NISTIR 8062 aporta un modelo técnico anterior de ingeniería de privacidad, incluidos los objetivos predictability, manageability y disassociability. No confundir esos objetivos de NISTIR 8062 con categorías o resultados actuales de PF 1.1. Ninguno sustituye obligaciones legales locales.
 
-**Confiabilidad (reliability)** es la probabilidad de que un elemento cumpla la función requerida sin fallo durante un intervalo especificado y bajo condiciones definidas. Requiere función, condiciones, población/unidad de análisis, horizonte y criterio de fallo. No es una propiedad absoluta ni equivale a disponibilidad, mantenibilidad o dependability. Un servicio puede ser confiable en su comportamiento funcional y aun así inseguro frente a un adversario.
+**Confiabilidad (reliability)** es la probabilidad de que un elemento cumpla la función requerida sin fallo durante un intervalo especificado y bajo condiciones definidas. Requiere función, condiciones, unidad de análisis, horizonte y criterio de fallo. No es una propiedad absoluta ni equivale a disponibilidad o mantenibilidad. **Dependability** es un término paraguas para atributos cuantitativos y cualitativos que permiten que un sistema, producto o servicio funcione como se requiere y continúe haciéndolo a lo largo del tiempo; incluye atributos pertinentes como reliability, availability, maintainability y supportability, según el contexto y la fuente. Un servicio puede ser confiable en su comportamiento funcional y aun así inseguro frente a un adversario.
 
 **Disponibilidad (availability)** se refiere a que un servicio o recurso sea accesible y utilizable cuando lo necesita una entidad autorizada. Debe expresarse con ventana temporal, población, servicio, dependencias, nivel de servicio y degradación aceptable. Un porcentaje sin denominador ni ventana no tiene interpretación operativa suficiente.
 
@@ -89,7 +89,10 @@ Un diagrama útil no es solo un dibujo de cajas: representa límites de confianz
 - **NIST Privacy Framework 1.1 (2026-12-08):** marco voluntario final para gestionar riesgo de privacidad, actualizado para alinearse con CSF 2.0 y responder a riesgos actuales. No es ley ni certificación. PF 1.0 (2020) es antecedente, no la versión vigente.
 - **NISTIR 8062 (2017):** informe técnico de ingeniería de privacidad; sus objetivos predictability, manageability y disassociability siguen siendo útiles como conceptos, pero no deben atribuirse como si fueran la estructura de PF 1.1.
 - **NISTIR 8062 (2017):** introduce ingeniería de privacidad y modelo de riesgo de privacidad; útil para distinguir riesgo para individuos del riesgo organizacional.
-- **NIST SP 800-160 Vol. 1 Rev. 1:** integra trustworthiness y seguridad en ingeniería de sistemas a lo largo del ciclo de vida.
+- **NIST SP 800-160 Vol. 1 Rev. 1:** integra trustworthiness y seguridad en ingeniería de sistemas a lo largo del ciclo de vida; su glosario aporta definiciones de security, safety y adequate security.
+- **IEC 60300-1:2024:** guía de gestión de dependability durante el ciclo de vida; trata dependability como paraguas de atributos de funcionamiento requerido.
+- **ISO/IEC 25010:2023:** modelo de calidad de producto ICT/software; no es sustituto de una metodología completa de dependability de un sistema sociotécnico.
+- **ISO 14971:2019:** proceso de gestión de riesgos para dispositivos médicos; utilizar solo dentro de su ámbito sectorial, no como método universal de safety.
 - **NIST SP 800-37 Rev. 2:** integra gestión de seguridad y privacidad en ciclo de vida y decisiones de riesgo.
 - **NIST SP 800-53 Rev. 5 / Release 5.2.0:** catálogo de controles adaptables; seleccionar un control no demuestra que esté implementado ni que sea eficaz.
 - **Safety sectorial:** aplicar normas y métodos pertinentes a la industria (p. ej., proceso industrial, transporte, dispositivos médicos); verificar edición, jurisdicción y alcance antes de declarar conformidad.
@@ -442,3 +445,23 @@ Los siete laboratorios existentes son prototipos deterministas de Foundations. A
 ### Estado de cierre
 
 Las correcciones documentales de notación, taxonomía safety/functional safety y actualización de PF 1.1 quedan aplicadas en este ciclo. Permanecen abiertas la lectura profunda de fuentes sectoriales primarias, la validación de cada afirmación de la matriz, la evaluación fría administrada, la doble calificación independiente y la revisión disciplinar externa. **No se asigna T4 ni se cambia la madurez teórica/operativa por esta corrección estática.**
+
+
+## Definiciones y dependability — revisión primaria ciclo 7
+
+Revisión dirigida de [NIST SP 800-160 Vol. 1 Rev. 1, NIST SP 800-30 Rev. 1, NISTIR 8062, IEC 60300-1:2024, ISO/IEC 25010:2023 e ISO 14971:2019](../FND_01_01_PRIMARY_DEFINITIONS_DEPENDABILITY_RISK_REVIEW_CYCLE7_2026-12-10.md). No equivale a lectura integral de todas las normas.
+
+### Distinciones obligatorias
+- **Security:** libertad frente a condiciones que pueden causar pérdidas de activos con consecuencias inaceptables; definir activos, pérdidas, consecuencias, función y restricciones.
+- **Safety:** expectativa de no alcanzar estados que pongan en peligro vida, salud, propiedad o ambiente bajo condiciones definidas.
+- **Functional safety:** parte específica de safety que depende de funciones/sistemas de seguridad; aplicar la norma sectorial pertinente.
+- **Reliability:** probabilidad de cumplir una función sin fallo durante un intervalo y condiciones especificados.
+- **Availability:** capacidad de estar en estado de realizar la función cuando se requiere, con frontera, ventana, población y degradación definidas.
+- **Maintainability:** capacidad de mantener/restaurar el elemento dentro de condiciones y recursos definidos.
+- **Dependability:** término paraguas; no utilizarlo como sinónimo de reliability.
+
+NIST SP 800-30 exige considerar incertidumbre y no prescribe un algoritmo universal para combinar escalas de riesgo. Una pérdida esperada puede servir como herramienta parcial bajo supuestos explícitos; no reemplaza evaluación contextual ni autoriza agregar safety, privacidad, seguridad y pérdidas financieras en un score único.
+
+ISO 14971:2019 se mantiene vigente tras confirmación de 2025, pero su ámbito es la gestión de riesgos de dispositivos médicos. No generalizar sus requisitos a otros sectores sin justificar la aplicabilidad.
+
+**Trazabilidad propuesta:** C-39 a C-43, R-39 a R-43, T-39 a T-43 y E-39 a E-43 en la matriz maestra. Todas las pruebas siguen propuestas, no administradas. No cambia la madurez: **FND-01.01 permanece T0/O0.**
