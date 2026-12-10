@@ -78,7 +78,8 @@
         "../../../tests/test_foundations_labs.py",
         "../../skills/candidates/README.md",
         "../../skills/candidates/FND-01-01_INTEGRATED_PROPERTY_ANALYSIS.md",
-        "FOUNDATIONS_FND01_TWELVE_LAYER_EXPANSION_2026-11-20.md"
+        "FOUNDATIONS_FND01_TWELVE_LAYER_EXPANSION_2026-11-20.md",
+        "FND_01_01_NIST_800_160_REVIEW_ADDENDUM_2026-12-10.md"
       ],
       "nonconformities": [
         "NC-FND-01.01-01: revisión integral de fuentes primarias y referencias críticas pendiente, incluidas las publicaciones NIST 800-160; las revisiones dirigidas no equivalen a lectura integral.",
@@ -98,7 +99,7 @@
           "Integrated twelve-layer development map with formal models, architecture, methods, implementation patterns, advanced cases, research questions, synthetic labs, evaluation and traceability"
         ],
         "pending": [
-          "Linear full-text review of NIST SP 800-160 Vol. 1 Rev. 1 and Vol. 2 Rev. 1 and critical references",
+          "Linear full-text review of NIST SP 800-160 Vol. 1 Rev. 1 and Vol. 2 Rev. 1 and critical references; targeted sections expanded in 2026-12-10 addendum, but full reading remains pending.",
           "Independent Colombian legal and sectoral applicability review",
           "Supervised assessment, two qualified evaluators, original scoring sheets and adjudication",
           "Independent disciplinary review",

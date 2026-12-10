@@ -6,7 +6,7 @@
 
 ## 1. Alcance y resultado
 
-La matriz vigente contiene 102 subtemas en nueve grupos, con doce capas y cuatro capacidades por subtema. Solo FND-01.01, FND-01.02 y FND-01.03 tienen desarrollo y referencias de evidencia asociados. Las 38 referencias de esos tres subtemas ahora resuelven a archivos existentes y están protegidas por una prueba de regresión.
+La matriz vigente contiene 102 subtemas en nueve grupos, con doce capas y cuatro capacidades por subtema. Solo FND-01.01, FND-01.02 y FND-01.03 tienen desarrollo y referencias de evidencia asociados. Las 39 referencias de esos tres subtemas ahora resuelven a archivos existentes y están protegidas por una prueba de regresión.
 
 | Métrica | Resultado |
 |---|---:|
@@ -30,7 +30,7 @@ Los tres subtemas con desarrollo tienen las doce capas y las cuatro capacidades 
 
 No conformidades registradas:
 
-1. Lectura integral pendiente de fuentes primarias críticas, incluidas NIST SP 800-160 Vol. 1 Rev. 1 y Vol. 2 Rev. 1; las revisiones dirigidas no equivalen a lectura integral.
+1. Lectura integral pendiente de fuentes primarias críticas, incluidas NIST SP 800-160 Vol. 1 Rev. 1 y Vol. 2 Rev. 1. El addendum del 2026-12-10 amplía secciones dirigidas, pero no equivale a lectura lineal ni revisión completa de referencias.
 2. Aplicabilidad colombiana parcial para Ley 1581/2012 y el ámbito de agua para consumo humano; faltan análisis sectoriales de safety y validación jurídica independiente.
 3. Instrumento V2 y protocolo de doble calificación preparados, pero no administrados; faltan dos evaluadores cualificados, hojas originales y adjudicación.
 4. Revisión disciplinar independiente pendiente.

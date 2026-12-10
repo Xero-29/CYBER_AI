@@ -1,4 +1,5 @@
 """Ensure the Foundations audit evidence map contains only resolvable repository files."""
+import hashlib
 import json
 import unittest
 from pathlib import Path
@@ -47,8 +48,25 @@ class FoundationsAuditEvidenceTests(unittest.TestCase):
                 self.assertNotIn("passed", subtopic.get("capabilities", {}).values())
         self.assertEqual(
             sum(len(subtopic.get("evidence", [])) for subtopic in document["subtopics"]),
-            38,
+            39,
         )
+
+    def test_nist_800_160_addendum_hashes_match_and_do_not_promote_review_status(self):
+        registry = json.loads(
+            (FOUNDATIONS / "source_registry.json").read_text(encoding="utf-8")
+        )
+        for source_id in ("NIST-SP-800-160v1r1", "NIST-SP-800-160v2r1"):
+            source = next(item for item in registry["sources"] if item["id"] == source_id)
+            self.assertEqual(source["verification_status"], "selected_sections_reviewed")
+            self.assertEqual(source["reviewer_role"], "Auditoría técnica interna del repositorio; no revisión independiente.")
+            addendum = source["supplemental_review_addenda"][0]
+            path = FOUNDATIONS / addendum["path"]
+            self.assertTrue(path.is_file())
+            self.assertEqual(
+                hashlib.sha256(path.read_bytes()).hexdigest(),
+                addendum["sha256"],
+            )
+            self.assertIn("not full-text", addendum["scope"])
 
     def test_every_subtopic_evidence_reference_resolves_inside_repository(self):
         document = json.loads(AUDIT.read_text(encoding="utf-8"))

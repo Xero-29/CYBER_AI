@@ -96,3 +96,8 @@ No son marcos intercambiables ni tres checklists que se suman. Se complementan: 
 5. Revisión disciplinar independiente y administración del instrumento V2: pendiente.
 
 **Conclusión de auditoría:** la base conceptual está mejor sustentada y se han reducido ambigüedades de alcance, pero las NC de lectura integral, normas sectoriales/legales y revisión independiente no pueden declararse cerradas con esta inspección dirigida. T0/O0 permanece hasta evaluación y revisión válidas.
+
+
+## 5. Addendum de revisión dirigida — 2026-12-10
+
+Se amplió la inspección de secciones de NIST SP 800-160 Vol. 1 Rev. 1 y Vol. 2 Rev. 1, con trazabilidad y límites explícitos en [FND-01.01 — addendum NIST 800-160](FND_01_01_NIST_800_160_REVIEW_ADDENDUM_2026-12-10.md). Esta ampliación no equivale a lectura lineal completa ni revisión independiente; NC-FND-01.01-01 permanece abierta.

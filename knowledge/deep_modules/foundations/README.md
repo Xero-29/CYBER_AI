@@ -2,7 +2,7 @@
 
 **ID:** `foundations` · **Currículo:** 2.0.0  
 **Estado institucional:** borrador no aprobado. **Madurez:** T0/O0.  
-**Corte de auditoría:** 2026-12-10 · **HEAD auditado:** `f09f4b8591d436abc65fb328464d4b0807acf26e`
+**Corte de auditoría:** 2026-12-10 · **Estado:** revisión documental ampliada; evaluación y revisión independiente pendientes.
 
 ## Alcance curricular
 
@@ -38,6 +38,7 @@ Cada subtema debe superar doce capas y cuatro capacidades (enseñar, explicar, a
 - [Mapa de cobertura de las doce capas](FOUNDATIONS_LAYER_COVERAGE_MAP_2026-11-20.md).
 - [Evaluación de competencias](FOUNDATIONS_COMPETENCY_ASSESSMENT_V1.md).
 - [Registro de fuentes](source_registry.json) y [notas de revisión con licencia y hash](source_evidence/).
+- [Addendum de revisión dirigida NIST SP 800-160 Vol. 1/2](FND_01_01_NIST_800_160_REVIEW_ADDENDUM_2026-12-10.md); no equivale a lectura integral.
 - [Laboratorios sintéticos](labs/README.md) y [resultados registrados](labs/results.json).
 
 Unidades de contenido principales:

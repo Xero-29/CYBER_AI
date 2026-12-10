@@ -653,12 +653,17 @@
         "secure_arch",
         "governance"
       ],
-      "review_note": "Inspección dirigida por secciones del PDF oficial el 2026-11-19. No marcar full_text_reviewed: no se realizó lectura lineal de las 195 páginas ni revisión de todas las referencias. La página oficial CSRC de la publicación final también fue inspeccionada el 2026-11-19; se verificaron título, revisión, fecha final, DOI y enlace de descarga. Esto verifica metadatos de versión, no equivale a lectura integral del PDF. | PDF 195 páginas: autoridad pp. i–iii, ingeniería de seguridad pp. 30–31, Appendix E p. 82 y Appendix F pp. 102–103; no lectura lineal.",
+      "review_note": "Inspección dirigida por secciones del PDF oficial el 2026-11-19. No marcar full_text_reviewed: no se realizó lectura lineal de las 195 páginas ni revisión de todas las referencias. La página oficial CSRC de la publicación final también fue inspeccionada el 2026-11-19; se verificaron título, revisión, fecha final, DOI y enlace de descarga. Esto verifica metadatos de versión, no equivale a lectura integral del PDF. | PDF 195 páginas: autoridad pp. i–iii, ingeniería de seguridad pp. 30–31, Appendix E p. 82 y Appendix F pp. 102–103; no lectura lineal. Addendum de revisión dirigida del 2026-12-10 amplía §§2–4, Appendix E/F y procesos de ciclo de vida (Vol. 1), y §§1–3 y Appendices C/D/G (Vol. 2); no cierra la lectura lineal integral.",
       "sections_reviewed": [
-        "Autoridad y licencia, pp. i–iii",
-        "Systems security engineering, pp. 30–31",
-        "Appendix E, design principles, p. 82",
-        "Appendix F, assurance case, pp. 102–103"
+        "§2.1–2.3: system concepts and trustworthiness",
+        "§3.2: adequately secure system",
+        "§§3.5–3.10: loss, protection needs, viewpoints, demonstration and systems security engineering",
+        "§4.3: trustworthiness context and assurance case",
+        "Appendix C: security policy and requirements",
+        "Appendix D.2–D.4: emergence and design considerations",
+        "Appendix E: trustworthy secure design principles",
+        "Appendix F: assurance",
+        "Appendices G–K: lifecycle, technical, management, organizational and agreement processes (structure and selected content)"
       ],
       "review_date": "2026-12-10",
       "official_metadata_reviewed_on": "2026-11-19",
@@ -679,7 +684,14 @@
       "verification_evidence": "Nota de revisión original con alcance, secciones, afirmaciones respaldadas, base de licencia y límites explícitos; no es revisión integral ni independiente.",
       "verification_evidence_path": "knowledge/deep_modules/foundations/source_evidence/NIST-SP-800-160v1r1.md",
       "verification_evidence_sha256": "f66a68331a42c976f9ad8191e2ad80ed9bd0a3a8f870232b9d8ebd9ece12566b",
-      "reviewer_role": "Auditoría técnica interna del repositorio; no revisión independiente."
+      "reviewer_role": "Auditoría técnica interna del repositorio; no revisión independiente.",
+      "supplemental_review_addenda": [
+        {
+          "path": "FND_01_01_NIST_800_160_REVIEW_ADDENDUM_2026-12-10.md",
+          "sha256": "2e87ce199f3562710dc88938d6e0597f031989fe91bd5a5097363f1bf6ba0725",
+          "scope": "selected sections and structural review; not full-text or independent review"
+        }
+      ]
     },
     {
       "id": "NIST-SP-800-160v2r1",
@@ -698,14 +710,16 @@
       ],
       "review_date": "2026-12-10",
       "sections_reviewed": [
-        "Autoridad, abstract, pp. i–ii",
-        "Executive Summary, p. v",
-        "Chapter 2, risk management, pp. 16–17",
-        "Chapter 3, architectural locations, p. 30",
-        "Appendix C, safety engineering, p. 79",
-        "Appendix G, OT/ICS, pp. 251–252"
+        "§§1.1–1.3: purpose, audience and use",
+        "§2.1–2.3: framework, lifecycle and risk management",
+        "§§3.1.1–3.1.8: construct selection, conflicts, system type and architectural locations",
+        "§§3.2.1–3.2.5: context, baseline, system analysis, alternatives and recommendations",
+        "Appendix C: definitions, disciplines and risk",
+        "Appendix D: resiliency constructs",
+        "Appendix G: operational technologies",
+        "Appendices E/F: structure and selected content only"
       ],
-      "review_note": "Inspección dirigida por secciones del PDF oficial el 2026-11-19. No marcar full_text_reviewed: no se realizó lectura lineal de las 310 páginas ni revisión completa de las referencias. La página oficial CSRC de la publicación final también fue inspeccionada el 2026-11-19; se verificaron título, revisión, fecha final, DOI y enlace de descarga. Esto verifica metadatos de versión, no equivale a lectura integral del PDF. | PDF 310 páginas: autoridad/abstract pp. i–ii, Executive Summary p. v, Chapter 2 pp. 16–17, Chapter 3 p. 30, Appendix C p. 79 y Appendix G pp. 251–252; no lectura lineal.",
+      "review_note": "Inspección dirigida por secciones del PDF oficial el 2026-11-19. No marcar full_text_reviewed: no se realizó lectura lineal de las 310 páginas ni revisión completa de las referencias. La página oficial CSRC de la publicación final también fue inspeccionada el 2026-11-19; se verificaron título, revisión, fecha final, DOI y enlace de descarga. Esto verifica metadatos de versión, no equivale a lectura integral del PDF. | PDF 310 páginas: autoridad/abstract pp. i–ii, Executive Summary p. v, Chapter 2 pp. 16–17, Chapter 3 p. 30, Appendix C p. 79 y Appendix G pp. 251–252; no lectura lineal. Addendum de revisión dirigida del 2026-12-10 amplía §§2–4, Appendix E/F y procesos de ciclo de vida (Vol. 1), y §§1–3 y Appendices C/D/G (Vol. 2); no cierra la lectura lineal integral.",
       "official_metadata_reviewed_on": "2026-11-19",
       "official_publication_page": "https://csrc.nist.gov/pubs/sp/800/160/v2/r1/final",
       "publication_status": "final",
@@ -724,7 +738,14 @@
       "verification_evidence": "Nota de revisión original con alcance, secciones, afirmaciones respaldadas, base de licencia y límites explícitos; no es revisión integral ni independiente.",
       "verification_evidence_path": "knowledge/deep_modules/foundations/source_evidence/NIST-SP-800-160v2r1.md",
       "verification_evidence_sha256": "561874dddf923ce30b3a63222e5d62d16e2d9bf5012253ef31fedfcf95e46a2b",
-      "reviewer_role": "Auditoría técnica interna del repositorio; no revisión independiente."
+      "reviewer_role": "Auditoría técnica interna del repositorio; no revisión independiente.",
+      "supplemental_review_addenda": [
+        {
+          "path": "FND_01_01_NIST_800_160_REVIEW_ADDENDUM_2026-12-10.md",
+          "sha256": "2e87ce199f3562710dc88938d6e0597f031989fe91bd5a5097363f1bf6ba0725",
+          "scope": "selected sections and structural review; not full-text or independent review"
+        }
+      ]
     },
     {
       "id": "NIST-SP-800-30r1",
