@@ -126,13 +126,14 @@ La matriz histórica de siete temas se conserva. Esta matriz añade granularidad
 
 - **FND-01.01:** `topics/FND-01-01_CAPABILITY_WORKED_SOLUTIONS_V1.md` añade soluciones modelo desarrolladas para enseñar, explicar, analizar y diseñar; no sustituye evaluación ciega ni cambia los estados `in_progress`.
 
-- **FND-01.01:** evaluación V2 con puntuación corregida a 100 puntos y tres variantes de transferencia; protocolo de administración ciega y doble calificación. Preparados, no administrados; NC-03 sigue abierta.
+- **FND-01.01:** evaluación V2.1 con puntuación de 100 puntos, tres variantes y criterios ampliados para propiedades emergentes, privacidad contextual y riesgo multidimensional; protocolo de administración ciega y doble calificación. Preparados para pilotaje, no administrados; 150 minutos siguen siendo provisionales; NC-03 sigue abierta.
 
 - **FND-01.01:** `FND_01_01_PRIMARY_SOURCE_SYNTHESIS_2026-11-19.md` consolida una revisión dirigida de SP 800-160 Vol. 1 Rev. 1, Vol. 2 Rev. 1 y NISTIR 8062, con contraste de sus modelos y límites. Mejora trazabilidad; no equivale a lectura integral ni cierra NC-01/05.
-- **FND-01.01:** `topics/FND-01-01_ASSESSOR_GUIDE_V2.md` añade anclas de corrección y calibración por variante para el instrumento V2. La administración, pilotaje, doble calificación y revisión independiente siguen pendientes; NC-03 permanece abierta.
+- **FND-01.01:** `topics/FND-01-01_ASSESSOR_GUIDE_V2.md` añade anclas de corrección y calibración por variante para el instrumento V2.1. La administración, pilotaje, doble calificación y revisión independiente siguen pendientes; NC-03 permanece abierta.
 
 
-**Ciclo 10:** se amplió LAB-FND-08A con causa común y cobertura imperfecta de conmutación. La corrección es parcial, sintética y no cambia T0/O0. Ver `FND_01_01_EXPERT_REASSESSMENT_CYCLE10_2026-12-10.md`.
+**Ciclo 10 — remediación y evidencia:** LAB-FND-08A incorpora modelos sintéticos de causa común y standby con cobertura imperfecta, sensibilidad y cinco pruebas adicionales. CI completado en Python 3.11, 3.12 y 3.13, además de `verify.sh`. Corrección parcial de NC-05; no cambia T0/O0.
 
+**Ciclo 10 — revisión primaria:** se añadieron secciones dirigidas de NIST SP 800-160 Vol. 1 Rev. 1, NISTIR 8062 y NIST SP 800-30 Rev. 1. El módulo y el instrumento V2.1 ahora incluyen propiedades emergentes, composición, vector de riesgos, incertidumbre y privacidad por acción de datos. NC-01 permanece abierta.
 
-**Ciclo 10 — revisión primaria:** se añadieron secciones dirigidas de NIST SP 800-160 Vol. 1 Rev. 1, NISTIR 8062 y NIST SP 800-30 Rev. 1, además de ampliar el módulo con propiedades emergentes, riesgo multidimensional, incertidumbre y privacidad por acción de datos. NC-01 sigue abierta. Ver `FND_01_01_PRIMARY_SOURCE_REVIEW_CYCLE10_2026-12-10.md`.
+**Evidencias:** `FND_01_01_PRIMARY_SOURCE_REVIEW_CYCLE10_2026-12-10.md`, `FND_01_01_EXPERT_REASSESSMENT_CYCLE10_2026-12-10.md` y matriz C-01 a C-49. C-47 a C-49 siguen `proposed_not_executed`.
