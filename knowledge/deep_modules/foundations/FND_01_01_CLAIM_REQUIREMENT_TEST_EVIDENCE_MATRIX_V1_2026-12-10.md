@@ -200,3 +200,11 @@ El código de laboratorio añadido expone funciones de referencia para confiabil
 | C-42 | La evaluación de riesgo debe incluir incertidumbre y contexto; no existe una regla universal de agregación de escalas prescrita por NIST SP 800-30 Rev. 1. | NIST SP 800-30 Rev. 1, §§3.2 y apéndices sobre likelihood/uncertainty. | R-42: declarar supuestos, incertidumbre, reglas de combinación y sensibilidad. | T-42: auditar una matriz de riesgo que multiplica escalas ordinales como si fueran probabilidades cardinales. | E-42: modelo de riesgo, reglas, sensibilidad, rangos y límites. | proposed_not_executed |
 | C-43 | El riesgo de privacidad para individuos no se reduce a incidentes de confidencialidad; PF 1.1 y NISTIR 8062 son fuentes distintas con alcances distintos. | NISTIR 8062; NIST Privacy Framework 1.1 final. PF 1.1 revisado parcialmente, no integral. | R-43: identificar acciones de datos y problemas para individuos, atribuyendo constructos a la fuente correcta. | T-43: evaluar un tratamiento autorizado que aun así genera riesgo de privacidad. | E-43: mapa de datos, contexto, individuos, problemas, mitigaciones y fuente/versiones. | proposed_not_executed |
 
+
+
+## 12. Trazabilidad del caso integral — ciclo 8
+
+| ID | Afirmación | Fuente/artefacto | Requisito | Prueba | Evidencia | Estado |
+|---|---|---|---|---|---|---|
+| C-44 | Un diseño defendible debe conservar trazabilidad desde misión/pérdidas hasta hazards, amenazas, fallos, requisitos, arquitectura, métricas, estados, verificación, validación y assurance. | FND-01-01_END_TO_END_REFERENCE_CASE_V1.md; NIST SP 800-160 Vol. 1/2 Rev. 1; NIST SP 800-30 Rev. 1. | R-44: producir un caso integral sin colapsar propiedades ni inventar parámetros de proceso. | T-44: revisión ciega del caso para encontrar rupturas de trazabilidad, supuestos no declarados, criterios no verificables y autoridad incorrecta. | E-44: mapa de trazabilidad, informe de revisión, hallazgos y correcciones. | proposed_not_executed |
+
