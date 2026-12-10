@@ -1,8 +1,8 @@
 # Protocolo independiente de administración y calificación — FND-01.01
 
 **Uso restringido a evaluadores.** No entregar al candidato junto con el instrumento.  
-**Versión vinculada:** FND-01-01_COLD_ASSESSMENT_V2.md.  
-**Estado:** protocolo listo; no hay evaluadores externos designados ni sesiones ejecutadas.
+**Versión vinculada:** FND-01-01_COLD_ASSESSMENT_V2.md (revisión V2.1).  
+**Estado:** protocolo actualizado para V2.1; no hay evaluadores externos designados ni sesiones ejecutadas.
 
 ## 1. Separación de funciones
 

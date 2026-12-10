@@ -1,8 +1,8 @@
-# Guía reservada del evaluador — FND-01.01 — V2
+# Guía reservada del evaluador — FND-01.01 — V2.1
 
 **Clasificación:** material exclusivo de evaluadores; no entregar al candidato antes ni durante la prueba.  
-**Instrumento asociado:** `FND-01-01_COLD_ASSESSMENT_V2.md`.  
-**Estado:** guía de calibración preparada; no administrada ni validada externamente.
+**Instrumento asociado:** `FND-01-01_COLD_ASSESSMENT_V2.md` (revisión V2.1).  
+**Estado:** guía de calibración V2.1 preparada; no administrada ni validada externamente.
 
 ## 1. Propósito y límites
 

@@ -76,11 +76,11 @@ Se añadió `FND_01_01_PRIMARY_SOURCE_REVIEW_CYCLE10_2026-12-10.md` con seccione
 
 **NC-FND-01.01-05 queda parcialmente mitigada, no cerrada.** El módulo ahora incluye un ejemplo cuantitativo ejecutable de causa común y conmutación imperfecta, pero el contraste integral de modelos de reliability/safety y la revisión primaria siguen pendientes.
 
-Las pruebas automatizadas de software validan el runner sintético; no administran T-03/T-08/T-46 a un candidato ni demuestran competencia de aprendizaje. Las pruebas C-01 a C-46 de la matriz de evaluación siguen requiriendo respuestas y evidencia de evaluación.
+Las pruebas automatizadas de software validan el runner sintético; no administran T-03/T-08/T-46 a un candidato ni demuestran competencia de aprendizaje. Las pruebas C-01 a C-49 de la matriz de evaluación siguen requiriendo respuestas y evidencia de evaluación.
 
 No se cambia el estado de las doce capas, las cuatro capacidades, las puertas de evidencia ni la madurez: **T0/O0** hasta que se cierre la evidencia correspondiente. La evaluación supervisada y revisión disciplinar independiente no pueden declararse realizadas por esta implementación.
 
 
 ## 9. Nuevas afirmaciones de trazabilidad
 
-Se añadieron C-47 a C-49 a la matriz para que la nueva cobertura de propiedades emergentes, privacidad por acción de datos y riesgo multidimensional tenga requisitos y pruebas explícitos. Los tres casos T-47 a T-49 están propuestos, no administrados. Se añadieron los criterios correspondientes al instrumento V2 y a la guía de evaluación. No cambia T0/O0.
+Se añadieron C-47 a C-49 a la matriz para que la nueva cobertura de propiedades emergentes, privacidad por acción de datos y riesgo multidimensional tenga requisitos y pruebas explícitos. Los tres casos T-47 a T-49 están propuestos, no administrados. Se añadieron los criterios correspondientes a la revisión V2.1 del instrumento, a la guía y al protocolo de evaluación. La duración de 150 minutos sigue siendo provisional y requiere pilotaje. No cambia T0/O0.

@@ -1,4 +1,4 @@
-# Evaluación en frío FND-01.01 — versión 2
+# Evaluación en frío FND-01.01 — versión 2.1
 
 **Estado:** instrumento corregido; listo para administración externa; no administrado.  
 **Duración:** 150 minutos. **Puntaje:** 100 puntos. **Acceso del candidato:** solo este documento y los anexos de datos que entregue el administrador.  

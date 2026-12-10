@@ -41,7 +41,7 @@ El laboratorio incorpora tres funciones puras:
 - Disponibilidad en serie: producto de disponibilidades solo si todos los componentes son necesarios y los estados son independientes.
 - Disponibilidad en paralelo: (1-\prod_i(1-A_i)), solo si al menos un componente basta, los fallos son independientes y la conmutación es perfecta.
 
-Incluye validación de entradas no finitas, booleanas, fuera de rango o negativas. Las pruebas unitarias comprueban valores de referencia y entradas inválidas. No estima parámetros reales ni representa causa común, cobertura de conmutación imperfecta, mantenimiento, degradación parcial o incertidumbre de parámetros. Los resultados en `results.json` son escenarios esperados/reproducibles, no datos de campo. Los modelos ampliados de causa común y standby se limitan a eventos Bernoulli estacionarios y parámetros ilustrativos.
+Incluye validación de entradas no finitas, booleanas, fuera de rango o negativas. Las pruebas unitarias comprueban valores de referencia y entradas inválidas. No estima parámetros reales ni representa mantenimiento, degradación parcial, dependencias temporales o incertidumbre estadística de parámetros. La causa común y la cobertura imperfecta se modelan mediante supuestos Bernoulli simplificados. Los resultados en `results.json` son escenarios esperados/reproducibles, no datos de campo.
 
 
 ### LAB-FND-09A — Guardas de estado y reentrada controlada
