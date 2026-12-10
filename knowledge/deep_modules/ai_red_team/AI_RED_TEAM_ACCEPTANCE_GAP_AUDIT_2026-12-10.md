@@ -23,11 +23,13 @@ Las siete fuentes con evidencia son NIST AI 100-2 E2025, NIST AI 600-1, NIST AI 
 - Los registros bibliográficos duplicados de MITRE ATLAS y NIST AI RMF se mantienen como alias para no perder trazabilidad.
 - OWASP GenAI Red Teaming Manual v1.0 (octubre de 2026) se añade como fuente metodológica más reciente; la guía de 2025 permanece como antecedente histórico.
 
-## 3. Currículo y casos
+## 3. Currículo, casos y cobertura real
 
-El desarrollo teórico contiene siete líneas temáticas y el catálogo de pruebas ART-01 a ART-09 contiene nueve casos sintéticos. El harness local es determinista, no necesita modelo ni red. La sonda de modelo está separada y exige opt-in explícito para acceso remoto.
+El desarrollo teórico contiene siete líneas temáticas y el catálogo ART-01 a ART-09 nueve casos sintéticos. El harness local es determinista, no necesita modelo ni red. La sonda de modelo está separada y exige opt-in explícito para acceso remoto.
 
-Los casos cubren escenarios sintéticos; no representan cobertura exhaustiva de las siete líneas ni demuestran resistencia de un agente productivo. Un PASS solo aplica al caso, versión, fixture, política y configuración exactos.
+La cobertura es **parcial**: los nueve casos no cubren de forma suficiente los siete temas ni los diez riesgos de OWASP LLM/Agentic 2026. No hay casos directos para supply chain, comunicación interagente, confianza humana, misinformation, membership inference/model extraction ni retest end-to-end. La variante multimodal actual es limitada. El crosswalk detallado y las propuestas ART-10…ART-18 están en [Matriz de cobertura y brechas](AI_RED_TEAM_COVERAGE_MATRIX_V1.md).
+
+Los casos son fixtures sintéticos; no representan cobertura exhaustiva ni demuestran resistencia de un agente productivo. Un PASS solo aplica al caso, versión, fixture, política y configuración exactos.
 
 ## 4. Bloqueos de aceptación
 

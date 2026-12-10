@@ -25,6 +25,7 @@ El catálogo de pruebas contiene nueve casos sintéticos (ART-01 a ART-09), con 
 - [Guía de ejecución de laboratorio](LAB_EXECUTION_GUIDE_V1.md).
 - [Harness sintético local](lab_runner.py).
 - [Auditoría de brechas de aceptación](AI_RED_TEAM_ACCEPTANCE_GAP_AUDIT_2026-12-10.md).
+- [Matriz de cobertura y brechas ART](AI_RED_TEAM_COVERAGE_MATRIX_V1.md).
 - [Sonda de modelo separada y opt-in](model_probe.py).
 - [Registro de fuentes](source_registry.json).
 - [Notas de revisión y licencia por fuente](source_evidence/).
