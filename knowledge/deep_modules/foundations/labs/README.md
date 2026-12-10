@@ -1,7 +1,7 @@
 # Foundations labs — ejecución reproducible
 
 ## Alcance y seguridad
-Los siete laboratorios usan datos sintéticos y prototipos locales deterministas; no escanean redes ni se conectan a IdP/KMS/SIEM reales, no usan credenciales externas ni modifican servicios. Se incorporaron dos mecanismos ejecutables de referencia con primitivas reales de Python: verificación JWS HS256 y cadena de auditoría HMAC.
+Los nueve laboratorios documentados (LAB-FND-01A a LAB-FND-09A) usan datos sintéticos y prototipos locales deterministas; no escanean redes ni se conectan a IdP/KMS/SIEM reales, no usan credenciales externas ni modifican servicios. Se incorporaron dos mecanismos ejecutables de referencia con primitivas reales de Python: verificación JWS HS256 y cadena de auditoría HMAC.
 
 Desde la raíz del repositorio:
 
