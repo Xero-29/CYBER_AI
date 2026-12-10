@@ -473,3 +473,6 @@ Se incorpora el [caso integral de control local y supervisión remota](FND-01-01
 
 
 El caso integral incluye un [anexo de data map, FMEA conceptual, registro de riesgo y pruebas integradas](FND-01-01_END_TO_END_REFERENCE_CASE_APPENDIX_CYCLE9.md). Es diseño sintético, no análisis sectorial aprobado ni prueba ejecutada.
+
+
+**Laboratorio sintético adicional:** LAB-FND-09A verifica guardas lógicas de modo degradado y reentrada controlada. No emite comandos físicos ni determina estados seguros de proceso; ver el [README de laboratorios](../labs/README.md). Su prueba automatizada no sustituye evaluación de competencia ni validación sectorial.
