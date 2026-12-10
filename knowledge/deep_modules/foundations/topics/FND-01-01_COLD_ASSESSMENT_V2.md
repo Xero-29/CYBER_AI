@@ -1,8 +1,10 @@
 # Evaluación en frío FND-01.01 — versión 2.1
 
-**Estado:** instrumento corregido; listo para administración externa; no administrado.  
-**Duración:** 150 minutos. **Puntaje:** 100 puntos. **Acceso del candidato:** solo este documento y los anexos de datos que entregue el administrador.  
+**Estado:** revisión de contenido V2.1; preparado para pilotaje, no administrado.  
+**Duración:** 150 minutos (provisional; requiere recalibración en pilotaje tras añadir C-47 a C-49). **Puntaje:** 100 puntos. **Acceso del candidato:** solo este documento y los anexos de datos que entregue el administrador.  
 **Prohibido al candidato:** consultar el dossier, las soluciones modelo, la guía del evaluador o la matriz durante la prueba.
+
+**Revisión V2.1 (2026-12-10):** incorpora evaluación explícita de propiedades emergentes/composición, acciones de datos y privacidad contextual, vector de impactos, correlación e incertidumbre. El tiempo asignado sigue siendo provisional y debe validarse en pilotaje.
 
 ## Propósito y condiciones
 

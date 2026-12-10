@@ -84,3 +84,6 @@ No se cambia el estado de las doce capas, las cuatro capacidades, las puertas de
 ## 9. Nuevas afirmaciones de trazabilidad
 
 Se añadieron C-47 a C-49 a la matriz para que la nueva cobertura de propiedades emergentes, privacidad por acción de datos y riesgo multidimensional tenga requisitos y pruebas explícitos. Los tres casos T-47 a T-49 están propuestos, no administrados. Se añadieron los criterios correspondientes a la revisión V2.1 del instrumento, a la guía y al protocolo de evaluación. La duración de 150 minutos sigue siendo provisional y requiere pilotaje. No cambia T0/O0.
+
+
+**Calibración del instrumento:** V2.1 incorpora C-47 a C-49. La duración de 150 minutos permanece provisional y no debe tratarse como calibrada hasta ejecutar un pilotaje supervisado y analizar tiempo, dificultad y acuerdo entre evaluadores.
