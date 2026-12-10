@@ -34,6 +34,12 @@ Para cada afirmación, registrar: ID, texto exacto del claim, fuente, sección/p
 | S-13 | Ley 1273 de 2009, Colombia | Protección penal de información/datos y sistemas informáticos | No sustituye análisis integral de privacidad, seguridad, regulación sectorial o procedimiento |
 | S-14 | NIST CSRC Glossary | Localización y comparación de definiciones según publicación fuente | El término debe interpretarse en el contexto de la publicación que lo define |
 
+## 2.1 Fuentes académicas fundacionales adicionales
+
+
+| S-15 | Avižienis, Laprie, Randell y Landwehr (2004), *Basic Concepts and Taxonomy of Dependable and Secure Computing*, IEEE TDSC, DOI 10.1109/TDSC.2004.2 | Taxonomía de dependability, reliability, availability, safety, maintainability, faults, errors, failures y medios de tratamiento | Artículo académico fundacional; contrastar su taxonomía con terminología normativa vigente y no asumir que toda disciplina usa idénticas definiciones |
+| S-16 | Leveson (2012), *Engineering a Safer World*, MIT Press | STAMP/STPA/CAST, causalidad sistémica de accidentes y límites de enfoques puramente component-based | Libro académico; aplicar STPA solo con formación y alcance adecuados; no sustituye norma sectorial ni autoridad de safety |
+
 ## 3. Enlaces oficiales de control
 
 - S-01: https://doi.org/10.6028/NIST.SP.800-160v1r1
@@ -50,6 +56,8 @@ Para cada afirmación, registrar: ID, texto exacto del claim, fuente, sección/p
 - S-12: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981
 - S-13: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=34492
 - S-14: https://csrc.nist.gov/glossary
+- S-15: https://doi.org/10.1109/TDSC.2004.2 (registro y texto de autores: https://www.landwehr.org/2004-aviz-laprie-randell.pdf)
+- S-16: https://mitpress.mit.edu/978026201986 safety-world/ (MIT Press; recurso abierto de MIT PSAS: https://psas.mit.edu/handbooks)
 
 ## 4. Mapa inicial de afirmaciones y evidencia
 
