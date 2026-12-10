@@ -208,3 +208,11 @@ El código de laboratorio añadido expone funciones de referencia para confiabil
 |---|---|---|---|---|---|---|
 | C-44 | Un diseño defendible debe conservar trazabilidad desde misión/pérdidas hasta hazards, amenazas, fallos, requisitos, arquitectura, métricas, estados, verificación, validación y assurance. | FND-01-01_END_TO_END_REFERENCE_CASE_V1.md; NIST SP 800-160 Vol. 1/2 Rev. 1; NIST SP 800-30 Rev. 1. | R-44: producir un caso integral sin colapsar propiedades ni inventar parámetros de proceso. | T-44: revisión ciega del caso para encontrar rupturas de trazabilidad, supuestos no declarados, criterios no verificables y autoridad incorrecta. | E-44: mapa de trazabilidad, informe de revisión, hallazgos y correcciones. | proposed_not_executed |
 
+
+
+## 13. Trazabilidad del anexo de caso integral — ciclo 9
+
+| ID | Afirmación | Fuente/artefacto | Requisito | Prueba | Evidencia | Estado |
+|---|---|---|---|---|---|---|
+| C-45 | Un análisis integrado debe registrar el ciclo de vida de datos personales, modos de fallo, incertidumbre, dependencias y relación requisito–prueba–evidencia sin inventar valores o umbrales. | FND-01-01_END_TO_END_REFERENCE_CASE_APPENDIX_CYCLE9.md; NISTIR 8062; NIST SP 800-30 Rev. 1; fuentes sectoriales por determinar. | R-45: completar data map, FMEA conceptual, registro de riesgo, modelo de dependencias y matriz de pruebas con owners, límites y evidencia. | T-45: auditoría ciega del anexo para detectar campos personales sin finalidad, RPN inventados, fallos comunes omitidos y pruebas sin criterios. | E-45: informe de auditoría, correcciones, data map y matrices versionadas. | proposed_not_executed |
+
