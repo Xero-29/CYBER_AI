@@ -123,7 +123,7 @@ class KnowledgePackQualityTests(unittest.TestCase):
         for index in range(5):
             evidence_path = source_evidence_dir / f"source-{index}.txt"
             evidence_path.write_text(
-                f"Revisión de metadatos, licencia y procedencia de la fuente {index}.\n",
+                f"Revisión de secciones 1 y 2, alcance, licencia y procedencia de la fuente {index}.\n",
                 encoding="utf-8",
             )
             relative_evidence = evidence_path.relative_to(root).as_posix()
@@ -139,7 +139,7 @@ class KnowledgePackQualityTests(unittest.TestCase):
                 "license": "CC BY 4.0",
                 "license_status": "approved",
                 "verified_at": "2026-11-22T00:00:00Z",
-                "verification_evidence": f"Revisión independiente {index}",
+                "verification_evidence": f"Nota de revisión interna de secciones {index}; no independiente",
                 "verification_evidence_path": relative_evidence,
                 "verification_evidence_sha256": self._sha256(evidence_path),
             })
@@ -228,17 +228,19 @@ class KnowledgePackQualityTests(unittest.TestCase):
             {"foundations", "ai_red_team"},
         )
         self.assertEqual(report["external_evidence_pending_count"], 48)
-        self.assertEqual(report["source_evidence_pending_count"], 48)
+        self.assertEqual(report["source_evidence_pending_count"], 47)
         self.assertEqual(report["lab_evidence_pending_count"], 48)
         self.assertEqual(report["independent_review_pending_count"], 48)
         self.assertTrue(all(not item["expert_ready"] for item in report["areas"]))
-        self.assertTrue(all(item["verified_external_sources"] == 0 for item in report["areas"]))
-        self.assertTrue(all(
-            "verified_sources_below_minimum" in item["readiness_blockers"]
-            and "lab_evidence_missing_or_unverified" in item["readiness_blockers"]
-            and "independent_review_missing_or_untrusted" in item["readiness_blockers"]
-            for item in report["areas"]
-        ))
+        for item in report["areas"]:
+            expected_sources = 6 if item["id"] == "foundations" else 0
+            self.assertEqual(item["verified_external_sources"], expected_sources)
+            self.assertEqual(
+                "verified_sources_below_minimum" in item["readiness_blockers"],
+                item["id"] != "foundations",
+            )
+            self.assertIn("lab_evidence_missing_or_unverified", item["readiness_blockers"])
+            self.assertIn("independent_review_missing_or_untrusted", item["readiness_blockers"])
 
     def test_expert_ready_requires_hashed_artifacts_and_trusted_ed25519_review(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -340,7 +342,7 @@ class KnowledgePackQualityTests(unittest.TestCase):
                 self.assertEqual(area["missing_sections"], [])
                 self.assertEqual(area["quality_status"], "awaiting_external_evidence")
                 self.assertFalse(area["expert_ready"])
-                self.assertEqual(area["verified_external_sources"], 0)
+                self.assertEqual(area["verified_external_sources"], 6 if area_id == "foundations" else 0)
                 self.assertFalse(area["lab_evidence_verified"])
                 self.assertFalse(area["independent_review_approved"])
 

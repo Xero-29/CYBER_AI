@@ -81,4 +81,4 @@ Los laboratorios de `deep_modules/foundations/labs` y sus pruebas automatizadas 
 
 ## Fuentes verificables y trazabilidad
 
-El registro de fuentes es un catálogo con estados de revisión específicos. Abstracts, páginas de metadatos, changelogs y referencias no equivalen a lectura integral. Para cada afirmación crítica registrar fuente primaria, versión, licencia, fecha, alcance realmente leído, páginas/secciones, afirmación respaldada, hash del artefacto cuando aplique y revisor. En el corte actual, el manifiesto no declara fuentes externas verificadas ni revisión independiente aprobada.
+El registro de fuentes es un catálogo con estados de revisión específicos. Abstracts, páginas de metadatos, changelogs y referencias no equivalen a lectura integral. Para cada afirmación crítica registrar fuente primaria, versión, licencia, fecha, alcance realmente leído, páginas/secciones, afirmación respaldada, hash del artefacto cuando aplique y revisor. En el corte actual, el manifiesto declara seis fuentes externas con secciones revisadas y notas de evidencia hash; no son lecturas integrales. No hay evidencia de laboratorio aprobatoria ni revisión independiente enlazada.

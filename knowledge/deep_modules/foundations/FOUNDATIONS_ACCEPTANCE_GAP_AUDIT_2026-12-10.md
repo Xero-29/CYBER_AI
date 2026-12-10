@@ -63,12 +63,12 @@ No conformidades registradas:
 
 El registro específico de Foundations contiene 59 entradas. Sus estados incluyen 14 revisiones de secciones seleccionadas, 3 revisiones de artículos seleccionados, 13 revisiones de metadatos/abstracts, 2 entradas de metadatos cuyo contenido no fue accedido y 3 referencias catalogadas sin revisión de contenido, además de páginas oficiales, versiones y alcances consultados.
 
-El registro no contiene campos de licencia, hash de artefacto, evidencia de licencia ni revisor para ninguna de las 59 entradas. Esto no significa que cada fuente carezca de licencia; significa que el registro actual no acredita su comprobación. El manifiesto mantiene cero fuentes externas verificadas para Foundations.
+Seis de las 59 entradas tienen ahora licencia revisada, alcance y secciones explícitas, fecha, nota de evidencia original y SHA-256 de esa nota. Cuatro corresponden a revisiones de secciones seleccionadas, una combina la revisión previa registrada de secciones con revalidación actual de metadatos/abstract, y una documenta el aviso y resumen de cambios de Release 5.2.0. Las otras 53 entradas siguen sin esa evidencia formal. El auditor cuenta seis fuentes externas verificadas para Foundations, pero no las trata como lectura integral.
 
 ## 4. Evidencia de laboratorio y revisión
 
 - Los laboratorios sintéticos y sus pruebas de CI verifican código/fixtures bajo el entorno de CI.
-- El manifiesto no enlaza evidencia estructurada de laboratorio aprobatoria para Foundations.
+- El manifiesto no enlaza evidencia estructurada de laboratorio aprobatoria para Foundations. El bloque de fuentes ya supera el mínimo de cinco registros, pero solo con alcance de secciones y notas de evidencia; no se interpreta como lectura integral.
 - No existe registro de revisión de calidad independiente enlazado al manifiesto.
 - No se ha administrado una evaluación supervisada con segundo evaluador.
 - No se ha ejecutado validación caliente en activos reales, OT, safety ni sistemas productivos.

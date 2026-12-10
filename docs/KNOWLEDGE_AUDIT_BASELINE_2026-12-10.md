@@ -27,11 +27,12 @@ El manifiesto mantiene 48/48 especialidades en `authored_foundation_unverified`.
 - Especialidades `expert_ready`: 0.
 - Estado editorial: 46 borradores estructurales; Foundations y AI Red Team sin secciones faltantes, pero pendientes de evidencia externa.
 - Especialidades con fuentes externas pendientes: 48.
-- Bloqueos de evidencia: fuentes 48, laboratorios 48, revisión independiente 48.
-- Registros de fuentes externas verificadas declaradas por el manifiesto: 0.
+- Bloqueos de evidencia: fuentes 47, laboratorios 48, revisión independiente 48.
+- Fuentes externas con secciones revisadas y evidencia hash: 6 en Foundations; 0 en AI Red Team y en las otras 46 áreas.
+- Los seis registros no son lecturas integrales: cuatro documentan secciones seleccionadas, uno combina revisión previa de secciones con revalidación de metadatos/abstract, y uno cubre el aviso y resumen de cambios de Release 5.2.0.
 - Rutas de evidencia de laboratorio enlazadas: 0.
 - Rutas de revisión de calidad enlazadas: 0.
-- Registro de fuentes: 226 IDs; 3 revisiones de metadatos; 52 páginas/documentos revisados; 63 referencias sin revisión de contenido.
+- Registro global de fuentes: 226 IDs; 3 revisiones de metadatos; 52 páginas/documentos revisados; 63 referencias sin revisión de contenido. El registro específico de Foundations tiene 59 entradas; seis ahora disponen de nota de revisión, alcance, licencia y hash.
 - Auditoría global: 48 áreas con referencias asociadas; 336 requisitos temáticos y 432 artefactos, ambos con 0 evaluados.
 
 Las métricas de referencias y archivos no equivalen a evaluación semántica ni a dominio experto.
