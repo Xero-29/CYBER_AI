@@ -87,8 +87,7 @@ Un diagrama útil no es solo un dibujo de cajas: representa límites de confianz
 
 - **NIST CSRC Glossary:** reúne definiciones de distintas publicaciones. El propio glosario indica que cada término debe leerse en el contexto de su fuente y que la agregación no convierte todas las definiciones en una definición universal.
 - **NIST Privacy Framework 1.1 (2026-12-08):** marco voluntario final para gestionar riesgo de privacidad, actualizado para alinearse con CSF 2.0 y responder a riesgos actuales. No es ley ni certificación. PF 1.0 (2020) es antecedente, no la versión vigente.
-- **NISTIR 8062 (2017):** informe técnico de ingeniería de privacidad; sus objetivos predictability, manageability y disassociability siguen siendo útiles como conceptos, pero no deben atribuirse como si fueran la estructura de PF 1.1.
-- **NISTIR 8062 (2017):** introduce ingeniería de privacidad y modelo de riesgo de privacidad; útil para distinguir riesgo para individuos del riesgo organizacional.
+- **NISTIR 8062 (2017):** informe técnico de ingeniería de privacidad que propone un modelo para analizar riesgos del procesamiento sobre individuos y objetivos de diseño como predictability, manageability y disassociability. Es una fuente técnica distinta; esos objetivos no deben atribuirse como estructura de Privacy Framework 1.1 ni confundirse con sus funciones.
 - **NIST SP 800-160 Vol. 1 Rev. 1:** integra trustworthiness y seguridad en ingeniería de sistemas a lo largo del ciclo de vida; su glosario aporta definiciones de security, safety y adequate security.
 - **IEC 60300-1:2024:** guía de gestión de dependability durante el ciclo de vida; trata dependability como paraguas de atributos de funcionamiento requerido.
 - **ISO/IEC 25010:2023:** modelo de calidad de producto ICT/software; no es sustituto de una metodología completa de dependability de un sistema sociotécnico.
