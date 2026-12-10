@@ -42,26 +42,27 @@ Estas propiedades se solapan, pero responden a preguntas distintas:
 Una propiedad debe expresarse respecto de un sistema (S), contexto (C), horizonte (T), población (P), función (F) y criterio (K). Sin estas variables, expresiones como “es seguro”, “es confiable” o “tiene alta disponibilidad” son incompletas.
 
 ### Confiabilidad
-Para un sistema reparable/no reparable, bajo supuestos apropiados, la confiabilidad de misión puede expresarse como:
-[
-R(t)=P(	ext{función especificada sin fallo durante }[0,t]mid C)
-]
-No asumir tasa de fallo constante ni distribución exponencial sin evidencia. Si se usa \(R(t)=e^{-\lambda t}\), declarar el supuesto de tasa de fallo constante y condiciones estacionarias.
+Para un sistema cuya función debe cumplirse sin fallo durante una misión de duración t, la confiabilidad condicional puede expresarse como:
+
+`R(t) = Pr{no ocurre fallo de la función especificada durante [0,t] | C}`
+
+Si se adopta un modelo exponencial con tasa de fallo constante λ, entonces `R(t) = exp(-λt)`. No asumir tasa constante, independencia ni distribución exponencial sin evidencia o justificación del modelo. En sistemas reparables, separar confiabilidad de misión de disponibilidad a largo plazo.
 
 ### Disponibilidad
-La disponibilidad estacionaria simplificada de un componente reparable puede aproximarse por:
-[
-A=rac{MTBF}{MTBF+MTTR}
-]
-Solo es una aproximación bajo definiciones y condiciones consistentes. No incluye automáticamente mantenimiento programado, dependencias, degradación parcial, fallos de causa común ni distribución de tiempos. La disponibilidad de un servicio compuesto depende de su topología y de la correlación entre fallos; no multiplicar disponibilidades de componentes si no se justifica independencia.
+Para un componente reparable en régimen estacionario, una aproximación es:
+
+`A∞ = MUT / (MUT + MDT)`
+
+donde MUT es el tiempo medio operativo entre fallos y MDT el tiempo medio total fuera de servicio, incluidos los tiempos pertinentes de detección, reparación y restauración según la definición adoptada. No mezclar definiciones de MTBF/MTTR entre fuentes. La fórmula no incluye automáticamente mantenimiento programado, dependencias, degradación parcial, fallos de causa común ni distribución de tiempos.
+
+Para componentes en serie, cuando todos son necesarios y sus estados son independientes, `A_series = ∏ Ai`. Para redundancia en paralelo, cuando basta un componente, los fallos son independientes y la conmutación es perfecta, `A_parallel = 1 - ∏(1 - Ai)`. Estas expresiones dejan de ser defendibles si existen dependencias compartidas, cobertura imperfecta, estados degradados o causas comunes; en esos casos se requiere un modelo de sistema más rico.
 
 ### Riesgo
-No reducir riesgo a un producto universal de escalas. Para escenarios discretos, mutuamente excluyentes y exhaustivos dentro del alcance, y probabilidades defendibles:
-[
-E[L\mid C,T]=\sum_i P(S_i\mid C,T)L_i
-]
-La pérdida esperada no representa por sí sola impactos extremos, distribución, incertidumbre epistémica ni consecuencias no monetizables.
+No reducir riesgo a un producto universal de escalas. Para escenarios discretos, mutuamente excluyentes y exhaustivos dentro del alcance, y probabilidades condicionadas defendibles:
 
+`E[L | C,T] = Σi Pr(Si | C,T) · Li`
+
+La pérdida esperada no representa por sí sola impactos extremos, distribución, incertidumbre epistémica ni consecuencias no monetizables. Si las pérdidas son multidimensionales, no agregarlas en una cifra única sin declarar método, pesos, derechos y supuestos.
 ### Safety
 El análisis puede usar hazard, exposición, severidad, controlabilidad y barreras según el método sectorial. No importar una fórmula de riesgo cibernético a safety sin justificar el modelo, los supuestos y la autoridad competente.
 
@@ -386,8 +387,8 @@ La revisión también refuerza que algunas técnicas pueden contribuir a la resi
 
 1. **Safety no equivale a functional safety.** En esta unidad, safety se usa para el dominio general de peligros/daños; functional safety se presenta como una parte específica de safety relacionada con sistemas E/E/PE y sus funciones de seguridad. La ciberseguridad puede contribuir a safety, pero no la sustituye.
 2. **Confiabilidad, disponibilidad y dependability no son sinónimos.** Reliability trata la continuidad del cumplimiento de una función bajo condiciones y horizonte definidos. Availability trata la disponibilidad/utilizabilidad en un instante o intervalo. Dependability es un término paraguas cuyo alcance depende de la fuente; no debe usarse como traducción intercambiable de reliability.
-3. **Modelos cuantitativos condicionados.** La función exponencial (R(t)=e^{-\lambda t}) solo se utiliza bajo hipótesis de tasa de fallo constante y modelo exponencial. La disponibilidad simplificada usa tiempos medios de operación y reparación con definiciones consistentes; no debe aplicarse a topologías complejas sin modelar dependencias, cobertura de conmutación, mantenimiento y fallos comunes.
-4. **Pérdida esperada.** La suma \(E[L\mid C,T]=\sum_i P(S_i\mid C,T)L_i\) solo es válida para escenarios (S_i) mutuamente excluyentes y exhaustivos en el espacio de análisis, con pérdidas comparables y probabilidades condicionadas defendibles. No representa por sí sola colas, distribución de pérdidas, incertidumbre epistémica, derechos o impactos no monetizables.
+3. **Modelos cuantitativos condicionados.** La función exponencial `R(t) = exp(-λt)` solo se utiliza bajo hipótesis de tasa de fallo constante y modelo exponencial. La disponibilidad simplificada usa tiempos medios de operación y reparación con definiciones consistentes; no debe aplicarse a topologías complejas sin modelar dependencias, cobertura de conmutación, mantenimiento y fallos comunes.
+4. **Pérdida esperada.** La suma `E[L | C,T] = Σi Pr(Si | C,T) · Li` solo es válida para escenarios (S_i) mutuamente excluyentes y exhaustivos en el espacio de análisis, con pérdidas comparables y probabilidades condicionadas defendibles. No representa por sí sola colas, distribución de pérdidas, incertidumbre epistémica, derechos o impactos no monetizables.
 5. **Actualización de privacidad.** PF 1.1 final se publicó el 2026-12-08. PF 1.0 se conserva como antecedente; NISTIR 8062 se mantiene como fuente técnica independiente para objetivos de ingeniería de privacidad. No se atribuye la taxonomía de NISTIR 8062 a PF 1.1.
 6. **Pruebas del modelo.** Se incorpora LAB-FND-08A para probar aritmética de confiabilidad/disponibilidad bajo supuestos explícitos. El laboratorio no demuestra que los supuestos se cumplan en un sistema real ni valida safety, confiabilidad empírica o resiliencia operacional.
 
