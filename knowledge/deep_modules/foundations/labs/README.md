@@ -21,7 +21,7 @@ Semilla fija: `20261119`. El runner imprime JSON. Los resultados de referencia e
 | LAB-FND-05A | HMAC-SHA-256, integridad/autenticidad y alteración | Cifrado, AES, KMS o validación FIPS |
 | LAB-FND-06A | Ordenamiento/deduplicación más cadena HMAC encadenada con detección de alteración/reordenamiento | Ingesta SIEM, timestamps confiables, atribución o no repudio |
 | LAB-FND-07A | Evidencia caducada/contradictoria no cierra controles | Auditoría organizacional real |
-| LAB-FND-08A | Cálculos de confiabilidad exponencial y disponibilidad en serie/paralelo bajo supuestos explícitos; valida entradas y resultados de referencia | Datos empíricos, fallos de causa común, switching imperfecto, degradación, política de mantenimiento o safety real |
+| LAB-FND-08A | Confiabilidad exponencial; disponibilidad en serie/paralelo; redundancia con evento de causa común; standby con cobertura de conmutación imperfecta; sensibilidad determinista | Parámetros empíricos, mantenimiento/reparación, degradación parcial, dependencias temporales, incertidumbre estadística o safety real |
 
 Un test que pasa demuestra solo el comportamiento del harness bajo sus supuestos. No extrapolar resultados sintéticos a producción.
 
@@ -41,7 +41,7 @@ El laboratorio incorpora tres funciones puras:
 - Disponibilidad en serie: producto de disponibilidades solo si todos los componentes son necesarios y los estados son independientes.
 - Disponibilidad en paralelo: (1-\prod_i(1-A_i)), solo si al menos un componente basta, los fallos son independientes y la conmutación es perfecta.
 
-Incluye validación de entradas no finitas, booleanas, fuera de rango o negativas. Las pruebas unitarias comprueban valores de referencia y entradas inválidas. No estima parámetros reales ni representa causa común, cobertura de conmutación imperfecta, mantenimiento, degradación parcial o incertidumbre de parámetros. Los resultados en `results.json` son esperados/reproducibles, no datos de campo.
+Incluye validación de entradas no finitas, booleanas, fuera de rango o negativas. Las pruebas unitarias comprueban valores de referencia y entradas inválidas. No estima parámetros reales ni representa causa común, cobertura de conmutación imperfecta, mantenimiento, degradación parcial o incertidumbre de parámetros. Los resultados en `results.json` son escenarios esperados/reproducibles, no datos de campo. Los modelos ampliados de causa común y standby se limitan a eventos Bernoulli estacionarios y parámetros ilustrativos.
 
 
 ### LAB-FND-09A — Guardas de estado y reentrada controlada
@@ -49,3 +49,17 @@ Incluye validación de entradas no finitas, booleanas, fuera de rango o negativa
 El laboratorio clasifica estados lógicos de referencia sin accionar equipos: NORMAL, DEGRADED_LOCAL, ENGINEERING_REVIEW_REQUIRED, RECOVERY_ISOLATED, CONTROLLED_REENTRY_PENDING y CONTROLLED_REENTRY. Comprueba que un modo local no validado no se asume permitido, que una discrepancia de sensores exige revisión y que recuperación no retorna a reentrada sin checks e autorización de proceso.
 
 No determina ni ordena el estado físico seguro. No contiene parámetros de proceso y no valida un sistema real. Es un modelo lógico didáctico, no software operacional.
+
+
+### LAB-FND-08A — Extensión de causa común y conmutación imperfecta
+
+Se añaden dos modelos analíticos condicionados, con probabilidades de componentes independientes solo cuando no ocurre el evento de causa común:
+
+- Paralelo con evento común que deshabilita todos los canales: `A_sys = (1 - Q_cc) × (1 - ∏(1 - A_i))`.
+- Standby bajo demanda con cobertura imperfecta: `A_sys = (1 - Q_cc) × [A_p + (1 - A_p) × A_s × C]`, donde `C` es la probabilidad de transferencia exitosa cuando se demanda.
+
+Las disponibilidades de componentes se interpretan condicionadas a la ausencia del evento común; no deben incorporar ya el mismo riesgo común, para evitar doble contabilización.
+
+Se prueban límites, entradas inválidas, monotonía ante el aumento de causa común y cobertura de conmutación, y reproducibilidad de la sensibilidad. Los resultados son escenarios sintéticos, no datos empíricos.
+
+Los modelos no incluyen procesos de reparación/mantenimiento, degradación parcial, detección imperfecta, carga compartida, dependencia temporal ni incertidumbre estadística de parámetros. Los valores de causa común y cobertura son supuestos ilustrativos, no estimaciones empíricas. No constituyen una safety case ni una estimación de disponibilidad real.

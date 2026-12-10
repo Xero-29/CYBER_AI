@@ -225,3 +225,17 @@ El código de laboratorio añadido expone funciones de referencia para confiabil
 | C-46 | Las transiciones a modo degradado y reentrada deben estar condicionadas por validación de modo, consistencia de estado, comprobaciones de recuperación y autoridad competente; una clasificación lógica no determina un estado físico seguro. | FND-01-01_END_TO_END_REFERENCE_CASE_APPENDIX_CYCLE9.md; LAB-FND-09A; NIST SP 800-160 Vol. 1 Rev. 1. | R-46: especificar guardas, autoridad y evidencia para cada transición, sin prescribir acciones físicas fuera de alcance. | T-46: probar estados normales, degradados, discrepancia de sensores, recuperación incompleta y reentrada sin autorización. | E-46: matriz de transiciones, resultados del runner, logs y revisión de límites. | proposed_not_executed |
 
 **Distinción:** las pruebas automatizadas de LAB-FND-09A verifican la función sintética, pero T-46 de competencia y la validación de un sistema real siguen pendientes.
+
+
+## 15. Evidencia de ingeniería automatizada — LAB-FND-08A, ciclo 10
+
+La suite de software incorpora comprobaciones sintéticas de:
+- disponibilidad paralela con evento de causa común;
+- standby bajo demanda con cobertura imperfecta de transferencia;
+- límites de probabilidad y rechazo de entradas inválidas;
+- monotonía de sensibilidad ante cambios de causa común y cobertura;
+- reproducibilidad determinista.
+
+Estas comprobaciones pertenecen al runner y a sus pruebas unitarias. **No equivalen a ejecutar las pruebas de competencia T-01 a T-46 sobre un candidato.** Los estados `proposed_not_executed` de la matriz de evaluación permanecen sin cambios hasta que se conserven respuestas originales, rúbricas y calificaciones. La extensión no demuestra datos de campo ni validación sectorial.
+
+Ver `FND_01_01_EXPERT_REASSESSMENT_CYCLE10_2026-12-10.md` y los resultados de referencia de `labs/results.json`.

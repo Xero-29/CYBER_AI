@@ -4,6 +4,8 @@ from knowledge.deep_modules.foundations.labs.runner import (
     lab04_identity, lab05_crypto_integrity, lab06_event_reconstruction,
     lab07_assurance, run_all, encode_hs256_jwt, validate_hs256_jwt,
     mission_reliability_exponential, availability_series, availability_parallel_independent,
+    availability_parallel_common_cause, availability_standby_with_common_cause,
+    lab08_extended_property_models,
     classify_reference_state, lab09_reference_state_guards,
 )
 
@@ -47,6 +49,49 @@ class FoundationsLabTests(unittest.TestCase):
                 with self.assertRaises(ValueError): availability_series(invalid)
         with self.assertRaises(ValueError): mission_reliability_exponential(-0.1, 10)
         with self.assertRaises(ValueError): mission_reliability_exponential(0.1, float('inf'))
+
+    def test_14_common_cause_reduces_parallel_availability(self):
+        baseline = availability_parallel_independent([0.99, 0.99])
+        self.assertAlmostEqual(baseline, 0.9999, places=10)
+        self.assertAlmostEqual(availability_parallel_common_cause([0.99, 0.99], 0.01), 0.989901, places=10)
+        self.assertLess(availability_parallel_common_cause([0.99, 0.99], 0.01), baseline)
+
+    def test_15_common_cause_boundaries_and_monotonicity(self):
+        self.assertAlmostEqual(availability_parallel_common_cause([0.99, 0.99], 0.0), availability_parallel_independent([0.99, 0.99]), places=12)
+        self.assertEqual(availability_parallel_common_cause([0.99, 0.99], 1.0), 0.0)
+        values = [availability_parallel_common_cause([0.99, 0.99], q) for q in (0.0, 0.001, 0.01, 0.1)]
+        self.assertEqual(values, sorted(values, reverse=True))
+
+    def test_16_standby_switch_coverage_and_common_cause(self):
+        self.assertAlmostEqual(availability_standby_with_common_cause(0.99, 0.99, 0.90, 0.01), 0.9889209, places=10)
+        no_switch = availability_standby_with_common_cause(0.99, 0.99, 0.0, 0.0)
+        perfect_switch = availability_standby_with_common_cause(0.99, 0.99, 1.0, 0.0)
+        self.assertAlmostEqual(no_switch, 0.99, places=12)
+        self.assertAlmostEqual(perfect_switch, 0.9999, places=12)
+        self.assertLess(no_switch, perfect_switch)
+
+    def test_17_extended_model_rejects_invalid_probabilities(self):
+        invalid = (True, -0.01, 1.01, float("nan"), float("inf"), "0.9", None)
+        for value in invalid:
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    availability_parallel_common_cause([0.99, 0.99], value)
+                with self.assertRaises(ValueError):
+                    availability_standby_with_common_cause(0.99, 0.99, value, 0.01)
+        with self.assertRaises(ValueError):
+            availability_standby_with_common_cause(True, 0.99, 0.9, 0.01)
+        with self.assertRaises(ValueError):
+            availability_standby_with_common_cause(0.99, float("nan"), 0.9, 0.01)
+
+    def test_18_sensitivity_outputs_are_monotonic_and_reproducible(self):
+        first = lab08_extended_property_models()
+        second = lab08_extended_property_models()
+        self.assertEqual(first, second)
+        common = [x["system_availability"] for x in first["common_cause_sensitivity"]]
+        coverage = [x["system_availability"] for x in first["switch_coverage_sensitivity"]]
+        self.assertEqual(common, sorted(common, reverse=True))
+        self.assertEqual(coverage, sorted(coverage))
+        self.assertIn("not empirically estimated", first["extended_limitations"])
 
     def test_11_fnd0101_reference_state_guards(self):
         self.assertTrue(lab09_reference_state_guards()["all_expected"])

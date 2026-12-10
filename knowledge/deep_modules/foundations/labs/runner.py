@@ -285,6 +285,82 @@ def availability_parallel_independent(component_availabilities: list[float]) -> 
     return 1.0 - math.prod(1.0 - value for value in values)
 
 
+def _validated_probability(value, label):
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        raise ValueError(f"{label} must be a finite number")
+    if not 0.0 <= value <= 1.0:
+        raise ValueError(f"{label} must be between 0 and 1")
+    return float(value)
+
+
+def availability_parallel_common_cause(
+    component_availabilities: list[float], common_cause_unavailability: float
+) -> float:
+    """Parallel availability with a shared event that disables every channel.
+
+    Component availabilities are conditional on absence of the common-cause event.
+    Individual component failures are independent conditional on that event.
+    """
+    values = _validated_probabilities(component_availabilities, "component_availabilities")
+    q_common = _validated_probability(common_cause_unavailability, "common_cause_unavailability")
+    independent_system_unavailability = math.prod(1.0 - value for value in values)
+    return (1.0 - q_common) * (1.0 - independent_system_unavailability)
+
+
+def availability_standby_with_common_cause(
+    primary_independent_availability: float,
+    standby_independent_availability: float,
+    switch_coverage: float,
+    common_cause_unavailability: float = 0.0,
+) -> float:
+    """Demand-based standby availability with imperfect switch coverage.
+
+    Component availabilities are conditional on no common-cause event. If the
+    primary is unavailable, the standby contributes only when it is available
+    and the switch succeeds. No repair or maintenance process is modeled.
+    """
+    primary = _validated_probability(primary_independent_availability, "primary_independent_availability")
+    standby = _validated_probability(standby_independent_availability, "standby_independent_availability")
+    coverage = _validated_probability(switch_coverage, "switch_coverage")
+    q_common = _validated_probability(common_cause_unavailability, "common_cause_unavailability")
+    conditional_availability = primary + (1.0 - primary) * standby * coverage
+    return (1.0 - q_common) * conditional_availability
+
+
+def lab08_extended_property_models():
+    parallel_common_cause = availability_parallel_common_cause([0.99, 0.99], 0.01)
+    standby_imperfect_switch = availability_standby_with_common_cause(0.99, 0.99, 0.90, 0.01)
+    common_cause_sensitivity = [
+        {"common_cause_unavailability": q_common,
+         "system_availability": round(availability_parallel_common_cause([0.99, 0.99], q_common), 8)}
+        for q_common in (0.0, 0.001, 0.01)
+    ]
+    switch_coverage_sensitivity = [
+        {"switch_coverage": coverage,
+         "system_availability": round(availability_standby_with_common_cause(0.99, 0.99, coverage, 0.01), 8)}
+        for coverage in (0.70, 0.90, 1.0)
+    ]
+    return {
+        "parallel_common_cause_availability": round(parallel_common_cause, 8),
+        "standby_imperfect_switch_availability": round(standby_imperfect_switch, 8),
+        "common_cause_sensitivity": common_cause_sensitivity,
+        "switch_coverage_sensitivity": switch_coverage_sensitivity,
+        "extended_assumptions": [
+            "common-cause event independently disables all modeled channels",
+            "component failures are independent conditional on no common-cause event",
+            "standby is demand-based; switch coverage is probability of successful transfer on demand",
+            "component availabilities are conditional on no common-cause event",
+            "no repair, maintenance, partial degradation, non-stationarity or parameter uncertainty"
+        ],
+        "extended_limitations": (
+            "Analytical scenario models only. Common-cause and switch-coverage parameters are "
+            "illustrative inputs, not empirically estimated. The model excludes repair/maintenance "
+            "dynamics, partial degradation, imperfect detection, load sharing, time-dependent "
+            "dependencies and parameter uncertainty. Do not use as a field estimate or safety case."
+        )
+    }
+
+
 def lab08_property_models():
     series = availability_series([0.99, 0.995, 0.999])
     parallel = availability_parallel_independent([0.99, 0.99])
@@ -293,6 +369,7 @@ def lab08_property_models():
         "series_availability": round(series, 8),
         "parallel_availability": round(parallel, 8),
         "mission_reliability": round(reliability, 8),
+        **lab08_extended_property_models(),
         "assumptions": [
             "series: all components required and independent",
             "parallel: at least one component sufficient, independent failures, perfect switching",
@@ -373,7 +450,13 @@ def run_all():
       "audit_chain_reordering_detected":labs["LAB-FND-06A"]["reordering_detected"],
       "assurance_stale_evidence_rejected":"C2" in labs["LAB-FND-07A"]["unsubstantiated_not_closed"],
       "property_models_validated":labs["LAB-FND-08A"]["series_availability"]==0.98406495 and labs["LAB-FND-08A"]["parallel_availability"]==0.9999 and labs["LAB-FND-08A"]["mission_reliability"]==0.90483742,
-      "reference_state_guards_valid":labs["LAB-FND-09A"]["all_expected"]}
+      "reference_state_guards_valid":labs["LAB-FND-09A"]["all_expected"],
+      "common_cause_model_validated":math.isclose(labs["LAB-FND-08A"]["parallel_common_cause_availability"], 0.989901, rel_tol=0.0, abs_tol=1e-12),
+      "imperfect_switch_model_validated":math.isclose(labs["LAB-FND-08A"]["standby_imperfect_switch_availability"], 0.9889209, rel_tol=0.0, abs_tol=1e-12),
+      "sensitivity_is_monotonic":(
+        labs["LAB-FND-08A"]["common_cause_sensitivity"][0]["system_availability"] > labs["LAB-FND-08A"]["common_cause_sensitivity"][1]["system_availability"] > labs["LAB-FND-08A"]["common_cause_sensitivity"][2]["system_availability"]
+        and labs["LAB-FND-08A"]["switch_coverage_sensitivity"][0]["system_availability"] < labs["LAB-FND-08A"]["switch_coverage_sensitivity"][1]["system_availability"] < labs["LAB-FND-08A"]["switch_coverage_sensitivity"][2]["system_availability"]
+      )}
     return {"schema_version":"1.0.0","seed":20261119,"synthetic_only":True,
             "checks":checks,"all_checks_passed":all(checks.values()),"labs":labs}
 

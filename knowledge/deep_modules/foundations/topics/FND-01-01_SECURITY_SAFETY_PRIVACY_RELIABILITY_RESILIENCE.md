@@ -439,6 +439,26 @@ La revisión también refuerza que algunas técnicas pueden contribuir a la resi
 
 Todo resultado debe registrar: variable de entrada, unidad, ventana, población, definición operacional, topología, distribución asumida, independencia/correlación, tratamiento de mantenimiento y degradación, datos faltantes, sensibilidad y decisión que se pretende apoyar. Si alguno de estos elementos no está disponible, el resultado debe etiquetarse como ilustrativo y no como estimación del sistema real.
 
+### Extensión cuantitativa: causa común y conmutación imperfecta
+
+El modelo de disponibilidad paralela independiente es insuficiente cuando los canales comparten energía, identidad, administración, configuración, proveedor, ambiente o una misma acción de mantenimiento. Para mostrar el efecto de una causa común se incorpora un evento Bernoulli común con indisponibilidad \(Q_{cc}\), que deshabilita todos los canales modelados. Condicionado a que ese evento no ocurra, se supone independencia entre fallos individuales:
+
+\[
+A_{sys}=(1-Q_{cc})\left(1-\prod_i(1-A_i)\right)
+\]
+
+Para un esquema standby bajo demanda, con disponibilidad primaria \(A_p\), disponibilidad del standby \(A_s\), cobertura de transferencia \(C\) y el mismo evento común:
+
+\[
+A_{sys}=(1-Q_{cc})\left[A_p+(1-A_p)A_sC\right]
+\]
+
+Las disponibilidades de componentes se interpretan condicionadas a la ausencia del evento común; no deben incorporar ya el mismo riesgo común. \(C\) representa la probabilidad de transferencia exitosa cuando se demanda, no la disponibilidad del mecanismo de conmutación en cualquier instante.
+
+El laboratorio LAB-FND-08A ejecuta ambos modelos, valida entradas y fronteras, comprueba monotonía y genera una sensibilidad determinista. En el ejemplo de dos canales con disponibilidad condicional 0,99 cada uno, un evento común con indisponibilidad 0,01 reduce la disponibilidad paralela de 0,9999 a 0,989901. En standby con los mismos valores, cobertura 0,90 y evento común 0,01, el resultado ilustrativo es 0,9889209.
+
+Estos resultados no son datos empíricos. El modelo no representa reparación/mantenimiento, degradación parcial, detección imperfecta, carga compartida, dependencias temporales ni incertidumbre estadística. La sensibilidad determinista no equivale a un intervalo de confianza. No utilizar estas fórmulas como estimación de un sistema real ni como evidencia de safety sin justificar estructura, datos, frontera y supuestos en el contexto aplicable.
+
 ### Investigación: requisitos mínimos para convertir la pregunta en estudio
 
 Antes de recolectar resultados, el estudio debe:
