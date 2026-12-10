@@ -17,13 +17,13 @@ Prerrequisitos: sistema, activo, stakeholder, misión, dato, amenaza, evento, co
 
 ## L1. Fundamentos teóricos
 
-**Seguridad** es una condición de protección de sistemas, información y misión frente a circunstancias o eventos adversos. No se reduce a impedir intrusiones: incluye prevención, detección, corrección y recuperación. En ciberseguridad, la protección suele analizarse mediante confidencialidad, integridad y disponibilidad (CIA), pero autenticidad, responsabilidad, trazabilidad, privacidad, confiabilidad y safety pueden ser propiedades críticas adicionales. El glosario de NIST advierte que cada definición debe interpretarse en el contexto de su documento fuente; no existe una definición aislada que sustituya el contexto sectorial.
+**Security (seguridad de sistemas/información)** puede definirse, en el marco de NIST SP 800-160 Vol. 1 Rev. 1, como libertad frente a condiciones que pueden causar pérdidas de activos con consecuencias inaceptables. El alcance debe identificar activos, consecuencias y contexto; la adversidad puede ser intencional o no intencional. No se reduce a impedir intrusiones: incluye restricciones de comportamiento, protección continua y capacidad de entregar la función requerida bajo adversidad. En ciberseguridad, la protección suele analizarse mediante confidencialidad, integridad y disponibilidad (CIA), pero autenticidad, responsabilidad, trazabilidad, privacidad, confiabilidad y safety pueden ser propiedades críticas adicionales. El glosario de NIST advierte que cada definición debe interpretarse en el contexto de su documento fuente; no existe una definición aislada que sustituya el contexto sectorial.
 
 **Safety (seguridad frente a peligros y daños inaceptables)** trata las condiciones en las que un sistema puede causar daño a personas, bienes o ambiente, incluidos accidentes, fallos, errores, interacciones y combinaciones de condiciones. No presupone adversario. Un atacante puede provocar un peligro, pero un sistema puede ser inseguro para safety sin que exista ataque: por ejemplo, un sensor defectuoso puede producir una orden física peligrosa. **Functional safety (seguridad funcional)** es una parte de la safety que depende de que los sistemas eléctricos/electrónicos/electrónicos programables relacionados con la seguridad respondan correctamente a sus entradas y fallos para alcanzar o mantener un estado seguro; no es sinónimo de toda la disciplina de safety ni de ciberseguridad.
 
 **Privacidad** trata el impacto del procesamiento de datos sobre individuos, su autonomía y sus expectativas legítimas. No es equivalente a secreto ni a confidencialidad. Un conjunto de datos puede estar cifrado y tener acceso restringido, pero su recolección, inferencia, retención o uso puede ser desproporcionado o inesperado. NIST Privacy Framework 1.1 (final, 2026-12-08) es la versión vigente consultada para gestión organizacional del riesgo de privacidad y mantiene alineación con CSF 2.0; PF 1.0 (2020) queda como antecedente histórico. NISTIR 8062 aporta un modelo técnico anterior de ingeniería de privacidad, incluidos los objetivos predictability, manageability y disassociability. No confundir esos objetivos de NISTIR 8062 con categorías o resultados actuales de PF 1.1. Ninguno sustituye obligaciones legales locales.
 
-**Confiabilidad (reliability)** describe la probabilidad o capacidad de que un elemento cumpla una función especificada durante un intervalo y bajo condiciones definidas. Requiere función, condiciones, población, horizonte y criterio de éxito. Un servicio puede ser confiable en su comportamiento funcional y aun así inseguro frente a un adversario.
+**Confiabilidad (reliability)** es la probabilidad de que un elemento cumpla la función requerida sin fallo durante un intervalo especificado y bajo condiciones definidas. Requiere función, condiciones, población/unidad de análisis, horizonte y criterio de fallo. No es una propiedad absoluta ni equivale a disponibilidad, mantenibilidad o dependability. Un servicio puede ser confiable en su comportamiento funcional y aun así inseguro frente a un adversario.
 
 **Disponibilidad (availability)** se refiere a que un servicio o recurso sea accesible y utilizable cuando lo necesita una entidad autorizada. Debe expresarse con ventana temporal, población, servicio, dependencias, nivel de servicio y degradación aceptable. Un porcentaje sin denominador ni ventana no tiene interpretación operativa suficiente.
 
@@ -150,6 +150,32 @@ Diseño conceptual:
 - Controles: carga, fallos inducidos, topología, versiones y perfiles de usuario.
 - Amenazas a validez: simulación simplificada, dependencia entre fallos, representatividad del workload, sesgo de escenario y generalización.
 - No presentar la hipótesis como resultado. La pregunta requiere protocolo y datos antes de cualquier conclusión empírica.
+
+### Protocolo falsable propuesto (no ejecutado)
+
+**Pregunta acotada:** en un servicio sintético con función local crítica, ¿una arquitectura con autorización local limitada y credenciales de corta duración preserva más tareas esenciales durante una partición del proveedor de identidad que una arquitectura central-only, sin elevar acciones no autorizadas ni ampliar innecesariamente los datos personales de telemetría?
+
+**Hipótesis:**
+- H0: la estrategia local limitada no mejora la proporción de tareas esenciales completadas durante fallos de identidad, o incrementa las acciones no autorizadas por encima del límite de aceptación definido por el propietario de la misión.
+- H1: la estrategia local limitada aumenta la proporción de tareas esenciales completadas durante fallos de identidad, manteniendo acciones no autorizadas dentro del límite y sin aumentar la exposición de datos personales frente al baseline.
+
+**Variables y operacionalización:**
+- Factor principal: modo de autorización (central-only; autorización local limitada, temporal y revocable).
+- Factores de estratificación: partición completa/parcial, token válido/expirado/revocado, desfase de reloj, carga, región disponible/no disponible.
+- Outcomes separados: proporción de tareas esenciales completadas; número y tasa de acciones no autorizadas; tiempo hasta degradación/recuperación; cantidad y clases de atributos personales registrados; proporción de eventos requeridos para reconstrucción.
+- Controles: misma versión de política, carga, dataset, semilla, reloj de referencia, topología y distribución de escenarios para los comparadores.
+- Unidad experimental: ejecución independiente de un escenario con estado inicial restablecido.
+
+**Diseño y análisis:**
+1. Congelar baseline, hipótesis, escenarios, reglas de exclusión y criterios de parada antes de ejecutar.
+2. Generar escenarios sintéticos con ground truth y partición de desarrollo/evaluación.
+3. Calcular tamaño de muestra mediante análisis de potencia o justificar un estudio exploratorio si no hay estimación previa del efecto; no inventar n.
+4. Ejecutar comparadores con semillas registradas y múltiples repeticiones; preservar datos brutos.
+5. Reportar estimaciones por escenario, intervalos de incertidumbre, falsos positivos/negativos y resultados negativos; no colapsar outcomes en un score único.
+6. Refutar H1 si no mejora el outcome primario o si se viola cualquier límite de seguridad, autorización o privacidad predefinido.
+7. No extrapolar a sistemas OT/medicina/transporte reales: el modelo sintético solo respalda el alcance simulado.
+
+**Estado:** pregunta e hipótesis propuestas; protocolo, datos, ejecución y análisis aún no realizados.
 
 ## L9. Laboratorios y datasets
 
