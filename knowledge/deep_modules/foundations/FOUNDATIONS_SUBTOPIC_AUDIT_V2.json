@@ -61,9 +61,9 @@
       "evidence": [
         "topics/FND-01-01_SECURITY_SAFETY_PRIVACY_RELIABILITY_RESILIENCE.md",
         "../../research/source_registry.json",
-        "topics/FND-01-01_COLD_ASSESSMENT_V1.md",
-        "topics/FND-01-01_ASSESSOR_GUIDE_V1.md",
-        "topics/FND-01-01_TECHNICAL_DEEPENING_CASEBOOK_V1.md",
+        "topics/FND-01-01_COLD_ASSESSMENT_V2.md",
+        "topics/FND-01-01_ASSESSOR_GUIDE_V2.md",
+        "FOUNDATIONS_DEEP_DEVELOPMENT_V1.md",
         "SOURCE_REVIEW_ADDENDUM_NIST_800_160_2026-11-19.md",
         "COLOMBIA_APPLICABILITY_FND_01_01_2026-11-19.md",
         "topics/FND-01-01_CAPABILITY_WORKED_SOLUTIONS_V1.md",
@@ -76,8 +76,8 @@
         "labs/runner.py",
         "labs/results.json",
         "../../../tests/test_foundations_labs.py",
-        "../../skills/candidates/skills/candidates/README.md",
-        "../../skills/candidates/skills/candidates/FND-01-01_INTEGRATED_PROPERTY_ANALYSIS.md",
+        "../../skills/candidates/README.md",
+        "../../skills/candidates/FND-01-01_INTEGRATED_PROPERTY_ANALYSIS.md",
         "FOUNDATIONS_FND01_TWELVE_LAYER_EXPANSION_2026-11-20.md"
       ],
       "nonconformities": [
@@ -146,8 +146,8 @@
         "labs/runner.py",
         "labs/results.json",
         "../../../tests/test_foundations_labs.py",
-        "../../skills/candidates/skills/candidates/README.md",
-        "../../skills/candidates/skills/candidates/FND-01-02_CIA_PROPERTY_ASSESSMENT.md",
+        "../../skills/candidates/README.md",
+        "../../skills/candidates/FND-01-02_CIA_PROPERTY_ASSESSMENT.md",
         "FOUNDATIONS_FND01_TWELVE_LAYER_EXPANSION_2026-11-20.md"
       ],
       "nonconformities": [

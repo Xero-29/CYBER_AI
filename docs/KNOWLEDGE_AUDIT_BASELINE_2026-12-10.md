@@ -40,11 +40,12 @@ Las métricas de referencias y archivos no equivalen a evaluación semántica ni
 El mapa tiene 102 subtemas, 1.224 comprobaciones de capa y 408 comprobaciones de capacidad:
 
 - 3 subtemas con desarrollo/evidencia asociados (FND-01.01 a FND-01.03); 99 no evaluados.
+- Se detectaron y corrigieron 7 referencias de evidencia obsoletas o con ruta duplicada; una prueba de regresión ahora exige que las 102 entradas de evidencia resuelvan a archivos regulares dentro del repositorio.
 - 36 comprobaciones de capa en progreso; 1.188 no evaluadas.
 - 12 comprobaciones de capacidad en progreso; 396 no evaluadas.
 - 102 subtemas en T0/O0; cero aprobados.
 
-El detalle y la ruta de trabajo están en [FOUNDATIONS — índice y estado](../knowledge/deep_modules/foundations/README.md).
+El detalle y la ruta de trabajo están en [FOUNDATIONS — índice y estado](../knowledge/deep_modules/foundations/README.md). La corrección de trazabilidad está en `FOUNDATIONS_SUBTOPIC_AUDIT_V2.json` y se valida con `tests/test_foundations_audit_evidence.py`.
 
 ## AI Red Team — prioridad 1 en paralelo
 
