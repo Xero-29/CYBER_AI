@@ -3,6 +3,7 @@ from knowledge.deep_modules.foundations.labs.runner import (
     lab01_authorization, lab02_asset_reconciliation, lab03_threat_model,
     lab04_identity, lab05_crypto_integrity, lab06_event_reconstruction,
     lab07_assurance, run_all, encode_hs256_jwt, validate_hs256_jwt,
+    mission_reliability_exponential, availability_series, availability_parallel_independent,
 )
 
 class FoundationsLabTests(unittest.TestCase):
@@ -36,6 +37,16 @@ class FoundationsLabTests(unittest.TestCase):
         r=lab07_assurance(); self.assertEqual(r["validly_closed"],["C1"])
         self.assertEqual(set(r["unsubstantiated_not_closed"]),{"C2","C3","C4"})
         self.assertEqual(r["false_closures_prevented"],3)
+    def test_10_fnd0101_quantitative_models_and_invalid_inputs(self):
+        self.assertAlmostEqual(mission_reliability_exponential(0.001, 100), 0.9048374180, places=9)
+        self.assertAlmostEqual(availability_series([0.99, 0.995, 0.999]), 0.98406495, places=9)
+        self.assertAlmostEqual(availability_parallel_independent([0.99, 0.99]), 0.9999, places=9)
+        for invalid in ([], [1.01], [-0.1], [float('nan')], [True]):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(ValueError): availability_series(invalid)
+        with self.assertRaises(ValueError): mission_reliability_exponential(-0.1, 10)
+        with self.assertRaises(ValueError): mission_reliability_exponential(0.1, float('inf'))
+
     def test_08_full_suite(self):
         r=run_all(); self.assertTrue(r["synthetic_only"]); self.assertTrue(r["all_checks_passed"])
     def test_09_jwt_rejects_duplicate_json_members(self):
