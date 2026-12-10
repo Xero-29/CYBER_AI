@@ -21,6 +21,7 @@ Semilla fija: `20261119`. El runner imprime JSON. Los resultados de referencia e
 | LAB-FND-05A | HMAC-SHA-256, integridad/autenticidad y alteración | Cifrado, AES, KMS o validación FIPS |
 | LAB-FND-06A | Ordenamiento/deduplicación más cadena HMAC encadenada con detección de alteración/reordenamiento | Ingesta SIEM, timestamps confiables, atribución o no repudio |
 | LAB-FND-07A | Evidencia caducada/contradictoria no cierra controles | Auditoría organizacional real |
+| LAB-FND-08A | Cálculos de confiabilidad exponencial y disponibilidad en serie/paralelo bajo supuestos explícitos; valida entradas y resultados de referencia | Datos empíricos, fallos de causa común, switching imperfecto, degradación, política de mantenimiento o safety real |
 
 Un test que pasa demuestra solo el comportamiento del harness bajo sus supuestos. No extrapolar resultados sintéticos a producción.
 
@@ -31,3 +32,13 @@ La suite de Foundations usa exclusivamente la biblioteca estándar de Python. El
 `LAB-FND-04A` implementa verificación JWS HS256 de referencia: firma antes de claims, algoritmo/tipo permitidos, issuer/audience, expiración, not-before, scope, revocación por jti y rechazo de miembros JSON duplicados. No debe usarse como biblioteca JWT de producción: no incluye JWKS, rotación, algoritmos asimétricos, discovery, gestión de claves, OAuth server ni OIDC completo.
 
 `LAB-FND-06A` implementa cadena de eventos HMAC con secuencia y MAC anterior. Detecta alteración y reordenamiento dentro de la cadena; no proporciona no repudio, protección si la clave se compromete, ni garantía de tiempo/ingesta.
+
+
+### LAB-FND-08A — Modelos cuantitativos de confiabilidad y disponibilidad
+
+El laboratorio incorpora tres funciones puras:
+- (R(t)=e^{-\lambda t}), bajo tasa de fallo constante y vida exponencial.
+- Disponibilidad en serie: producto de disponibilidades solo si todos los componentes son necesarios y los estados son independientes.
+- Disponibilidad en paralelo: (1-\prod_i(1-A_i)), solo si al menos un componente basta, los fallos son independientes y la conmutación es perfecta.
+
+Incluye validación de entradas no finitas, booleanas, fuera de rango o negativas. Las pruebas unitarias comprueban valores de referencia y entradas inválidas. No estima parámetros reales ni representa causa común, cobertura de conmutación imperfecta, mantenimiento, degradación parcial o incertidumbre de parámetros. Los resultados en `results.json` son esperados/reproducibles, no datos de campo.
