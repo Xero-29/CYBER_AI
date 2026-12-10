@@ -4,6 +4,8 @@
 **Estado:** propuesta de referencia en frío; no ejecutada, no validada por ingeniería de proceso ni por autoridad sectorial.  
 **Propósito:** conectar misión, pérdidas, hazards, amenazas, fallos, privacidad, requisitos, arquitectura, métricas, pruebas y assurance en una sola cadena trazable.
 
+**Anexo complementario:** [data map, FMEA conceptual, registro de riesgo y matriz de pruebas — ciclo 9](FND-01-01_END_TO_END_REFERENCE_CASE_APPENDIX_CYCLE9.md).
+
 ## 1. Contexto, misión y límites
 
 Una organización opera una instalación hipotética de tratamiento de agua. Un controlador local recibe señales de sensores y gestiona un proceso físico. Una pasarela permite supervisión remota y solicitudes de cambio autorizadas. La identidad central, DNS, administración del proveedor y almacenamiento de telemetría son dependencias externas al controlador local.
