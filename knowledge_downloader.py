@@ -186,7 +186,7 @@ def _request_public_resource(session, url):
         timeout=TIMEOUT,
         allow_redirects=False,
     )
-    if response.status_code in {301, 302, 303, 307, 308}:
+    if 300 <= response.status_code < 400:
         response.close()
         raise ValueError("Las redirecciones HTTP están deshabilitadas.")
     response.raise_for_status()

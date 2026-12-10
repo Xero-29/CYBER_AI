@@ -197,6 +197,24 @@ class KnowledgeDownloaderSecurityTests(unittest.TestCase):
 
     @patch.object(downloader.socket, "getaddrinfo")
     @patch.object(downloader.requests, "Session")
+    def test_not_modified_response_is_not_accepted_as_download(self, session_factory, resolver):
+        resolver.return_value = [(None, None, None, None, ("93.184.216.34", 443))]
+        session = MagicMock()
+        response = MagicMock()
+        response.status_code = 304
+        response.headers = {}
+        session.get.return_value = response
+        session_factory.return_value = session
+        with patch.dict(downloader.os.environ, {
+            "CYBER_AI_KNOWLEDGE_EGRESS_PROXY": "http://127.0.0.1:8080"
+        }):
+            with self.assertRaisesRegex(ValueError, "redirecciones HTTP"):
+                downloader.download(self.item(), {"resources": {}})
+        response.close.assert_called_once()
+        session.close.assert_called_once()
+
+    @patch.object(downloader.socket, "getaddrinfo")
+    @patch.object(downloader.requests, "Session")
     def test_same_host_redirect_is_rejected(self, session_factory, resolver):
         resolver.return_value = [(None, None, None, None, ("93.184.216.34", 443))]
         session = MagicMock()
