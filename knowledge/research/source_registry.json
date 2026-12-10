@@ -538,20 +538,24 @@
       "version": "Volume 1 Revision 1 Final",
       "published": "2022-11-16",
       "verification_status": "selected_sections_reviewed",
-      "verified_scope": "Inspección dirigida del PDF oficial completo (195 páginas) en secciones de ingeniería de seguridad como propiedad emergente, framework de contextos, assurance cases, confianza composicional, protección continua y evidencia; no lectura lineal integral.",
+      "verified_scope": "Inspección dirigida del PDF oficial completo (195 páginas), con revisión de secciones de seguridad como propiedad emergente, contextos de trustworthiness, assurance cases, confianza composicional, protección continua y glosario; además, revisión dirigida de procesos técnicos de Appendix H y de gestión de Appendix I. No lectura lineal integral.",
       "domains": [
         "foundations",
         "secure_arch",
         "governance"
       ],
-      "review_note": "Inspección dirigida por secciones del PDF oficial el 2026-11-19. No marcar full_text_reviewed: no se realizó lectura lineal de las 195 páginas ni revisión de todas las referencias. La página oficial CSRC de la publicación final también fue inspeccionada el 2026-11-19; se verificaron título, revisión, fecha final, DOI y enlace de descarga. Esto verifica metadatos de versión, no equivale a lectura integral del PDF.",
+      "review_note": "Inspección dirigida documentada en FND_01_01_NIST_800_160_PRIMARY_REVIEW_CYCLE2_2026-12-10.md y FND_01_01_NIST_800_160V1_LIFECYCLE_DECISION_ASSURANCE_REVIEW_CYCLE4_2026-12-10.md. Se verificaron además ficha oficial y metadatos el 2026-11-19. No marcar full_text_reviewed: no hubo lectura lineal de las 195 páginas ni revisión de todas las referencias. La extracción por secciones no equivale a revisión normativa integral ni a conformidad.",
       "sections_reviewed": [
-        "PDF oficial, páginas impresas 31–32: actividades de ingeniería de seguridad y seguridad como propiedad emergente (sección Systems Security Engineering Framework).",
+        "PDF oficial, páginas impresas 12–15: concepto de security y adequate security (Chapter 3, §§3.1–3.2).",
+        "PDF oficial, páginas impresas 31–32: actividades de ingeniería de seguridad y seguridad como propiedad emergente (Systems Security Engineering Framework).",
         "PDF oficial, páginas impresas 35–36: contexto de trustworthiness y assurance case (claims, argumentos, evidencia y supuestos).",
+        "PDF oficial, páginas impresas 52: glosario, definiciones de safety y security.",
         "PDF oficial, páginas impresas 87–88: rigor proporcional, confianza composicional y protección continua (Appendix E).",
-        "PDF oficial, páginas impresas 102–103: assurance, confianza y evidencia objetiva; requisitos verificables (Appendix F)."
+        "PDF oficial, páginas impresas 102–103: assurance, confianza y evidencia objetiva (Appendix F).",
+        "Appendix H: H.1 pp. 115–116; H.2 pp. 117–119; H.3 pp. 120–122; H.6 pp. 127–129; H.9 pp. 133–134; H.11 pp. 137–139; H.12 pp. 140–142; H.13 pp. 143–145.",
+        "Appendix I: I.3 pp. 153–154 e I.4 pp. 154–156."
       ],
-      "review_date": "2026-11-19",
+      "review_date": "2026-12-10",
       "official_metadata_reviewed_on": "2026-11-19",
       "official_publication_page": "https://csrc.nist.gov/pubs/sp/800/160/v1/r1/final",
       "publication_status": "final",
