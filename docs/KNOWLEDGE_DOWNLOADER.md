@@ -8,17 +8,32 @@ python knowledge_downloader.py --area <area_id>
 python knowledge_downloader.py --area <area_id> --retry-failed
 ```
 
-El modo `--dry-run` valida formato de URL, configuración, tamaño y destino sin resolver DNS, crear carpetas, descargar datos ni modificar el manifiesto. La descarga real requiere `verified_for_download=true` en el catálogo.
+La descarga permanece deshabilitada por defecto en el catálogo. El modo `--dry-run` no crea carpetas, no resuelve DNS, no descarga datos ni modifica el manifiesto. Solo los recursos con `verified_for_download=true` se consideran candidatos.
 
-## Controles
+## Requisitos obligatorios para habilitar un recurso
 
-- HTTPS, puerto 443, sin IP literal, sin credenciales embebidas.
-- Resolución DNS validada contra direcciones globales antes de cada petición.
-- Proxies heredados deshabilitados y redirecciones limitadas al mismo host.
-- Límites por archivo y globales, tipo de contenido, SHA-256 opcional y escritura temporal con reemplazo atómico.
-- Lock exclusivo del manifiesto para evitar que dos procesos sobrescriban estados concurrentes.
-- El manifiesto se actualiza después de cada recurso descargado o fallido.
+Cada recurso aprobado debe incluir:
+
+- `expected_sha256` obligatorio, de 64 caracteres hexadecimales.
+- `allowed_hosts` con el host exacto permitido para ese recurso.
+- `source_registry_id` que exista en `config/trusted_sources.json`, y cuyo dominio cubra el host.
+- `license_status="approved"`, descripción de licencia, editor/revisor, fecha ISO-8601 con zona horaria y evidencia de revisión.
+- `license_evidence_path` relativo al repositorio y `license_evidence_sha256` coincidente con un archivo regular, sin enlaces simbólicos ni duros.
+
+Una bandera `verified_for_download=true` sin todos estos elementos no habilita la descarga.
+
+## Controles de transporte e integridad
+
+- HTTPS público, puerto 443, sin IP literal ni credenciales embebidas.
+- Proxy de salida explícito mediante `CYBER_AI_KNOWLEDGE_EGRESS_PROXY`; se deshabilitan proxies heredados del entorno.
+- El proxy debe aplicar allowlist de destinos y pinning DNS; el cliente comprueba que las direcciones resueltas sean globales.
+- **Todas las redirecciones HTTP están deshabilitadas**, incluso las que conservan el host.
+- Límites por archivo y globales, tipo de contenido, SHA-256 obligatorio y escritura temporal con reemplazo atómico y sincronización del directorio.
+- Lock privado del manifiesto, con bloqueo interproceso y rechazo de enlaces simbólicos/duros.
+- Los manifiestos y evidencias se leen como archivos regulares y las URL firmadas se redactan antes de registrarse.
 
 ## Riesgo residual
 
-La comprobación DNS y la conexión HTTP son operaciones separadas; un atacante que controle DNS podría intentar un rebinding entre ambas (TOCTOU). No se debe declarar protección SSRF perfecta. Para uso institucional, ejecutar el downloader detrás de un proxy de salida con allowlist o usar transporte con pinning de IP que preserve SNI y validación TLS. Hasta entonces, solo habilitar fuentes revisadas y usar el downloader en un entorno de red controlado.
+La comprobación DNS del cliente y la conexión del proxy son operaciones separadas. El cliente no puede demostrar por sí solo que el proxy aplique pinning de IP, preserve SNI y valide correctamente el certificado TLS. Por ello, no se declara protección SSRF perfecta: el proxy y su configuración deben auditarse por separado.
+
+El catálogo actual no contiene recursos aprobados para descarga. La biblioteca debe permanecer sin ingestión automática hasta que cada fuente tenga hash esperado, host registrado y aprobación de licencia respaldada por evidencia.

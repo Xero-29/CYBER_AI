@@ -56,6 +56,26 @@ class KnowledgeDownloaderSecurityTests(unittest.TestCase):
                 expected_host="docs.example.org",
             )
 
+    def test_load_json_rejects_symlink_catalog(self):
+        target = Path(self.temp.name) / "source.json"
+        target.write_text('{"trusted":true}', encoding="utf-8")
+        os.chmod(target, 0o600)
+        link = Path(self.temp.name) / "linked.json"
+        link.symlink_to(target)
+        with self.assertRaises(ValueError):
+            downloader.load_json(link, {})
+
+    def test_manifest_lock_rejects_symlink(self):
+        manifest = Path(self.temp.name) / "manifest.json"
+        lock = manifest.with_suffix(manifest.suffix + ".lock")
+        target = Path(self.temp.name) / "unrelated.txt"
+        target.write_text("not a lock", encoding="utf-8")
+        os.chmod(target, 0o600)
+        lock.symlink_to(target)
+        with patch.object(downloader, "MANIFEST", manifest):
+            with self.assertRaises(RuntimeError):
+                downloader.main(["--dry-run"])
+
     def test_rejects_path_traversal(self):
         with self.assertRaises(ValueError):
             downloader._safe_destination(self.item(folder="../outside"))

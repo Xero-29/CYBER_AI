@@ -3,7 +3,7 @@
 
 La descarga está deshabilitada por defecto en el catálogo. Las fuentes
 habilitadas solo pueden usar HTTPS público, sin proxies implícitos del entorno
-ni redirecciones a otros hosts. Toda descarga real exige un gateway de salida
+ni redirecciones HTTP de ningún tipo. Toda descarga real exige un gateway de salida
 explícito que aplique allowlist, resolución DNS segura y bloqueo de redes privadas;
 el cliente valida DNS, pero no puede eliminar por sí solo la ventana TOCTOU.
 """
