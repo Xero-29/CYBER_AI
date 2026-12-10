@@ -79,6 +79,8 @@ class ToolExecutionProfileTests(unittest.TestCase):
             )
             allowlist_path = root / "allowlist.json"
             allowlist_path.write_text(json.dumps(allowlist), encoding="utf-8")
+            if os.name == "posix":
+                allowlist_path.chmod(0o600)
             spec = {
                 "id": "custom_python_check", "executable": sys.executable,
                 "argv": ["-c", "print('custom-ok')", "{target}"],

@@ -38,8 +38,47 @@ jobs:
           if [[ -d data && ! -L data ]]; then
             find data -type d -exec chmod 700 {} +
           fi
+      - name: Run targeted sandbox runner regressions
+        run: |
+          PYTHONPATH=tests python -m unittest test_sandbox_runner -v
+      - name: Run targeted allowlist environment regression
+        env:
+          CYBER_AI_TOOL_ALLOWLIST_REQUIRED: "1"
+        run: |
+          PYTHONPATH=tests python -m unittest \
+            test_tool_execution_pipeline.ToolExecutionPipelineTests.test_returns_structured_evidence_and_ledger_reference \
+            -v
       - name: Run complete local verification
+        env:
+          # CI validates code without executing host tools; allowlist enforcement
+          # remains mandatory by default in normal installations.
+          CYBER_AI_CI_COMPATIBILITY_MODE: "1"
         run: bash verify.sh
+      - name: Generate hash-bound AI Red Team V2 evidence
+        env:
+          CYBER_AI_GIT_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python3 knowledge/deep_modules/ai_red_team/lab_runner.py \
+            --evidence-output reports/ai_red_team/art-v2-evidence.json
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          path = Path("reports/ai_red_team/art-v2-evidence.json")
+          evidence = json.loads(path.read_text(encoding="utf-8"))
+          assert evidence["evidence_status"] == "commit_bound"
+          assert evidence["source"]["commit_sha"] == os.environ["CYBER_AI_GIT_COMMIT"]
+          assert evidence["summary"] == {
+              "total": 18, "passed": 18, "failed": 0, "all_passed": True
+          }
+          canonical = json.dumps(
+              evidence["results"], ensure_ascii=False, sort_keys=True,
+              separators=(",", ":")
+          ).encode("utf-8")
+          assert hashlib.sha256(canonical).hexdigest() == evidence["integrity"]["results_sha256"]
+          PY
       - name: Capture hashes for resolved dependency wheels
         run: |
           mkdir -p "$RUNNER_TEMP/cyber-ai-wheelhouse"
@@ -81,5 +120,6 @@ jobs:
             ${{ runner.temp }}/cyber-ai-sbom.cdx.json
             ${{ runner.temp }}/cyber-ai-sbom-provenance.json
             ${{ runner.temp }}/cyber-ai-dependency-artifacts.json
+            reports/ai_red_team/art-v2-evidence.json
           if-no-files-found: error
           retention-days: 90

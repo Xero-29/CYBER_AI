@@ -14,9 +14,7 @@ import re
 import shutil
 import stat
 import uuid
-import signal
 import subprocess
-import threading
 import tempfile
 import time
 from datetime import datetime, timezone
@@ -24,6 +22,9 @@ from pathlib import Path
 
 from tool_allowlist import verify_tool_allowed
 from tool_database_preflight import inspect_tool_database
+from binary_integrity import BinaryIntegrityError, hash_executable
+from process_isolation import ProcessIsolationError, run_bounded_process
+from secret_redaction import redact_sensitive_data, redact_text
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -35,6 +36,15 @@ TOOL_SPECS = {
     "semgrep": {"binary": "semgrep", "network": False, "timeout": 180, "version_args": ["--version"]},
     "bandit": {"binary": "bandit", "network": False, "timeout": 180, "version_args": ["--version"]},
     "ruff": {"binary": "ruff", "network": False, "timeout": 120, "version_args": ["--version"]},
+    "unittest": {
+        "binary": "python3",
+        "network": False,
+        "offline_only": True,
+        "requires_container_sandbox": True,
+        "timeout": 180,
+        "accepted_exit_codes": [0],
+        "version_args": ["--version"],
+    },
     "syft": {"binary": "syft", "network": False, "timeout": 180, "version_args": ["version"]},
     "trivy": {"binary": "trivy", "network": False, "timeout": 240, "version_args": ["--version"]},
     "pip_audit": {"binary": "pip-audit", "network": True, "timeout": 180},
@@ -69,7 +79,7 @@ def _confined_path(target, *, allow_external=False):
         resolved = candidate.resolve(strict=True)
         if not allow_external:
             resolved.relative_to(PROJECT_ROOT.resolve())
-    except (OSError, ValueError) as exc:
+    except (BinaryIntegrityError, OSError, ValueError) as exc:
         message = "La ruta debe existir y permanecer dentro del repositorio." if not allow_external else "La ruta externa debe existir y ser accesible."
         raise ToolExecutionError(message) from exc
     if not (resolved.is_file() or resolved.is_dir()):
@@ -138,6 +148,21 @@ def _build_command(tool_id, binary, target, config_path=None, plugin=None):
         return [binary, "-r", str(target), "-f", "json", "-q"]
     if tool_id == "ruff":
         return [binary, "check", "--no-cache", "--output-format=json", str(target)]
+    if tool_id == "unittest":
+        if not target.is_file() or target.suffix != ".py" or not target.name.startswith("test_"):
+            raise ToolExecutionError("unittest solo admite un archivo tests/test_*.py dentro del sandbox.")
+        return [
+            binary,
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            str(target.parent),
+            "-p",
+            target.name,
+            "-v",
+        ]
     if tool_id == "syft":
         return [binary, "scan", "dir:" + str(target), "-o", "json"]
     if tool_id == "trivy":
@@ -187,35 +212,48 @@ def _build_command(tool_id, binary, target, config_path=None, plugin=None):
 
 
 def _hash_binary(binary):
-    """Resuelve el ejecutable real y calcula su SHA-256 para trazabilidad."""
+    """Calcula un hash estable del ejecutable regular resuelto."""
     try:
-        resolved = Path(binary).resolve(strict=True)
-        if not resolved.is_file():
-            raise ToolExecutionError("El ejecutable resuelto no es un archivo regular.")
-        digest = hashlib.sha256()
-        with resolved.open("rb") as stream:
-            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-                digest.update(chunk)
-        return {"resolved_path": str(resolved), "sha256": digest.hexdigest()}
-    except OSError as exc:
-        raise ToolExecutionError("No se pudo verificar la identidad del ejecutable.") from exc
+        return hash_executable(binary)
+    except (OSError, ValueError) as exc:
+        raise ToolExecutionError(
+            "No se pudo verificar la identidad del ejecutable."
+        ) from exc
 
 
 def _probe_tool_version(binary, tool_id, env):
-    """Obtiene la versión instalada sin shell ni acceso de red intencional."""
+    """Obtiene una versión acotada sin shell ni egress intencional."""
     arguments = TOOL_SPECS[tool_id].get("version_args", ["--version"])
-    try:
-        result = subprocess.run(
-            [binary, *arguments], cwd=str(PROJECT_ROOT), env=env,
-            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT, text=True, timeout=5,
-            shell=False, check=False,
-        )
-    except (OSError, subprocess.TimeoutExpired):
+    if os.name == "posix":
+        try:
+            capture = run_bounded_process(
+                [binary, *arguments], cwd=str(PROJECT_ROOT), env=env,
+                timeout=5, max_output_bytes=4096,
+            )
+        except (ProcessIsolationError, OSError, ValueError):
+            return "unknown"
+        if (
+            capture["timed_out"] or capture["output_truncated"]
+            or capture["returncode"] != 0
+        ):
+            return "unknown"
+        output = redact_text(capture["stdout"] + "\\n" + capture["stderr"])
+    else:
+        try:
+            result = subprocess.run(
+                [binary, *arguments], cwd=str(PROJECT_ROOT), env=env,
+                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT, text=True, timeout=5,
+                shell=False, check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return "unknown"
+        if result.returncode != 0 or not result.stdout.strip():
+            return "unknown"
+        output = redact_text(result.stdout)
+    if not output.strip():
         return "unknown"
-    if result.returncode != 0 or not result.stdout.strip():
-        return "unknown"
-    return result.stdout.strip().splitlines()[0][:256]
+    return output.strip().splitlines()[0][:256]
 
 
 
@@ -316,6 +354,10 @@ def _run_scoped_nmap(target, spec, *, timeout=None):
     limit = spec["timeout"] if timeout is None else timeout
     if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 180:
         raise ToolExecutionError("El timeout Nmap debe estar entre 1 y 180 segundos.")
+    if os.name != "posix":
+        raise ToolExecutionError(
+            "Nmap requiere aislamiento de grupo POSIX; en esta plataforma la ejecución está bloqueada."
+        )
     binary = shutil.which(spec["binary"])
     if not binary:
         raise ToolExecutionError("Nmap no está instalado o no está en PATH.")
@@ -336,24 +378,24 @@ def _run_scoped_nmap(target, spec, *, timeout=None):
     started = time.monotonic()
     timestamp = datetime.now(timezone.utc).isoformat()
     try:
-        result = subprocess.run(
-            command, cwd=str(PROJECT_ROOT), env=env,
-            stdin=subprocess.DEVNULL, capture_output=True,
-            text=True, timeout=limit, shell=False, check=False,
+        capture = run_bounded_process(
+            command, cwd=str(PROJECT_ROOT), env=env, timeout=limit,
+            max_output_bytes=MAX_OUTPUT_BYTES,
         )
-        return_code = result.returncode
-        out_text = result.stdout[:MAX_OUTPUT_BYTES]
-        err_text = result.stderr[:MAX_OUTPUT_BYTES]
-        truncated = len(result.stdout) > MAX_OUTPUT_BYTES or len(result.stderr) > MAX_OUTPUT_BYTES
-        status = "completed"
-    except subprocess.TimeoutExpired as error:
-        return_code = None
-        out_text = str(error.stdout or "")[:MAX_OUTPUT_BYTES]
-        err_text = str(error.stderr or "")[:MAX_OUTPUT_BYTES]
-        truncated = False
-        status = "timeout"
-    except OSError as error:
-        raise ToolExecutionError("No se pudo iniciar Nmap.") from error
+    except ProcessIsolationError as error:
+        raise RuntimeError(
+            "Nmap no produjo evidencia íntegra bajo el aislamiento de procesos."
+        ) from error
+    return_code = None if capture["timed_out"] else capture["returncode"]
+    out_text = redact_text(capture["stdout"])
+    err_text = redact_text(capture["stderr"])
+    truncated = capture["output_truncated"]
+    output_complete = capture["output_capture_complete"]
+    status = (
+        "timeout" if capture["timed_out"]
+        else "output_incomplete" if truncated or not output_complete
+        else "completed"
+    )
     try:
         binary_after = _hash_binary(binary)["sha256"]
     except ToolExecutionError:
@@ -361,8 +403,8 @@ def _run_scoped_nmap(target, spec, *, timeout=None):
     binary_modified = binary_after != provenance["sha256"]
     if binary_modified:
         status = "integrity_error"
-    parsed = _parse_nmap_xml(out_text)
-    return {
+    parsed = _parse_nmap_xml(out_text) if not truncated and output_complete else None
+    evidence = {
         "schema_version": "1.0",
         "tool": "nmap",
         "tool_version": version,
@@ -385,31 +427,48 @@ def _run_scoped_nmap(target, spec, *, timeout=None):
         "status": status,
         "return_code": return_code,
         "tool_reported_success": (
-            status == "completed" and return_code in spec.get("accepted_exit_codes", [0])
+            status == "completed"
+            and return_code in spec.get("accepted_exit_codes", [0])
             and not binary_modified
         ),
         "findings_present": bool(parsed and any(
             port.get("state") == "open"
             for host in parsed["hosts"] for port in host["ports"]
-        )),
+        )) if parsed else None,
+        "output_capture_complete": output_complete,
         "output_truncated": truncated,
+        "output_limit_exceeded": truncated,
+        "output_limit_termination_failed": False,
+        "stdout_sha256": capture["stdout_sha256"],
+        "stderr_sha256": capture["stderr_sha256"],
+        "stdout_bytes": capture["stdout_bytes"],
+        "stderr_bytes": capture["stderr_bytes"],
+        "process_group_isolation_enforced": capture["process_group_isolation_enforced"],
+        "process_tree_isolation_enforced": capture["process_tree_isolation_enforced"],
         "stdout": out_text,
         "stderr": err_text,
-        "parsed_json": parsed,
-        "command": command[1:],
+        "parsed_json": redact_sensitive_data(parsed),
+        "command": redact_sensitive_data(command[1:]),
         "network_access": "authorized_active_network_scan",
         "network_isolation_enforced": False,
         "network_policy": "Alcance literal IP/CIDR validado contra CYBER_AI_NMAP_ALLOWED_CIDRS; el proceso host no tiene aislamiento de egress del SO.",
         "note": "Escaneo TCP connect limitado a 100 puertos frecuentes, sin NSE, DNS, detección OS ni técnicas de evasión. Solo ejecutar con autorización explícita del propietario del rango.",
     }
-
+    return redact_sensitive_data(evidence)
 
 
 def run_local_tool(tool_id, target, *, config_path=None, plugin=None, timeout=None, allow_external=False, allow_network=False):
     """Ejecuta un adaptador local; YARA/TShark se delegan al sandbox Docker."""
     if tool_id not in TOOL_SPECS:
         raise ToolExecutionError("Herramienta no registrada.")
+    if os.name != "posix":
+        raise ToolExecutionError(
+            "Ejecución bloqueada: se requieren grupos de procesos POSIX; "
+            "Windows necesita un backend Job Objects validado."
+        )
     spec = TOOL_SPECS[tool_id]
+    if spec.get("requires_container_sandbox") and os.environ.get("CYBER_AI_SANDBOX_EXECUTION") != "1":
+        raise ToolExecutionError("unittest solo puede ejecutarse dentro del sandbox Docker endurecido.")
     if spec.get("scoped_network"):
         if not allow_network:
             raise ToolExecutionError("Nmap requiere --authorized-network además de la allowlist CIDR.")
@@ -486,61 +545,31 @@ def run_local_tool(tool_id, target, *, config_path=None, plugin=None, timeout=No
     if tool_id == "zeek":
         zeek_workspace = tempfile.TemporaryDirectory(prefix="cyber-ai-zeek-")
         working_directory = Path(zeek_workspace.name)
-    captured = {"stdout": bytearray(), "stderr": bytearray()}
-    stream_truncated = {"value": False}
-
-    def drain(stream, key):
-        cap = MAX_OUTPUT_BYTES // 2
-        while True:
-            chunk = stream.read(65536)
-            if not chunk:
-                break
-            remaining = cap - len(captured[key])
-            if remaining > 0:
-                captured[key].extend(chunk[:remaining])
-            if len(chunk) > remaining:
-                stream_truncated["value"] = True
-
     try:
-        process = subprocess.Popen(
-            command, cwd=str(working_directory), env=env,
-            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE, shell=False,
-            start_new_session=(os.name == "posix"),
+        output_capture = run_bounded_process(
+            command, cwd=str(working_directory), env=env, timeout=limit,
+            max_output_bytes=MAX_OUTPUT_BYTES,
         )
-        readers = [
-            threading.Thread(target=drain, args=(process.stdout, "stdout"), daemon=True),
-            threading.Thread(target=drain, args=(process.stderr, "stderr"), daemon=True),
-        ]
-        for reader in readers:
-            reader.start()
-        timed_out = False
-        try:
-            returncode = process.wait(timeout=limit)
-        except subprocess.TimeoutExpired:
-            timed_out = True
-            if os.name == "posix":
-                try:
-                    os.killpg(process.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-            else:
-                process.kill()
-            process.wait()
-            returncode = None
-        for reader in readers:
-            reader.join(timeout=5)
-        status = "timeout" if timed_out else "completed"
-    except OSError as exc:
+    except ProcessIsolationError as error:
         if zeek_workspace is not None:
             zeek_workspace.cleanup()
         if volatility_workspace is not None:
             volatility_workspace.cleanup()
-        raise ToolExecutionError("No se pudo iniciar el ejecutable.") from exc
+        raise ToolExecutionError(
+            "No se pudo capturar íntegramente la salida bajo aislamiento de procesos; "
+            "la evidencia no es confiable."
+        ) from error
+    returncode = None if output_capture["timed_out"] else output_capture["returncode"]
+    out_text = redact_text(output_capture["stdout"])
+    err_text = redact_text(output_capture["stderr"])
+    truncated = output_capture["output_truncated"]
+    output_capture_complete = output_capture["output_capture_complete"]
+    status = (
+        "timeout" if output_capture["timed_out"]
+        else "output_incomplete" if truncated or not output_capture_complete
+        else "completed"
+    )
 
-    out_text = captured["stdout"].decode("utf-8", errors="replace")
-    err_text = captured["stderr"].decode("utf-8", errors="replace")
-    truncated = stream_truncated["value"]
     try:
         parsed = json.loads(out_text) if out_text.strip() else None
     except json.JSONDecodeError:
@@ -600,14 +629,25 @@ def run_local_tool(tool_id, target, *, config_path=None, plugin=None, timeout=No
         "elapsed_seconds": round(time.monotonic() - started, 3),
         "status": status,
         "return_code": returncode,
+        "accepted_exit_codes": spec.get("accepted_exit_codes", [0]),
         "tool_reported_success": (
             returncode in spec.get("accepted_exit_codes", [0])
             and not binary_modified and not target_modified
+            and output_capture_complete and not truncated
         ),
         "findings_present": (
             bool(parsed) if isinstance(parsed, (list, dict)) else None
         ),
+        "output_capture_complete": output_capture_complete,
         "output_truncated": truncated,
+        "output_limit_exceeded": truncated,
+        "output_limit_termination_failed": False,
+        "stdout_sha256": output_capture.get("stdout_sha256"),
+        "stderr_sha256": output_capture.get("stderr_sha256"),
+        "stdout_bytes": output_capture.get("stdout_bytes", len(out_text.encode("utf-8"))),
+        "stderr_bytes": output_capture.get("stderr_bytes", len(err_text.encode("utf-8"))),
+        "process_group_isolation_enforced": output_capture.get("process_group_isolation_enforced", False),
+        "process_tree_isolation_enforced": output_capture.get("process_tree_isolation_enforced", False),
         "stdout": out_text,
         "stderr": err_text,
         "parsed_json": parsed,
@@ -626,7 +666,7 @@ def run_local_tool(tool_id, target, *, config_path=None, plugin=None, timeout=No
         "database_preflight": database_preflight,
         "note": "Salida de herramienta no confiable; requiere validación antes de generar hallazgos o Skills. La ejecución no sustituye aislamiento del sistema operativo.",
     }
-    return evidence
+    return redact_sensitive_data(evidence)
 
 
 def write_evidence(evidence, output_dir="reports/tool_evidence", *, allow_external=False):
@@ -672,7 +712,8 @@ def write_evidence(evidence, output_dir="reports/tool_evidence", *, allow_extern
                 os.fchmod(descriptor, 0o600)
             with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
                 descriptor = -1
-                stream.write(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n")
+                safe_evidence = redact_sensitive_data(evidence)
+                stream.write(json.dumps(safe_evidence, ensure_ascii=False, indent=2) + "\n")
                 stream.flush()
                 os.fsync(stream.fileno())
             # Publish only a fully written file; destination directory is private.

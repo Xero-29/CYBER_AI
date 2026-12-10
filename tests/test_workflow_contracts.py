@@ -137,6 +137,80 @@ class WorkflowContractTests(unittest.TestCase):
             self.assertEqual(workflow["steps"][0]["mode"], "technical")
             self.assertEqual(workflow["steps"][0]["num_predict"], 300)
 
+    def test_valid_verification_contract_is_normalized(self):
+        steps = validate_workflow_definition({
+            "steps": [{
+                "agent": "NEXO",
+                "objective": "Analizar",
+                "verification": {
+                    "test_path": "tests/test_sample.py",
+                    "hypothesis": "La corrección satisface el contrato.",
+                    "timeout": 45,
+                },
+            }]
+        })
+        self.assertEqual(
+            steps[0]["verification"],
+            {
+                "required": True,
+                "test_path": "tests/test_sample.py",
+                "hypothesis": "La corrección satisface el contrato.",
+                "timeout": 45,
+            },
+        )
+
+    def test_verification_contract_rejects_unsafe_paths(self):
+        for path in (
+            "/tmp/test_external.py",
+            "../tests/test_external.py",
+            "other/test_sample.py",
+            "tests/../outside/test_sample.py",
+            "tests\\\\test_sample.py",
+            "tests/sample.py",
+            "tests/test_sample.txt",
+        ):
+            with self.subTest(path=path):
+                with self.assertRaises(WorkflowContractError):
+                    validate_workflow_definition({
+                        "steps": [{
+                            "agent": "NEXO",
+                            "objective": "Analizar",
+                            "verification": {
+                                "test_path": path,
+                                "hypothesis": "Probar el contrato.",
+                            },
+                        }]
+                    })
+
+    def test_verification_contract_rejects_invalid_fields(self):
+        cases = (
+            {"required": "yes"},
+            {"test_path": "tests/test_sample.py", "hypothesis": "x", "timeout": 0},
+            {"test_path": "tests/test_sample.py", "hypothesis": "x", "timeout": 121},
+            {"test_path": "tests/test_sample.py", "hypothesis": ""},
+            {"test_path": "tests/test_sample.py", "hypothesis": "x", "extra": True},
+        )
+        for verification in cases:
+            with self.subTest(verification=verification):
+                with self.assertRaises(WorkflowContractError):
+                    validate_workflow_definition({
+                        "steps": [{
+                            "agent": "NEXO",
+                            "objective": "Analizar",
+                            "verification": verification,
+                        }]
+                    })
+
+    def test_optional_verification_does_not_require_test_path(self):
+        steps = validate_workflow_definition({
+            "steps": [{
+                "agent": "NEXO",
+                "objective": "Analizar",
+                "verification": {"required": False},
+            }]
+        })
+        self.assertEqual(steps[0]["verification"], {"required": False})
+
     def test_normalization_preserves_runtime_step_options(self):
         workflow = {
             "steps": [{

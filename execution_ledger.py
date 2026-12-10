@@ -3,9 +3,10 @@ import hashlib
 import json
 import math
 import os
-import re
 import sqlite3
+import stat
 import uuid
+from itertools import islice
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -13,23 +14,13 @@ PROJECT = Path(__file__).resolve().parent
 DEFAULT_DB = PROJECT / "data" / "execution_ledger.sqlite3"
 GENESIS = "0" * 64
 MAX_FIELD = 16384
-SECRET_KEY = re.compile(r"(?:api[_-]?key|authorization|password|secret|token|credential)", re.I)
-SECRET_ASSIGNMENT = re.compile(
-    r"""(?i)\b(api[_-]?key|access[_-]?token|refresh[_-]?token|password|passwd|secret|client[_-]?secret)\b\s*([:=])\s*("[^"]*"|'[^']*'|[^\s,;]+)"""
+MAX_SQLITE_INTEGER = (1 << 63) - 1
+MAX_NESTING_DEPTH = 64
+from secret_redaction import (
+    SECRET_FIELD,
+    redact_text as _redact_text,
+    _unique_mapping_key,
 )
-BEARER_TOKEN = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]+")
-PRIVATE_KEY = re.compile(
-    r"-----BEGIN [^-]*PRIVATE KEY-----.*?-----END [^-]*PRIVATE KEY-----", re.S
-)
-URL_CREDENTIALS = re.compile(r"(?i)(https?://)[^/@\s:]+:[^/@\s]+@")
-
-
-def _redact_text(value):
-    value = PRIVATE_KEY.sub("[REDACTED PRIVATE KEY]", str(value))
-    value = BEARER_TOKEN.sub("Bearer [REDACTED]", value)
-    value = SECRET_ASSIGNMENT.sub(r"\1\2[REDACTED]", value)
-    return URL_CREDENTIALS.sub(r"\1[REDACTED]@", value)
-
 
 
 class LedgerError(ValueError):
@@ -40,18 +31,29 @@ def _canonical(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
 
-def _clean(value, key=""):
-    if SECRET_KEY.search(key):
+def _clean(value, key="", _depth=0):
+    if SECRET_FIELD.search(key):
         return "[REDACTED]"
+    if _depth > MAX_NESTING_DEPTH:
+        return "[REDACTED: nesting limit]"
     if value is None or isinstance(value, (bool, int, float)):
         return value
+    if isinstance(value, bytes):
+        return _redact_text(value.decode("utf-8", errors="replace")[:MAX_FIELD])
     if isinstance(value, str):
         return _redact_text(value[:MAX_FIELD])
     if isinstance(value, list):
-        return [_clean(item) for item in value[:500]]
+        return [
+            _clean(item, _depth=_depth + 1) for item in value[:500]
+        ]
     if isinstance(value, dict):
-        return {str(k)[:128]: _clean(v, str(k)) for k, v in list(value.items())[:500]}
-    return str(value)[:MAX_FIELD]
+        cleaned = {}
+        for index, (key, item) in enumerate(islice(value.items(), 500)):
+            original_key = str(key)[:128]
+            safe_key = _unique_mapping_key(cleaned, _redact_text(original_key), index)
+            cleaned[safe_key] = _clean(item, str(key), _depth + 1)
+        return cleaned
+    return _redact_text(str(value)[:MAX_FIELD])
 
 
 def _digest(previous, payload):
@@ -63,13 +65,110 @@ class ExecutionLedger:
 
     def __init__(self, path=None, *, initialize=True):
         configured_path = path if path is not None else os.environ.get("CYBER_AI_LEDGER_PATH", DEFAULT_DB)
-        self.path = Path(configured_path)
+        try:
+            self.path = Path(os.path.abspath(os.fspath(configured_path)))
+        except (TypeError, ValueError, OSError) as error:
+            raise LedgerError("Ruta del ledger inválida.") from error
+        self._read_only = not initialize
+        self._secure_storage_path(create=initialize)
         if initialize:
-            self.path.parent.mkdir(parents=True, exist_ok=True)
             self.initialize()
 
+    def _secure_storage_path(self, *, create=True):
+        """Keep the database, WAL and SHM inside a private, non-symlink directory."""
+        for parent in reversed(self.path.parents):
+            try:
+                info = parent.lstat()
+            except FileNotFoundError:
+                continue
+            if stat.S_ISLNK(info.st_mode) or not stat.S_ISDIR(info.st_mode):
+                raise LedgerError("No se permiten rutas padre con symlinks o no-directorios.")
+
+        if create:
+            try:
+                self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            except OSError as error:
+                raise LedgerError("No se pudo crear el directorio privado del ledger.") from error
+        elif not self.path.parent.exists():
+            return
+
+        for parent in reversed(self.path.parents):
+            try:
+                info = parent.lstat()
+            except OSError as error:
+                raise LedgerError("No se pudo validar la ruta del ledger.") from error
+            if stat.S_ISLNK(info.st_mode) or not stat.S_ISDIR(info.st_mode):
+                raise LedgerError("No se permiten rutas padre con symlinks o no-directorios.")
+
+        if os.name != "nt":
+            parent_info = self.path.parent.stat()
+            if parent_info.st_uid != os.geteuid():
+                raise LedgerError(
+                    "El directorio del ledger debe pertenecer al usuario efectivo del proceso."
+                )
+            parent_mode = stat.S_IMODE(parent_info.st_mode)
+            if parent_mode & 0o077:
+                raise LedgerError(
+                    "El directorio del ledger debe ser privado (permisos 0700)."
+                )
+
+        if create:
+            flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY
+            flags |= getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
+            try:
+                descriptor = os.open(self.path, flags, 0o600)
+            except FileExistsError:
+                pass
+            except OSError as error:
+                raise LedgerError("No se pudo crear el archivo privado del ledger.") from error
+            else:
+                os.close(descriptor)
+        elif not self.path.exists():
+            return
+
+        for candidate in (
+            self.path,
+            Path(f"{self.path}-wal"),
+            Path(f"{self.path}-shm"),
+        ):
+            try:
+                info = candidate.lstat()
+            except FileNotFoundError:
+                continue
+            except OSError as error:
+                raise LedgerError("No se pudo validar un archivo del ledger.") from error
+            if stat.S_ISLNK(info.st_mode) or not stat.S_ISREG(info.st_mode):
+                raise LedgerError(
+                    "El ledger y sus archivos auxiliares deben ser archivos regulares, no symlinks."
+                )
+            if os.name != "nt":
+                if info.st_uid != os.geteuid():
+                    raise LedgerError(
+                        "El ledger y sus archivos auxiliares deben pertenecer al usuario efectivo."
+                    )
+                if info.st_nlink != 1:
+                    raise LedgerError(
+                        "El ledger y sus archivos auxiliares no pueden tener enlaces duros."
+                    )
+            if os.name != "nt" and stat.S_IMODE(info.st_mode) & 0o077:
+                try:
+                    os.chmod(candidate, 0o600, follow_symlinks=False)
+                except (OSError, NotImplementedError) as error:
+                    raise LedgerError(
+                        "No se pudieron restringir los permisos del ledger."
+                    ) from error
+
     def connect(self, *, configure_wal=False):
-        db = sqlite3.connect(str(self.path), timeout=30, isolation_level=None)
+        self._secure_storage_path(create=not self._read_only)
+        if self._read_only:
+            if configure_wal or not self.path.is_file():
+                raise LedgerError("El ledger de solo lectura no existe o requiere escritura.")
+            db = sqlite3.connect(
+                self.path.as_uri() + "?mode=ro",
+                uri=True, timeout=30, isolation_level=None,
+            )
+        else:
+            db = sqlite3.connect(str(self.path), timeout=30, isolation_level=None)
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA busy_timeout=30000")
         # WAL mode is persistent for the database. Configure it during
@@ -77,7 +176,13 @@ class ExecutionLedger:
         # reader/writer connection can contend with concurrent transactions.
         if configure_wal:
             db.execute("PRAGMA journal_mode=WAL")
-        db.execute("PRAGMA synchronous=FULL")
+        if self._read_only:
+            db.execute("PRAGMA query_only=ON")
+        else:
+            db.execute("PRAGMA synchronous=FULL")
+            db.execute("PRAGMA secure_delete=ON")
+        db.execute("PRAGMA trusted_schema=OFF")
+        db.execute("PRAGMA foreign_keys=ON")
         return db
 
     def initialize(self):
@@ -153,13 +258,18 @@ class ExecutionLedger:
                 raise LedgerError(f"{name} es obligatorio.")
         if status not in {"started", "completed", "failed", "timeout", "denied", "cancelled", "interrupted"}:
             raise LedgerError("Estado de ejecución no permitido.")
-        if isinstance(duration_ms, bool) or not isinstance(duration_ms, int) or duration_ms < 0:
-            raise LedgerError("duration_ms debe ser un entero no negativo.")
-        if cost_microunits is not None and (
-            isinstance(cost_microunits, bool) or not isinstance(cost_microunits, int)
-            or cost_microunits < 0
+        if (
+            isinstance(duration_ms, bool)
+            or not isinstance(duration_ms, int)
+            or not 0 <= duration_ms <= MAX_SQLITE_INTEGER
         ):
-            raise LedgerError("cost_microunits debe ser un entero no negativo.")
+            raise LedgerError("duration_ms debe ser un entero entre 0 y 2^63-1.")
+        if cost_microunits is not None and (
+            isinstance(cost_microunits, bool)
+            or not isinstance(cost_microunits, int)
+            or not 0 <= cost_microunits <= MAX_SQLITE_INTEGER
+        ):
+            raise LedgerError("cost_microunits debe ser un entero entre 0 y 2^63-1.")
         evidence_hash = hashlib.sha256(_canonical(_clean(evidence)).encode()).hexdigest()
         validators = _clean(validator_results or [])
         safe_metadata = _clean(metadata or {})
@@ -208,11 +318,19 @@ class ExecutionLedger:
 
     def reconcile_interrupted(self, *, namespace=None, stale_after_seconds=300):
         """Atomically close stale orphaned starts; call only after stopping workers."""
-        if (isinstance(stale_after_seconds, bool)
-                or not isinstance(stale_after_seconds, (int, float))
-                or not math.isfinite(stale_after_seconds) or stale_after_seconds < 0):
+        if isinstance(stale_after_seconds, bool) or not isinstance(
+            stale_after_seconds, (int, float)
+        ):
             raise LedgerError("stale_after_seconds debe ser finito y no negativo.")
-        cutoff = datetime.now(timezone.utc).timestamp() - stale_after_seconds
+        try:
+            stale_seconds = float(stale_after_seconds)
+        except (OverflowError, ValueError) as error:
+            raise LedgerError(
+                "stale_after_seconds debe ser finito y no negativo."
+            ) from error
+        if not math.isfinite(stale_seconds) or stale_seconds < 0:
+            raise LedgerError("stale_after_seconds debe ser finito y no negativo.")
+        cutoff = datetime.now(timezone.utc).timestamp() - stale_seconds
         db = self.connect()
         reconciled = []
         try:

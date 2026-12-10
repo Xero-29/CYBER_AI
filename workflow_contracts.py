@@ -6,6 +6,7 @@ both the real orchestrator and deterministic simulator enforce the same schema.
 from __future__ import annotations
 
 import math
+from pathlib import Path
 from typing import Any
 
 
@@ -18,6 +19,57 @@ def _positive_integer(value: Any, field: str, *, minimum: int = 1, maximum: int 
         raise WorkflowContractError(f"{field} debe ser un entero mayor o igual a {minimum}.")
     if maximum is not None and value > maximum:
         raise WorkflowContractError(f"{field} no puede superar {maximum}.")
+
+
+def _validate_verification_contract(
+    verification: Any, step_index: int
+) -> dict[str, Any] | None:
+    """Valida pruebas declaradas y restringe sus objetivos al directorio tests/."""
+    if verification is None:
+        return None
+    if not isinstance(verification, dict):
+        raise WorkflowContractError(
+            f"El contrato de verificación del paso {step_index} debe ser un objeto."
+        )
+    allowed = {"required", "test_path", "hypothesis", "timeout"}
+    if set(verification) - allowed:
+        raise WorkflowContractError(
+            f"El contrato de verificación del paso {step_index} contiene campos desconocidos."
+        )
+    required = verification.get("required", True)
+    if not isinstance(required, bool):
+        raise WorkflowContractError(
+            f"Paso {step_index}: verification.required debe ser booleano."
+        )
+    if not required:
+        return {"required": False}
+    test_path = verification.get("test_path")
+    if (
+        not isinstance(test_path, str)
+        or not test_path
+        or test_path.startswith("/")
+        or "\\\\" in test_path
+        or ".." in Path(test_path).parts
+        or not test_path.startswith("tests/")
+        or not Path(test_path).name.startswith("test_")
+        or Path(test_path).suffix != ".py"
+    ):
+        raise WorkflowContractError(
+            f"Paso {step_index}: verification.test_path debe ser tests/test_*.py."
+        )
+    hypothesis = verification.get("hypothesis")
+    if not isinstance(hypothesis, str) or not hypothesis.strip() or len(hypothesis) > 2000:
+        raise WorkflowContractError(
+            f"Paso {step_index}: verification.hypothesis debe ser texto de hasta 2000 caracteres."
+        )
+    timeout = verification.get("timeout", 60)
+    _positive_integer(timeout, f"Paso {step_index}: verification.timeout", maximum=120)
+    return {
+        "required": True,
+        "test_path": test_path,
+        "hypothesis": hypothesis.strip(),
+        "timeout": timeout,
+    }
 
 
 def validate_workflow_definition(workflow: dict[str, Any]) -> list[dict[str, Any]]:
@@ -96,6 +148,9 @@ def validate_workflow_definition(workflow: dict[str, Any]) -> list[dict[str, Any
                     f"Paso {index}: {boolean_field} debe ser booleano."
                 )
 
+        verification = _validate_verification_contract(
+            step.get("verification"), index
+        )
         normalized_step = dict(step)
         normalized_step.update({
             "order": index,
@@ -105,6 +160,8 @@ def validate_workflow_definition(workflow: dict[str, Any]) -> list[dict[str, Any
             "required_output_prefix": prefix,
             "required_output_sections": list(sections),
         })
+        if verification is not None:
+            normalized_step["verification"] = verification
         normalized.append(normalized_step)
 
     return normalized

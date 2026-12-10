@@ -1,0 +1,300 @@
+{
+  "schema_version": "1.0.0",
+  "recovered_at": "2026-12-09",
+  "source_branch": "codex/progressive-debate-learning-2026-11-30",
+  "source_commit": "b88f8742670a45182ed738b759e54ed5f6befcea",
+  "target_branch": "codex/institutional-consolidation-2026-11-30",
+  "target_parent": "52a440a29e140b6b192b33db01f2263f92f97230",
+  "recovery_policy": "Selective file-level recovery by original Git blob SHA; no merge of historical branch. All recovered knowledge remains unapproved pending evidence and independent review.",
+  "source_registry": {
+    "previous_target_blob_sha": "af4d500657661d537f3679663bb5786a06fde3ff",
+    "selected_historical_blob_sha": "348a9657b48194d497cc54f398ab354bc47927e7",
+    "previous_records": 68,
+    "selected_records": 226,
+    "added_records": 158,
+    "identical_overlaps": 61,
+    "enriched_conflicts": 7,
+    "conflicts_file": "knowledge/research/source_registry_merge_conflicts_2026-12-09.json"
+  },
+  "files": [
+    {
+      "path": "knowledge/COLD_KNOWLEDGE_EXECUTION_PROTOCOL.md",
+      "source_blob_sha": "1012bbcc045592cc501b22cec79b0941e60f154b",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/EXPERT_RESEARCH_STANDARD.md",
+      "source_blob_sha": "33b34436aa1906f051f9a5430c624d1964e87d03",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/ai_red_team/AI_RED_TEAM_TEST_CATALOG_V1.md",
+      "source_blob_sha": "b71b1ad1866cac1b0d24774b4fb5539948d86d60",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/ai_red_team/AI_RED_TEAM_THEORETICAL_DEVELOPMENT_V1.md",
+      "source_blob_sha": "aa438d71e2c40fd4e85cbf2e591da46c427dc441",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/ai_red_team/DEEP_SECTIONS.md",
+      "source_blob_sha": "0c8d52ac13e0ecbe3c4d782f4946c0fa0d285b21",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/ai_red_team/LAB_EXECUTION_GUIDE_V1.md",
+      "source_blob_sha": "cb1db685de48c43f5f34869939ef597655592bf7",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/ai_red_team/RESEARCH_STUDY.md",
+      "source_blob_sha": "26bd8d01372c4f009bdccaa901fc51c0070107e5",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/ai_red_team/lab_runner.py",
+      "source_blob_sha": "504298c98c45dba60fb0a9c85f6c5a3284be9379",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/ai_red_team/model_probe.py",
+      "source_blob_sha": "3a9b4bc6e10cf41fae31a07a072c13e1dce99a8e",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/COLOMBIA_APPLICABILITY_FND_01_01_2026-11-19.md",
+      "source_blob_sha": "12d612638abb18e08dab07624464e94da1d51591",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/DEEP_SECTIONS.md",
+      "source_blob_sha": "a275263ec94616b58aa05ddc4662b991eccfd498",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/FND_01_01_PRIMARY_SOURCE_SYNTHESIS_2026-11-19.md",
+      "source_blob_sha": "539e9e5e30178c6e1237b55845e6a00a63153f66",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/FND_01_01_SAFETY_SECURITY_PRIVACY_RESILIENCE_CROSSWALK_2026-11-20.md",
+      "source_blob_sha": "9cc0e300fc4b154f73444aff6bfd17c69392928f",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/FND_01_02_COLD_ASSESSMENT_V1.md",
+      "source_blob_sha": "13b9c6b5970afb88c4d254a26c8bcf97704bb534",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/FND_01_02_PRIMARY_SOURCE_SYNTHESIS_2026-11-20.md",
+      "source_blob_sha": "2b768d46abfbfb563303958e2953ff32b61ee45c",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/FOUNDATIONS_AUDIT_VERDICT_2026-11-19.md",
+      "source_blob_sha": "f0df7da604edd2a58b7919879a2ebfaa22a800ca",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/FOUNDATIONS_COMPETENCY_ASSESSMENT_V1.md",
+      "source_blob_sha": "27ea885c742d3d450e7df4dac6e31c49fa30f754",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/FOUNDATIONS_CURRICULUM_MAP_V2.md",
+      "source_blob_sha": "b3654aaee802867b5c46406092950d38f9cfc28f",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/FOUNDATIONS_DEEP_DEVELOPMENT_V1.md",
+      "source_blob_sha": "41c37d16799c1e815d411fbac20d83b626f25732",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/FOUNDATIONS_FND01_TWELVE_LAYER_EXPANSION_2026-11-20.md",
+      "source_blob_sha": "e618d817a55efc8ea50bb4415fed24b7a47782c7",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/FOUNDATIONS_LAYER_COVERAGE_MAP_2026-11-20.md",
+      "source_blob_sha": "ea07fb3948243138effdf1b8b28cf10562cfddfc",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/FOUNDATIONS_REMEDIATION_UPDATE_2026-11-20.md",
+      "source_blob_sha": "6a66235223080441729ac803f086e55c69c99917",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/FOUNDATIONS_RISK_ENGINEERING_V1.md",
+      "source_blob_sha": "394bf03cab9b3a052530656a99af0accfc590012",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/FOUNDATIONS_SUBTOPIC_AUDIT_V2.json",
+      "source_blob_sha": "24801d0c1946b285c408d39fa2811f8bc5fc021e",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/FOUNDATIONS_SUBTOPIC_AUDIT_V2.md",
+      "source_blob_sha": "bcc56588c35aba538e62d88967485070901b21ba",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/INDEPENDENT_RESEARCH_AND_GAP_ANALYSIS_2026-11-19.md",
+      "source_blob_sha": "fbb4daea65429dd2f42249c4e2c108a44981dc9e",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/NONCONFORMITY_REMEDIATION_2026-11-19.md",
+      "source_blob_sha": "7cc9decd9536c12122ce7bac603f2f6448c72ca9",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/RESEARCH_STUDY.md",
+      "source_blob_sha": "b0580dcb0c0bbd8602f9e41cb73a7014ae48a1b5",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/SOURCE_REVIEW_ADDENDUM_NIST_800_160_2026-11-19.md",
+      "source_blob_sha": "fad771bd1ab4a2fb728416690a3295a825feb169",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/SOURCE_REVIEW_AND_CLAIM_EVIDENCE_2026-11-19.md",
+      "source_blob_sha": "5da206c91a2921c1d4d5335bf15ee51f2622676a",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/SOURCE_UPDATE_ADDENDUM_2026-11-19.md",
+      "source_blob_sha": "b965202a71c7a6ba93e932c5b0f6ab11d4959672",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/labs/README.md",
+      "source_blob_sha": "9f33f9f3428df1e6ea99e2071e4b06c37cb62ad6",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/labs/__init__.py",
+      "source_blob_sha": "5db6ed85fef92004f526fa298faaa12b120e068c",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/labs/results.json",
+      "source_blob_sha": "5d23b150848f79b81379c9707d0117b1aede36fe",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/labs/risk_engineering.py",
+      "source_blob_sha": "b4d53de61ca98d1d2ff67b0a3b8718c33d4fc03b",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/labs/runner.py",
+      "source_blob_sha": "ee52687eb686711c80884b073d06e38e29fb4908",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/topics/FND-01-01_ASSESSOR_GUIDE_V2.md",
+      "source_blob_sha": "fc221009b7da6a6f81afec7163d6ef51375ad33d",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/topics/FND-01-01_CAPABILITY_WORKED_SOLUTIONS_V1.md",
+      "source_blob_sha": "2679f39b8ff35c17a5c9d5657f5e443b836c1bae",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/topics/FND-01-01_COLD_ASSESSMENT_V2.md",
+      "source_blob_sha": "ae87c3447f0077277b39813beedfbab41afdb360",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/topics/FND-01-01_INDEPENDENT_ASSESSOR_PROTOCOL_V1.md",
+      "source_blob_sha": "0d6fa800121372320201a7cc5ed194bcfab0656a",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/topics/FND-01-01_SECURITY_SAFETY_PRIVACY_RELIABILITY_RESILIENCE.md",
+      "source_blob_sha": "98f4f6f66ce7d0269982c211632988af5fbd95cb",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/topics/FND-01-02_SECURITY_PROPERTIES_CIA_EXTENDED.md",
+      "source_blob_sha": "1f84f31cc968f53f507228e27d1090ab6a58fd9e",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/topics/FND-01-03_ASSET_SUBJECT_OBJECT_RESOURCE_DATA_PROCESS_SERVICE_MISSION_STAKEHOLDER.md",
+      "source_blob_sha": "ffd551c856226afdf0a0b66b6d6da10a479bca5c",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/deep_modules/foundations/topics/FND-01-03_COLD_ASSESSMENT_V1.md",
+      "source_blob_sha": "cef943483911f17625f16af742dd0c4297cba20e",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/skills/candidates/FND-01-01_INTEGRATED_PROPERTY_ANALYSIS.md",
+      "source_blob_sha": "95645352754a6c50e1ad2d8c9188a6ce64e6826b",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/skills/candidates/FND-01-02_CIA_PROPERTY_ASSESSMENT.md",
+      "source_blob_sha": "a71249d02caec624976f20469bfe9ab01523ec11",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/skills/candidates/FND-01-03_ASSET_MISSION_INVENTORY.md",
+      "source_blob_sha": "f514ad2f228cff8405e21e840d1cdcc0787dd660",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "knowledge/skills/candidates/README.md",
+      "source_blob_sha": "5bc41367c89b60749014c630bc29b1ef0a20fb2e",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "tests/test_ai_red_team_lab.py",
+      "source_blob_sha": "5f880871cb63a209d46c8071f13d6cb828f9fc61",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "tests/test_ai_red_team_model_probe.py",
+      "source_blob_sha": "da63933104d0dd29ce0da49ac454259db1e17b00",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "tests/test_foundations_labs.py",
+      "source_blob_sha": "784a35d5635c44c723bc2777390e857440d0b689",
+      "status": "recovered_unapproved"
+    },
+    {
+      "path": "tests/test_foundations_risk_lab.py",
+      "source_blob_sha": "7c1e1c65e54624155e8aaeb8151d5888fc53fbdf",
+      "status": "recovered_unapproved"
+    }
+  ],
+  "recovery_commit": "07bf7cb5d28cec2e71c97e2e8c4ade51dbc8dce8",
+  "transformations": [
+    {
+      "path": "knowledge/deep_modules/foundations/labs/runner.py",
+      "note": "Reject NaN/Infinity in strict JSON and JWT encoding; normalize one-line statements."
+    },
+    {
+      "path": "tests/test_foundations_labs.py",
+      "note": "Add non-finite JSON regression and normalize one-line statements."
+    },
+    {
+      "path": "knowledge/deep_modules/ai_red_team/model_probe.py",
+      "note": "Remove unused urllib.parse.quote import."
+    },
+    {
+      "path": "knowledge/deep_modules/ai_red_team/AI_RED_TEAM_THEORETICAL_DEVELOPMENT_V1.md",
+      "note": "Repair link to a missing research path by pointing to existing literature review and research study."
+    }
+  ]
+}

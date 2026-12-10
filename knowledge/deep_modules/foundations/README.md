@@ -1,171 +1,61 @@
-# Módulo de profundización: Fundamentos
+# Foundations — índice de profundización y estado de aceptación
 
-> **Estado editorial:** borrador estructurado para desarrollo y revisión. No equivale a contenido experto validado ni a fuente externa verificada.
-> **Dominio:** `foundations` · **Currículo:** 2.0.0
+**ID:** `foundations` · **Currículo:** 2.0.0  
+**Estado institucional:** borrador no aprobado. **Madurez:** T0/O0.  
+**Corte de auditoría:** 2026-12-10 · **Estado:** revisión documental ampliada; evaluación y revisión independiente pendientes.
 
-## Propósito y límites
+## Alcance curricular
 
-Currículo técnico de Fundamentos; adaptar a arquitectura, criticidad, contexto y jurisdicción del entorno.
+El mapa vigente contiene nueve grupos y 102 subtemas:
 
-Este módulo amplía el currículo con una ruta de estudio y validación por tema. Toda actividad activa debe limitarse a activos propios o expresamente autorizados, con alcance, ventana, límites de impacto y criterio de parada documentados. Los laboratorios deben usar entornos aislados y datos sintéticos.
+| Grupo | Alcance | Subtemas |
+|---|---|---:|
+| FND-01 | Propiedades de seguridad, safety, privacidad, confiabilidad, disponibilidad y resiliencia | 10 |
+| FND-02 | Sistema de interés, contexto operacional, misión y fronteras | 10 |
+| FND-03 | Descomposición de sistemas y vistas de arquitectura | 10 |
+| FND-04 | Amenazas, actores, vulnerabilidades, exposición, impacto y riesgo | 12 |
+| FND-05 | Identidades humanas, máquinas, servicios, workloads, dispositivos y agentes | 12 |
+| FND-06 | Objetivos criptográficos y establecimiento de claves | 12 |
+| FND-07 | Controles preventivos, detectivos, correctivos y recuperación | 12 |
+| FND-08 | Gobierno, gestión, estrategia, apetito y autoridad | 12 |
+| FND-09 | Lógica, conjuntos, relaciones, invariantes y lógica temporal | 12 |
 
-## Competencias que deben demostrarse
+Cada subtema debe superar doce capas y cuatro capacidades (enseñar, explicar, analizar y diseñar). El mapa registra 1.224 comprobaciones de capa y 408 de capacidad.
 
-Al completar el módulo, el analista debe poder:
-- Explicar la arquitectura, los componentes, las dependencias y los límites de confianza del dominio.
-- Construir un inventario de activos, identidades, datos, interfaces y propietarios.
-- Modelar amenazas y priorizar riesgos según contexto e impacto, sin confundir puntuaciones técnicas con riesgo empresarial.
-- Seleccionar controles proporcionales y asociarlos a evidencia verificable.
-- Ejecutar un procedimiento reproducible, documentar incertidumbres y verificar la remediación.
-- Comunicar hallazgos con alcance, precondiciones, impacto, evidencia mínima, mitigación y retest.
+## Estado real de evaluación
 
-## Ruta técnica por temas
+- 3/102 subtemas tienen desarrollo y evidencia asociados: FND-01.01, FND-01.02 y FND-01.03.
+- 99/102 subtemas permanecen `not_assessed`.
+- 36/1.224 comprobaciones de capa están `in_progress`; 1.188 siguen `not_assessed`.
+- 12/408 comprobaciones de capacidad están `in_progress`; 396 siguen `not_assessed`.
+- Los 102 subtemas permanecen en T0/O0. Ninguna capa, capacidad ni especialidad está aprobada.
+- El manifiesto institucional no registra evidencia de laboratorio ni revisión de calidad para esta especialidad. Los laboratorios sintéticos ejecutados en CI no equivalen a validación operacional ni a evidencia de sistema real.
 
-### 1. modelos de seguridad y confianza
+## Documentos de trabajo
 
-**Objetivo técnico:** dominar este componente dentro del alcance de Fundamentos, entender sus dependencias y reconocer sus modos de fallo.
+- [Desarrollo disciplinar ampliado](FOUNDATIONS_DEEP_DEVELOPMENT_V1.md).
+- [Auditoría estructurada de subtemas](FOUNDATIONS_SUBTOPIC_AUDIT_V2.json) y [versión legible](FOUNDATIONS_SUBTOPIC_AUDIT_V2.md).
+- [Mapa de cobertura de las doce capas](FOUNDATIONS_LAYER_COVERAGE_MAP_2026-11-20.md).
+- [Evaluación de competencias](FOUNDATIONS_COMPETENCY_ASSESSMENT_V1.md).
+- [Registro de fuentes](source_registry.json) y [notas de revisión con licencia y hash](source_evidence/).
+- [Addendum de revisión dirigida NIST SP 800-160 Vol. 1/2](FND_01_01_NIST_800_160_REVIEW_ADDENDUM_2026-12-10.md); no equivale a lectura integral.
+- [Laboratorios sintéticos](labs/README.md) y [resultados registrados](labs/results.json).
 
-**Trabajo de estudio y validación:**
-- Definir términos, arquitectura, activos, flujos y límites de confianza relacionados con el tema.
-- Identificar precondiciones, superficies expuestas, amenazas, impactos y supuestos.
-- Comparar al menos dos enfoques de implementación o control y documentar ventajas, costes y limitaciones.
-- Describir señales observables, fuentes de telemetría, falsos positivos y criterios de escalamiento.
-- Formular controles preventivos, detectivos y correctivos, indicando cómo probar cada uno.
-- Construir un ejemplo reproducible con datos sintéticos y una prueba de regresión.
+Unidades de contenido principales:
+- [FND-01.01 — Seguridad, safety, privacidad, confiabilidad y resiliencia](topics/FND-01-01_SECURITY_SAFETY_PRIVACY_RELIABILITY_RESILIENCE.md).
+- [FND-01.02 — Propiedades de seguridad y CIA extendida](topics/FND-01-02_SECURITY_PROPERTIES_CIA_EXTENDED.md).
+- [FND-01.03 — Activo, sujeto, objeto, recurso, dato, proceso, servicio, misión y stakeholder](topics/FND-01-03_ASSET_SUBJECT_OBJECT_RESOURCE_DATA_PROCESS_SERVICE_MISSION_STAKEHOLDER.md).
 
-**Evidencia exigida:** diagrama o esquema, procedimiento reproducible, resultado esperado, resultado observado, limitaciones y revisión técnica.
+## Brechas que bloquean la aceptación
 
-### 2. inventario y clasificación de activos
+1. Completar los 99 subtemas no evaluados; no propagar estados por pertenecer al mismo tema.
+2. Corregir y verificar referencias de evidencia faltantes o mal resueltas en el registro de subtemas.
+3. Completar lectura crítica de fuentes primarias, alcance leído, versiones, licencia y hashes cuando aplique.
+4. Administrar evaluaciones supervisadas con dos evaluadores cualificados, hojas originales y adjudicación.
+5. Ejecutar revisión disciplinar independiente y documentar conflictos de interés.
+6. Separar laboratorios sintéticos deterministas de pruebas físicas, sectoriales, safety y operación real.
+7. Vincular evidencia estructurada de laboratorio y revisión al manifiesto antes de considerar una promoción.
 
-**Objetivo técnico:** dominar este componente dentro del alcance de Fundamentos, entender sus dependencias y reconocer sus modos de fallo.
+## Regla de publicación
 
-**Trabajo de estudio y validación:**
-- Definir términos, arquitectura, activos, flujos y límites de confianza relacionados con el tema.
-- Identificar precondiciones, superficies expuestas, amenazas, impactos y supuestos.
-- Comparar al menos dos enfoques de implementación o control y documentar ventajas, costes y limitaciones.
-- Describir señales observables, fuentes de telemetría, falsos positivos y criterios de escalamiento.
-- Formular controles preventivos, detectivos y correctivos, indicando cómo probar cada uno.
-- Construir un ejemplo reproducible con datos sintéticos y una prueba de regresión.
-
-**Evidencia exigida:** diagrama o esquema, procedimiento reproducible, resultado esperado, resultado observado, limitaciones y revisión técnica.
-
-### 3. superficie de ataque y modelado de amenazas
-
-**Objetivo técnico:** dominar este componente dentro del alcance de Fundamentos, entender sus dependencias y reconocer sus modos de fallo.
-
-**Trabajo de estudio y validación:**
-- Definir términos, arquitectura, activos, flujos y límites de confianza relacionados con el tema.
-- Identificar precondiciones, superficies expuestas, amenazas, impactos y supuestos.
-- Comparar al menos dos enfoques de implementación o control y documentar ventajas, costes y limitaciones.
-- Describir señales observables, fuentes de telemetría, falsos positivos y criterios de escalamiento.
-- Formular controles preventivos, detectivos y correctivos, indicando cómo probar cada uno.
-- Construir un ejemplo reproducible con datos sintéticos y una prueba de regresión.
-
-**Evidencia exigida:** diagrama o esquema, procedimiento reproducible, resultado esperado, resultado observado, limitaciones y revisión técnica.
-
-### 4. identidad, privilegios y autenticación
-
-**Objetivo técnico:** dominar este componente dentro del alcance de Fundamentos, entender sus dependencias y reconocer sus modos de fallo.
-
-**Trabajo de estudio y validación:**
-- Definir términos, arquitectura, activos, flujos y límites de confianza relacionados con el tema.
-- Identificar precondiciones, superficies expuestas, amenazas, impactos y supuestos.
-- Comparar al menos dos enfoques de implementación o control y documentar ventajas, costes y limitaciones.
-- Describir señales observables, fuentes de telemetría, falsos positivos y criterios de escalamiento.
-- Formular controles preventivos, detectivos y correctivos, indicando cómo probar cada uno.
-- Construir un ejemplo reproducible con datos sintéticos y una prueba de regresión.
-
-**Evidencia exigida:** diagrama o esquema, procedimiento reproducible, resultado esperado, resultado observado, limitaciones y revisión técnica.
-
-### 5. seguridad de redes y sistemas
-
-**Objetivo técnico:** dominar este componente dentro del alcance de Fundamentos, entender sus dependencias y reconocer sus modos de fallo.
-
-**Trabajo de estudio y validación:**
-- Definir términos, arquitectura, activos, flujos y límites de confianza relacionados con el tema.
-- Identificar precondiciones, superficies expuestas, amenazas, impactos y supuestos.
-- Comparar al menos dos enfoques de implementación o control y documentar ventajas, costes y limitaciones.
-- Describir señales observables, fuentes de telemetría, falsos positivos y criterios de escalamiento.
-- Formular controles preventivos, detectivos y correctivos, indicando cómo probar cada uno.
-- Construir un ejemplo reproducible con datos sintéticos y una prueba de regresión.
-
-**Evidencia exigida:** diagrama o esquema, procedimiento reproducible, resultado esperado, resultado observado, limitaciones y revisión técnica.
-
-### 6. gestión de vulnerabilidades
-
-**Objetivo técnico:** dominar este componente dentro del alcance de Fundamentos, entender sus dependencias y reconocer sus modos de fallo.
-
-**Trabajo de estudio y validación:**
-- Definir términos, arquitectura, activos, flujos y límites de confianza relacionados con el tema.
-- Identificar precondiciones, superficies expuestas, amenazas, impactos y supuestos.
-- Comparar al menos dos enfoques de implementación o control y documentar ventajas, costes y limitaciones.
-- Describir señales observables, fuentes de telemetría, falsos positivos y criterios de escalamiento.
-- Formular controles preventivos, detectivos y correctivos, indicando cómo probar cada uno.
-- Construir un ejemplo reproducible con datos sintéticos y una prueba de regresión.
-
-**Evidencia exigida:** diagrama o esquema, procedimiento reproducible, resultado esperado, resultado observado, limitaciones y revisión técnica.
-
-### 7. telemetría, respuesta y recuperación
-
-**Objetivo técnico:** dominar este componente dentro del alcance de Fundamentos, entender sus dependencias y reconocer sus modos de fallo.
-
-**Trabajo de estudio y validación:**
-- Definir términos, arquitectura, activos, flujos y límites de confianza relacionados con el tema.
-- Identificar precondiciones, superficies expuestas, amenazas, impactos y supuestos.
-- Comparar al menos dos enfoques de implementación o control y documentar ventajas, costes y limitaciones.
-- Describir señales observables, fuentes de telemetría, falsos positivos y criterios de escalamiento.
-- Formular controles preventivos, detectivos y correctivos, indicando cómo probar cada uno.
-- Construir un ejemplo reproducible con datos sintéticos y una prueba de regresión.
-
-**Evidencia exigida:** diagrama o esquema, procedimiento reproducible, resultado esperado, resultado observado, limitaciones y revisión técnica.
-
-## Procedimiento de trabajo del dominio
-
-1. **Preparación:** registrar autorización, objetivo, propietario, alcance, exclusiones, ventana y criterios de parada.
-2. **Descubrimiento:** inventariar activos, versiones, configuraciones, identidades, datos y dependencias sin ampliar el alcance.
-3. **Modelo:** representar arquitectura y flujos; identificar límites de confianza, escenarios de abuso y controles existentes.
-4. **Evaluación:** seleccionar pruebas proporcionales y reproducibles; justificar herramientas, parámetros y límites de impacto.
-5. **Análisis:** separar observaciones, inferencias e hipótesis; correlacionar evidencia y registrar falsos positivos.
-6. **Tratamiento:** proponer mitigación priorizada, responsable, riesgo residual y plan de reversión.
-7. **Verificación:** repetir la prueba pertinente, comprobar regresiones y conservar evidencia saneada.
-8. **Cierre:** documentar cobertura, exclusiones, incertidumbre, versiones y fecha de próxima revisión.
-
-## Laboratorio de referencia
-
-**Entorno:** laboratorio local o tenant/cuenta de pruebas aislado, sin datos reales ni objetivos de terceros. Usar snapshots, privilegios mínimos, límites de CPU/memoria/tiempo y salida de red deshabilitada salvo necesidad justificada.
-
-**Escenarios mínimos:**
-1. Establecer una línea base segura y conservar configuración/evidencia inicial.
-2. Introducir una condición defectuosa sintética representativa del dominio.
-3. Detectar y analizar la condición mediante un procedimiento documentado.
-4. Aplicar una corrección reversible y repetir la prueba.
-5. Ejecutar regresión para verificar que la corrección no rompe controles relacionados.
-
-**Artefactos:** diagrama, inventario, modelo de amenazas, matriz de controles, procedimiento, datos sintéticos, resultados esperados, resultados observados, registro de riesgos y prueba de regresión.
-
-## Evaluación y criterios de aceptación
-
-Evaluar precisión técnica, cobertura, reproducibilidad, calidad de evidencia, seguridad/proporcionalidad, análisis de falsos positivos y verificación de mitigación. La evaluación no se aprueba si falta autorización, procedencia de datos, evidencia reproducible o retest.
-
-La rúbrica debe incluir preguntas conceptuales, análisis de un escenario, ejecución de laboratorio, revisión de evidencia y explicación de decisiones. Las respuestas deben justificar por qué otras opciones son incorrectas.
-
-## Fuentes y procedencia pendientes de verificación
-
-No se declaran fuentes verificadas por la mera inclusión de nombres o enlaces. Para cada referencia que se incorpore, registrar: título, editor, URL canónica, versión/edición, fecha de publicación o actualización, fecha de consulta, licencia/condiciones de uso, SHA-256 del artefacto descargado cuando corresponda, temas respaldados y revisor. Priorizar documentación primaria de estándares, fabricantes y proyectos oficiales; usar investigación secundaria solo como complemento.
-
-**Estado de referencias de este módulo:** pendiente de curación, verificación de vigencia, licencia y correspondencia con cada tema.
-
-## Lista de control de publicación
-
-- [ ] Desarrollar explicación técnica original y específica para cada tema.
-- [ ] Añadir diagramas, tablas de protocolos/configuración y ejemplos reproducibles.
-- [ ] Incorporar referencias primarias con procedencia y licencia comprobadas.
-- [ ] Añadir al menos un caso de estudio y un laboratorio con datos sintéticos.
-- [ ] Revisar comandos y configuraciones contra versiones concretas.
-- [ ] Añadir pruebas de conocimiento con respuestas razonadas.
-- [ ] Obtener revisión técnica independiente y registrar cambios.
-- [ ] Actualizar fecha de revisión y estado de madurez solo con evidencia.
-
-## Madurez
-
-`draft_structured_not_expert_validated` — este documento organiza el trabajo de profundización; no acredita dominio experto, exactitud de todos los procedimientos ni validación operacional.
+No promover a `expert_ready`, no marcar T1–T5/O1–O5 y no activar Skills por cantidad de texto, presencia de archivos, pruebas de software o referencias catalogadas. Aplicar las puertas G1–G8 del estándar institucional con evidencia específica por subtema.

@@ -51,20 +51,110 @@ jobs:
             find data -type d -exec chmod 700 {} +
           fi
 
+      - name: Enroll Docker and analysis image in temporary signed allowlist
+        shell: bash
+        run: |
+          set -euo pipefail
+          ALLOWLIST_PATH="$RUNNER_TEMP/cyber-ai-tool-allowlist.json"
+          KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+          CYBER_AI_TOOL_ALLOWLIST_PATH="$ALLOWLIST_PATH" \
+          CYBER_AI_TOOL_ALLOWLIST_HMAC_KEY="$KEY" python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import re
+          import shutil
+          import subprocess
+          from pathlib import Path
+          from binary_integrity import hash_executable
+          from isolated_tool_runner import _docker_image_id
+          from tool_allowlist import sign_tool_allowlist
+
+          def image_tool_sha256(tool_id):
+              script = (
+                  "import hashlib, pathlib, shutil; "
+                  f"path = pathlib.Path(shutil.which({tool_id!r})).resolve(strict=True); "
+                  "print(hashlib.sha256(path.read_bytes()).hexdigest())"
+              )
+              output = subprocess.check_output(
+                  [
+                      "docker", "run", "--rm", "--network=none",
+                      "--entrypoint", "python", "cyber-ai-tool-sandbox:ci",
+                      "-c", script,
+                  ],
+                  text=True,
+                  timeout=30,
+              ).strip()
+              if not re.fullmatch(r"[0-9a-f]{64}", output):
+                  raise SystemExit(f"Invalid {tool_id} image executable digest")
+              return output
+
+          docker = shutil.which("docker")
+          if not docker:
+              raise SystemExit("Docker executable missing")
+          image = os.environ.get(
+              "CYBER_AI_ANALYSIS_SANDBOX_IMAGE",
+              "cyber-ai-analysis-sandbox:1.0",
+          )
+          image_id = _docker_image_id(docker, image)
+          sandbox_image_id = _docker_image_id(
+              docker, "cyber-ai-tool-sandbox:ci"
+          )
+          manifest = sign_tool_allowlist(
+              {
+                  "docker": {"sha256": hash_executable(docker)["sha256"]},
+                  "sandbox_image": {"sha256": sandbox_image_id},
+                  "ruff": {"sha256": image_tool_sha256("ruff")},
+                  "unittest": {"sha256": image_tool_sha256("python3")},
+                  "bandit": {"sha256": image_tool_sha256("bandit")},
+                  "yara": {"sha256": image_id},
+                  "tshark": {"sha256": image_id},
+              },
+              os.environ["CYBER_AI_TOOL_ALLOWLIST_HMAC_KEY"].encode("utf-8"),
+          )
+          path = Path(os.environ["CYBER_AI_TOOL_ALLOWLIST_PATH"])
+          path.write_text(json.dumps(manifest), encoding="utf-8")
+          path.chmod(0o600)
+          PY
+          echo "CYBER_AI_TOOL_ALLOWLIST_PATH=$ALLOWLIST_PATH" >> "$GITHUB_ENV"
+          echo "CYBER_AI_TOOL_ALLOWLIST_HMAC_KEY=$KEY" >> "$GITHUB_ENV"
+          echo "CYBER_AI_TOOL_ALLOWLIST_REQUIRED=1" >> "$GITHUB_ENV"
+
       - name: Run complete local verification
         env:
           CYBER_AI_RUN_DOCKER_SANDBOX_TESTS: "1"
         run: bash verify.sh
 
-      - name: Run Ruff inside hardened sandbox
+      - name: Run Ruff on recovered knowledge code inside hardened sandbox
+        shell: bash
+        run: |
+          set -euo pipefail
+          for target in \
+            tests/fixtures/sandbox_sample.py \
+            knowledge/deep_modules/foundations/labs \
+            knowledge/deep_modules/ai_red_team \
+            tests/test_foundations_labs.py \
+            tests/test_foundations_risk_lab.py \
+            tests/test_ai_red_team_lab.py \
+            tests/test_ai_red_team_model_probe.py; do
+            python3 sandbox_runner.py \
+              --tool ruff \
+              --target "$target" \
+              --image cyber-ai-tool-sandbox:ci \
+              --evidence-dir "$RUNNER_TEMP/cyber-ai-evidence" \
+              --timeout 180 \
+              --execute
+          done
+
+      - name: Run unittest smoke inside hardened sandbox
         run: |
           python3 sandbox_runner.py \
-            --tool ruff \
-            --target tests/fixtures/sandbox_sample.py \
+            --tool unittest \
+            --target tests/test_safe_io.py \
             --image cyber-ai-tool-sandbox:ci \
             --evidence-dir "$RUNNER_TEMP/cyber-ai-evidence" \
+            --timeout 180 \
             --execute
-
       - name: Upload sandbox evidence
         if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
