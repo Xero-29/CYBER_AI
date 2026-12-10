@@ -216,3 +216,12 @@ El código de laboratorio añadido expone funciones de referencia para confiabil
 |---|---|---|---|---|---|---|
 | C-45 | Un análisis integrado debe registrar el ciclo de vida de datos personales, modos de fallo, incertidumbre, dependencias y relación requisito–prueba–evidencia sin inventar valores o umbrales. | FND-01-01_END_TO_END_REFERENCE_CASE_APPENDIX_CYCLE9.md; NISTIR 8062; NIST SP 800-30 Rev. 1; fuentes sectoriales por determinar. | R-45: completar data map, FMEA conceptual, registro de riesgo, modelo de dependencias y matriz de pruebas con owners, límites y evidencia. | T-45: auditoría ciega del anexo para detectar campos personales sin finalidad, RPN inventados, fallos comunes omitidos y pruebas sin criterios. | E-45: informe de auditoría, correcciones, data map y matrices versionadas. | proposed_not_executed |
 
+
+
+## 14. Trazabilidad del modelo de estados sintético — ciclo 9
+
+| ID | Afirmación | Fuente/artefacto | Requisito | Prueba | Evidencia | Estado |
+|---|---|---|---|---|---|---|
+| C-46 | Las transiciones a modo degradado y reentrada deben estar condicionadas por validación de modo, consistencia de estado, comprobaciones de recuperación y autoridad competente; una clasificación lógica no determina un estado físico seguro. | FND-01-01_END_TO_END_REFERENCE_CASE_APPENDIX_CYCLE9.md; LAB-FND-09A; NIST SP 800-160 Vol. 1 Rev. 1. | R-46: especificar guardas, autoridad y evidencia para cada transición, sin prescribir acciones físicas fuera de alcance. | T-46: probar estados normales, degradados, discrepancia de sensores, recuperación incompleta y reentrada sin autorización. | E-46: matriz de transiciones, resultados del runner, logs y revisión de límites. | proposed_not_executed |
+
+**Distinción:** las pruebas automatizadas de LAB-FND-09A verifican la función sintética, pero T-46 de competencia y la validación de un sistema real siguen pendientes.
