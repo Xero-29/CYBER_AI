@@ -296,11 +296,18 @@ Entregables: diagrama de contexto, DFD, flujo de autorización, matriz de requis
 **Limitación:** no se revisaron en esta iteración normas sectoriales de safety ni el marco legal colombiano aplicable al caso. No declarar conformidad legal o safety. No se realizaron experimentos.
 
 
-## Actualización de estado documental — Privacy Framework 1.1
+## Historial de versión — NIST Privacy Framework 1.1
 
-La página oficial de NIST presenta PF 1.1 como Initial Public Draft (IPD), publicado el 14 de abril de 2025; PF 1.0 permanece disponible como versión 1.0 final. Por tanto, no se debe citar PF 1.1 como norma final ni asumir que sustituye formalmente a PF 1.0. La IPD alinea su estructura con CSF 2.0 y agrega una sección explícita sobre riesgos de privacidad asociados a IA. Su sección 1.2.1 declara que gestionar riesgo de ciberseguridad contribuye a gestionar riesgo de privacidad, pero no es suficiente: problemas de privacidad pueden surgir sin incidentes cibernéticos. Su sección 1.2.2 analiza problemas derivados de acciones de datos a lo largo del ciclo de vida de IA. Esta distinción fortalece la regla de esta unidad: cifrado y controles de acceso no demuestran por sí solos privacidad. La revisión de la IPD fue dirigida a secciones concretas, no integral; el registro de fuentes mantiene esa limitación.
+La publicación del 14 de abril de 2025 fue el *Initial Public Draft* (IPD), no la versión vigente actual. NIST publicó la versión final de Privacy Framework 1.1 el 8 de diciembre de 2026 como CSWP 40; por tanto, PF 1.1 final es la versión vigente consultada y PF 1.0 queda como antecedente histórico. La referencia al IPD se conserva únicamente para documentar la evolución y no debe citarse como estado actual.
 
-Fuente: NIST CSWP 40 IPD, *NIST Privacy Framework 1.1*, 2025-04-14, secciones 1.2.1–1.2.3 y apéndices A/D, https://doi.org/10.6028/NIST.CSWP.40.ipd. Estado: revisión selectiva, no lectura integral ni revisión legal colombiana.
+En el IPD de 2025 se describían la alineación con CSF 2.0 y el tratamiento de riesgos de privacidad asociados a IA. Para afirmaciones normativas actuales deben consultarse la publicación final y su Core, no extrapolar sin contraste el texto del borrador. La revisión documentada en este módulo de PF 1.1 final se limitó a metadatos, abstract, portal oficial y páginas iniciales del Core; no equivale a lectura integral. El marco es voluntario, no es ley ni certificación, y no sustituye obligaciones legales locales.
+
+Fuentes primarias:
+- NIST CSWP 40, *NIST Privacy Framework 1.1*, final, 2026-12-08: https://doi.org/10.6028/NIST.CSWP.40
+- Registro oficial de la versión final e historial de publicación: https://csrc.nist.gov/pubs/cswp/40/nist-privacy-framework-11/final
+- NIST CSWP 40 IPD, 2025-04-14, conservado como antecedente histórico: https://doi.org/10.6028/NIST.CSWP.40.ipd
+
+Estado: revisión selectiva de la versión final, no lectura integral ni revisión legal colombiana.
 
 
 ## Análisis preliminar de aplicabilidad colombiana
@@ -439,7 +446,7 @@ La pregunta de L8 sigue siendo propuesta; no se presenta como resultado de inves
 
 ### Alcance de las pruebas existentes
 
-Los siete laboratorios existentes son prototipos deterministas de Foundations. Algunos aportan mecanismos útiles (autorización, JWS, integridad de logs, assurance), pero no constituyen por sí mismos evidencia directa de que el estudiante domina esta unidad. LAB-FND-08A añade una prueba matemática específica; las cuatro capacidades siguen requiriendo evaluación en frío de un candidato y revisión independiente.
+Los nueve laboratorios documentados (LAB-FND-01A a LAB-FND-09A) son prototipos deterministas de Foundations. Algunos aportan mecanismos útiles (autorización, JWS, integridad de logs, assurance), pero no constituyen por sí mismos evidencia directa de que el estudiante domina esta unidad. LAB-FND-08A añade una prueba matemática específica; las cuatro capacidades siguen requiriendo evaluación en frío de un candidato y revisión independiente.
 
 ### Estado de cierre
 
