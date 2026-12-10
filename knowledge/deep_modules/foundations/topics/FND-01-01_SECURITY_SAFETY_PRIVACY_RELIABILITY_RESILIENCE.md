@@ -353,3 +353,27 @@ Un conjunto de pruebas unitarias exitosas no demuestra por sí solo que la arqui
 ### Estado de evidencia
 
 La integración conceptual se ha añadido al borrador curricular. No se han ejecutado las pruebas T-13 a T-27 de la matriz, no se ha administrado la evaluación fría V2 y no existe todavía validación por dos evaluadores independientes. Esta actualización no cambia la madurez: **FND-01.01 permanece T0/O0.**
+
+
+## Constructos de resiliencia y mapeo de controles — revisión primaria ciclo 5
+
+Revisión dirigida de [NIST SP 800-160 Vol. 2 Rev. 1, Appendix D y E](../FND_01_01_NIST_800_160V2_CONSTRUCTS_CONTROLS_REVIEW_CYCLE5_2026-12-10.md). No equivale a lectura exhaustiva de todas las tablas ni a validación externa.
+
+La unidad debe distinguir:
+- **Meta:** dirección general vinculada a estrategia de riesgo (anticipar, resistir, recuperar, adaptar).
+- **Objetivo/subobjetivo:** resultado de resiliencia que debe contextualizarse y traducirse en capacidades y métricas.
+- **Principio de diseño:** orientación para decisiones estratégicas o estructurales.
+- **Técnica:** clase de tecnologías, procesos o prácticas que proveen capacidades.
+- **Enfoque:** subconjunto de tecnologías/procesos que explica cómo se implementa una técnica.
+- **Control:** salvaguarda concreta seleccionada y adaptada al sistema.
+- **Implementación/evidencia:** configuración real, operación observada y resultados de pruebas.
+
+Las interacciones entre técnicas se deben analizar con la semántica de la Tabla D-3: apoyo (S), dependencia (D), uso opcional que amplía opciones (U) y conflicto/complicación (C). Estas marcas no son probabilidades, magnitudes ni relaciones necesariamente simétricas. Las tablas de enfoques son representativas, no exhaustivas.
+
+Appendix E no clasifica un control como resiliencia por pertenecer a una familia determinada. Exige analizar si el control se relaciona con técnicas o enfoques de resiliencia y distinguirlo de medidas de seguridad convencional o continuidad ante amenazas no adversariales. El mapeo E-1 puede relacionar un control con varias técnicas y prioriza la relación más fuerte; no constituye equivalencia normativa ni prueba de eficacia. Cuando se selecciona una mejora de control, se debe registrar también el control base padre y verificar el catálogo vigente.
+
+**Regla docente:** no aceptar como respuesta “tenemos el control X”. Exigir el objetivo de misión, escenario, técnica, enfoque, requisito, ubicación arquitectónica, dependencias, tailoring, criterio de eficacia y evidencia original. Separar existencia, configuración, operación y eficacia.
+
+La revisión también refuerza que algunas técnicas pueden contribuir a la resiliencia sin detección previa del adversario; por tanto, el diseño no puede depender exclusivamente de identificar la intrusión antes de preservar funciones críticas.
+
+**Trazabilidad añadida:** C-28 a C-34, R-28 a R-34, T-28 a T-34 y E-28 a E-34 en la matriz maestra. Todas las pruebas permanecen proposed_not_executed. No cambia la madurez: **FND-01.01 permanece T0/O0.**
