@@ -14,14 +14,14 @@ from sandbox_runner import SANDBOX_TOOLS
 
 class SandboxRunnerTests(unittest.TestCase):
 
-    def test_pytest_tool_is_rejected_outside_container_sandbox(self):
+    def test_unittest_tool_is_rejected_outside_container_sandbox(self):
         with patch.dict("os.environ", {"CYBER_AI_SANDBOX_EXECUTION": "0"}):
             with self.assertRaises(ToolExecutionError):
-                tool_adapters.run_local_tool("pytest", "tests/test_safe_io.py")
+                tool_adapters.run_local_tool("unittest", "tests/test_safe_io.py")
 
     def test_pytest_is_registered_as_container_only_tool(self):
-        self.assertIn("pytest", SANDBOX_TOOLS)
-        self.assertTrue(tool_adapters.TOOL_SPECS["pytest"]["requires_container_sandbox"])
+        self.assertIn("unittest", SANDBOX_TOOLS)
+        self.assertTrue(tool_adapters.TOOL_SPECS["unittest"]["requires_container_sandbox"])
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -73,7 +73,7 @@ class SandboxRunnerTests(unittest.TestCase):
         self.assertNotIn("/var/run/docker.sock", joined)
 
     def test_only_tools_bundled_in_image_are_allowed(self):
-        self.assertEqual(SANDBOX_TOOLS, frozenset({"ruff", "bandit", "pytest"}))
+        self.assertEqual(SANDBOX_TOOLS, frozenset({"ruff", "bandit", "unittest"}))
         for tool in ("semgrep", "syft", "trivy"):
             with self.subTest(tool=tool):
                 with self.assertRaises(ToolExecutionError):
@@ -88,7 +88,7 @@ class SandboxRunnerTests(unittest.TestCase):
             "python:3.12-slim-bookworm@sha256:0f086103b026048cc50cb5da25ec435c023c5241a83fc44daea593377abc61c4",
             content,
         )
-        self.assertEqual(SANDBOX_TOOLS, frozenset({"ruff", "bandit", "pytest"}))
+        self.assertEqual(SANDBOX_TOOLS, frozenset({"ruff", "bandit", "unittest"}))
 
     def test_ci_allowlist_enrolls_the_exact_sandbox_image(self):
         workflow = Path(sandbox_runner.__file__).parent / ".github" / "workflows" / "docker-sandbox.yml"

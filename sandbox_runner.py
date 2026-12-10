@@ -24,7 +24,7 @@ from tool_allowlist import (
 )
 
 DEFAULT_IMAGE = "cyber-ai-tool-sandbox:local"
-SANDBOX_TOOLS = frozenset({"ruff", "pytest", "bandit"})
+SANDBOX_TOOLS = frozenset({"ruff", "unittest", "bandit"})
 MAX_DOCKER_OUTPUT = 2_000_000
 MAX_INSPECT_OUTPUT = 4096
 
