@@ -4,6 +4,7 @@ from knowledge.deep_modules.foundations.labs.runner import (
     lab04_identity, lab05_crypto_integrity, lab06_event_reconstruction,
     lab07_assurance, run_all, encode_hs256_jwt, validate_hs256_jwt,
     mission_reliability_exponential, availability_series, availability_parallel_independent,
+    classify_reference_state, lab09_reference_state_guards,
 )
 
 class FoundationsLabTests(unittest.TestCase):
@@ -46,6 +47,14 @@ class FoundationsLabTests(unittest.TestCase):
                 with self.assertRaises(ValueError): availability_series(invalid)
         with self.assertRaises(ValueError): mission_reliability_exponential(-0.1, 10)
         with self.assertRaises(ValueError): mission_reliability_exponential(0.1, float('inf'))
+
+    def test_11_fnd0101_reference_state_guards(self):
+        self.assertTrue(lab09_reference_state_guards()["all_expected"])
+        self.assertEqual(classify_reference_state(idp_available=False, local_degraded_mode_validated=True, sensor_consistency_confirmed=True), "DEGRADED_LOCAL")
+        self.assertEqual(classify_reference_state(idp_available=False, local_degraded_mode_validated=False, sensor_consistency_confirmed=True), "ENGINEERING_REVIEW_REQUIRED")
+        self.assertEqual(classify_reference_state(idp_available=True, local_degraded_mode_validated=True, sensor_consistency_confirmed=False, incident_suspected=True, recovery_checks_passed=True, process_authority_approved=True), "RECOVERY_ISOLATED")
+        with self.assertRaises(ValueError):
+            classify_reference_state(idp_available=1, local_degraded_mode_validated=True, sensor_consistency_confirmed=True)
 
     def test_08_full_suite(self):
         r=run_all(); self.assertTrue(r["synthetic_only"]); self.assertTrue(r["all_checks_passed"])
