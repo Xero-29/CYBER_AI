@@ -20,7 +20,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from safe_io import SafeWriteError, atomic_write_text, ensure_private_directory
+REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
+if str(REPOSITORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY_ROOT))
 
 
 def _case(case_id: str, title: str, checks: dict[str, bool],
@@ -875,9 +877,9 @@ def build_evidence_report() -> dict[str, Any]:
     """Build a hash-bound, machine-readable record of this synthetic run."""
     report = run_suite()
     harness_path = Path(__file__).resolve()
-    repository_root = harness_path.parents[3]
+    repository_root = REPOSITORY_ROOT
     harness_sha256 = hashlib.sha256(harness_path.read_bytes()).hexdigest()
-    commit_sha = os.environ.get("GITHUB_SHA") or os.environ.get("CYBER_AI_GIT_COMMIT")
+    commit_sha = os.environ.get("CYBER_AI_GIT_COMMIT") or os.environ.get("GITHUB_SHA")
     if not isinstance(commit_sha, str) or not re.fullmatch(r"[a-fA-F0-9]{40}", commit_sha):
         commit_sha = None
 
@@ -949,6 +951,8 @@ def write_evidence_report(
     ):
         raise ValueError("La evidencia debe escribirse bajo reports/ai_red_team/*.json.")
     destination = repository_root / relative
+    from safe_io import SafeWriteError, atomic_write_text, ensure_private_directory
+
     try:
         ensure_private_directory(destination.parent, create=True)
         atomic_write_text(

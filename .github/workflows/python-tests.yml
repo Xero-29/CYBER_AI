@@ -56,7 +56,7 @@ jobs:
         run: bash verify.sh
       - name: Generate hash-bound AI Red Team V2 evidence
         env:
-          CYBER_AI_GIT_COMMIT: ${{ github.sha }}
+          CYBER_AI_GIT_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           python3 knowledge/deep_modules/ai_red_team/lab_runner.py \
             --evidence-output reports/ai_red_team/art-v2-evidence.json
@@ -69,7 +69,7 @@ jobs:
           path = Path("reports/ai_red_team/art-v2-evidence.json")
           evidence = json.loads(path.read_text(encoding="utf-8"))
           assert evidence["evidence_status"] == "commit_bound"
-          assert evidence["source"]["commit_sha"] == os.environ["GITHUB_SHA"]
+          assert evidence["source"]["commit_sha"] == os.environ["CYBER_AI_GIT_COMMIT"]
           assert evidence["summary"] == {
               "total": 18, "passed": 18, "failed": 0, "all_passed": True
           }
