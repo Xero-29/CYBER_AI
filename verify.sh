@@ -35,8 +35,8 @@ echo "== Calidad y evidencia de la biblioteca =="
 "$PYTHON_BIN" knowledge_pack_quality.py
 
 echo
-echo "== Suite automatizada =="
-"$PYTHON_BIN" -m unittest discover -s tests -v
+echo "== Suite automatizada (diagnóstico de bloqueos cada 120 s) =="
+"$PYTHON_BIN" run_tests_with_diagnostics.py
 
 echo
 echo "CYBER_AI superó las comprobaciones locales."
