@@ -977,3 +977,14 @@ No declarar el sistema completo ni certificado hasta que cada brecha tenga códi
 - **Validación local:** no ejecutada; esta sesión no tiene checkout ni entorno Python del repositorio. No se afirma que estas pruebas hayan pasado.
 - **CI:** el SHA que resulte de esta actualización documental debe tener workflows Python y Docker completados con `success`; los runs de HEAD anteriores se consideran históricos y no validan este cambio.
 - **Integración:** antes de esta actualización, comparación con `main`: 532 commits exclusivos de esta rama y 576 exclusivos de `main`, ancestro común `cae816d6037b56f017c2fbdbb3e98ef00df58c1d`. La divergencia es amplia; no se integró nada ni se modificó `main`. PR #2 continúa cerrada/fusionada y no hay PR abierta para esta rama. `protected=false`; configurar protección/required checks sigue pendiente.
+
+
+## Diagnóstico de suite bloqueada y trazas periódicas — 2026-12-11
+
+- **Evidencia CI:** en Python Tests, run `46909544900`, job `148380565791`, el paso `Run complete local verification` alcanzó el timeout de 45 minutos. En Docker Sandbox, run `46909544524`, job `148380575514`, el mismo paso alcanzó el timeout de 15 minutos. Ambos concluyeron `cancelled`; no son éxitos ni fallos de aserciones.
+- **Última salida observada:** Python dejó como última prueba iniciada `test_evidence_rejects_symlinked_parent_before_creating_children` de `tests/test_tool_adapters.py`, sin línea de finalización. Esto localiza el último punto visible, pero no demuestra que el cuerpo de esa prueba sea la causa; los logs no contienen stack trace ni excepción.
+- **Remediación diagnóstica:** se añadió `run_tests_with_diagnostics.py`, que ejecuta la misma suite descubierta bajo `tests` con `faulthandler.dump_traceback_later(120, repeat=True)`. `verify.sh` usa ahora ese runner para emitir stacks de todos los hilos cada 120 segundos si una prueba se bloquea. No se aumenta el timeout ni se oculta el bloqueo.
+- **Commits:** runner [e0e83fa](https://github.com/Xero-29/CYBER_AI/commit/e0e83fa80baa8640c5c5a17e113f56e784eb0fb2); integración en verificación [ccd9ed6](https://github.com/Xero-29/CYBER_AI/commit/ccd9ed68b541e97dffff3bfad3bd44dc608ef0ec).
+- **Pruebas:** no hay ejecución local disponible en esta sesión. Los cambios acaban de publicarse; las nuevas ejecuciones de Actions deben inspeccionarse sobre el HEAD que incluya ambos commits. Hasta entonces no se afirma que el runner ni la suite hayan pasado.
+- **Reversión:** revertir primero el commit de integración `ccd9ed6` y después el runner `e0e83fa`; no requiere tocar otros archivos ni ramas.
+- **Integración:** comparación vigente consultada antes de estos commits: 564 commits exclusivos de esta rama y 576 exclusivos de `main`, ancestro común `cae816d6037b56f017c2fbdbb3e98ef00df58c1d`. La divergencia sigue siendo amplia; no se integra automáticamente ni se modifica `main`. PR #2 permanece cerrada y fusionada en `478c6ddc676221e4c07b8c5780f127bc5a9e749e`.
