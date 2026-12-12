@@ -284,7 +284,11 @@ def run_once(policy: dict) -> dict:
             "note": "El informe no está aprobado y no se ha incorporado a la memoria.",
         }
     except Exception as error:
-        fail_task(policy, task["task_id"], f"{type(error).__name__}: {error}", policy["max_attempts"])
+        try:
+            fail_task(policy, task["task_id"], f"{type(error).__name__}: {error}", policy["max_attempts"])
+        except RuntimeError:
+            # La cola ya pudo pasar a awaiting_review; no falsear su estado.
+            pass
         experience["steps_attempted"] = [
             {"step": "trusted_web_search", "status": "failed"}
         ]
