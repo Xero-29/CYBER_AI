@@ -494,6 +494,75 @@ def fit_weibull_2p_right_censored(failures, right_censored):
     n = len(all_times)
     weibull_aicc = weibull_aic + (2.0 * 2 * 3) / (n - 2 - 1) if n > 3 else None
 
+
+    # Approximate 95% profile-likelihood intervals using the asymptotic
+    # chi-square(1) likelihood-ratio cutoff. These are not exact small-sample
+    # coverage guarantees and do not replace residual/model-adequacy checks.
+    lr_cutoff = 3.841458820694124
+    target_loglik = weibull_loglik - lr_cutoff / 2.0
+
+    def loglik_at(shape_value, scale_value):
+        return (
+            d * math.log(shape_value) - d * shape_value * math.log(scale_value)
+            + (shape_value - 1.0) * log_failures
+            - sum((value / scale_value) ** shape_value for value in all_times)
+        )
+
+    def profile_shape(log_shape):
+        shape_value = math.exp(log_shape)
+        scale_value = (sum(value ** shape_value for value in all_times) / d) ** (1.0 / shape_value)
+        return loglik_at(shape_value, scale_value)
+
+    def profile_scale(log_scale):
+        scale_value = math.exp(log_scale)
+        left, right = -8.0, 8.0
+        golden = (math.sqrt(5.0) - 1.0) / 2.0
+        x1 = right - golden * (right - left)
+        x2 = left + golden * (right - left)
+        f1 = loglik_at(math.exp(x1), scale_value)
+        f2 = loglik_at(math.exp(x2), scale_value)
+        for _ in range(160):
+            if f1 > f2:
+                right, x2, f2 = x2, x1, f1
+                x1 = right - golden * (right - left)
+                f1 = loglik_at(math.exp(x1), scale_value)
+            else:
+                left, x1, f1 = x1, x2, f2
+                x2 = left + golden * (right - left)
+                f2 = loglik_at(math.exp(x2), scale_value)
+        optimum = (left + right) / 2.0
+        if abs(optimum) > 7.9:
+            raise ValueError("profile likelihood shape optimum reached search boundary")
+        return loglik_at(math.exp(optimum), scale_value)
+
+    def profile_interval(profile_function, center_log, direction):
+        step = 0.25
+        outside = center_log + direction * step
+        for _ in range(80):
+            if profile_function(outside) <= target_loglik:
+                break
+            step *= 1.5
+            outside = center_log + direction * step
+        else:
+            raise ValueError("could not bracket profile-likelihood confidence limit")
+        inside = center_log
+        for _ in range(100):
+            middle = (inside + outside) / 2.0
+            if profile_function(middle) > target_loglik:
+                inside = middle
+            else:
+                outside = middle
+        return math.exp((inside + outside) / 2.0)
+
+    beta_ci = (
+        profile_interval(profile_shape, math.log(shape), -1.0),
+        profile_interval(profile_shape, math.log(shape), 1.0),
+    )
+    eta_ci = (
+        profile_interval(profile_scale, math.log(scale), -1.0),
+        profile_interval(profile_scale, math.log(scale), 1.0),
+    )
+
     total_time = sum(all_times)
     exponential_rate = d / total_time
     exponential_loglik = d * math.log(exponential_rate) - exponential_rate * total_time
@@ -509,6 +578,9 @@ def fit_weibull_2p_right_censored(failures, right_censored):
         "weibull_log_likelihood": weibull_loglik,
         "weibull_aic": weibull_aic,
         "weibull_aicc": weibull_aicc,
+        "weibull_shape_beta_profile_95_ci": beta_ci,
+        "weibull_scale_eta_hours_profile_95_ci": eta_ci,
+        "profile_ci_method": "approximate 95% likelihood-ratio profile intervals; chi-square(1) cutoff 3.8414588207",
         "exponential_rate_per_hour": exponential_rate,
         "exponential_log_likelihood": exponential_loglik,
         "exponential_aic": exponential_aic,
@@ -532,8 +604,10 @@ def fit_weibull_2p_right_censored(failures, right_censored):
         ],
         "limitations": (
             "Small published example (10 failures, 10 right-censored at 500 h). "
-            "No covariates, competing risks, interval censoring, truncation, "
-            "frailty, model-adequacy diagnostics or confidence intervals. "
+            "No covariates, competing risks, interval censoring, truncation or frailty. "
+            "Profile-likelihood intervals use an asymptotic chi-square cutoff and "
+            "may have inaccurate coverage at this small sample size. Formal "
+            "goodness-of-fit/residual diagnostics remain outstanding. "
             "AIC/AICc differences this small do not establish a uniquely best model."
         ),
     }
