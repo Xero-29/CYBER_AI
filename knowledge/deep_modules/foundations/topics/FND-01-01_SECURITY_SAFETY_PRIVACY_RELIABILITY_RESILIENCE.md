@@ -37,6 +37,61 @@ Estas propiedades se solapan, pero responden a preguntas distintas:
 - Disponibilidad: ¿está utilizable cuando se necesita?
 - Resiliencia: ¿qué funciones sobreviven y cómo se recupera/adapta el sistema tras una perturbación?
 
+### Profundización L1 — Modelo conceptual y límites entre propiedades
+
+#### 1. Propiedad no es etiqueta: es una afirmación condicionada
+
+Una propiedad de confianza no se atribuye al sistema como adjetivo absoluto. Es una afirmación condicionada sobre un objeto, una función, un entorno, un horizonte y un criterio de aceptación. La afirmación «el servicio es seguro» carece de contenido verificable hasta responder, al menos:
+
+- **Objeto:** ¿qué sistema, versión, configuración, frontera y dependencias están dentro del análisis?
+- **Función:** ¿qué función debe conservarse o restringirse?
+- **Sujeto protegido:** ¿persona, organización, proceso, activo, comunidad o ambiente?
+- **Contexto operacional:** ¿carga, conectividad, operadores, privilegios, amenazas, entorno físico y proveedores?
+- **Adversidad y desviación:** ¿qué ataques, errores, fallos, accidentes y cambios son plausibles?
+- **Horizonte:** ¿durante una transacción, una misión, un ciclo de vida o una ventana de servicio?
+- **Criterio:** ¿qué evidencia observable permite declarar satisfecha la afirmación?
+- **Autoridad:** ¿quién puede aceptar el riesgo residual y con qué mandato?
+
+Una formulación robusta se expresa como claim: «Para la versión V, desplegada en el contexto C, la función F mantiene la propiedad P dentro del umbral K durante el horizonte T, frente a los escenarios S considerados, según la evidencia E y bajo los supuestos A». Si se modifica una dependencia, población, configuración o amenaza, puede invalidarse la afirmación aunque el código no cambie.
+
+#### 2. Diferenciar los conceptos por el tipo de pregunta causal
+
+**Security** trata pérdidas de activos y consecuencias inaceptables; exige razonar desde activos, misión, adversidad, vulnerabilidades y controles. No basta con enumerar amenazas. El análisis debe enlazar una fuente de adversidad con una secuencia causal plausible y una pérdida concreta. NIST SP 800-160 Vol. 1 Rev. 1, capítulos 2–4, trata la seguridad como problema de ingeniería de sistemas: necesidades de protección del stakeholder, perspectiva del sistema y trade-offs deben convertirse en requisitos y decisiones de arquitectura, no quedar en un catálogo de controles.
+
+**Safety** trata estados del sistema que pueden conducir a pérdidas físicas, ambientales u otras pérdidas definidas por el dominio. Un accidente no exige atacante, y un control de ciberseguridad puede inducir una condición insegura. La pregunta no es solo «¿qué componente falla?», sino «¿qué restricciones deben mantenerse en las interacciones del sistema, incluso cuando componentes individuales funcionan según diseño?». STPA es útil para sistemas complejos porque examina la estructura de control, las acciones de control y la retroalimentación; no debe confundirse con una simple lista de fallos de componentes.
+
+**Privacy** trata consecuencias del procesamiento sobre personas. La unidad de análisis incluye la acción de datos (recoger, observar, inferir, combinar, conservar, divulgar, decidir, eliminar), el contexto y el individuo o grupo que puede sufrir el efecto. Un sistema puede tener seguridad informática robusta y aun así generar vigilancia, discriminación, pérdida de autonomía o usos secundarios incompatibles con las expectativas. NISTIR 8062 distingue explícitamente el riesgo de privacidad del riesgo de seguridad y propone objetivos de ingeniería; PF 1.1 presenta prácticas de gestión y trazabilidad de requisitos de privacidad. No se deben mezclar ambos documentos como si fueran una única taxonomía.
+
+**Reliability** pregunta si una función cumple lo especificado sin fallo durante un intervalo y bajo condiciones definidas. **Availability** pregunta si el servicio está utilizable cuando se necesita, considerando estados de operación y reparación. Un servicio reparable puede tener alta disponibilidad aunque experimente fallos frecuentes, siempre que se recupere rápido; eso no implica alta probabilidad de completar una misión larga sin interrupción.
+
+**Resilience** pregunta qué funciones críticas sobreviven a perturbaciones, qué degradación se acepta, cómo se restaura el estado y cómo se adapta el sistema al cambio. No equivale a «tener redundancia» ni a «tener backup». NIST SP 800-160 Vol. 2 Rev. 1 diferencia goals (qué resultado se busca), objectives (qué capacidad concreta se necesita), techniques (cómo se puede lograr), approaches (cómo se implementa una técnica) y design principles (cómo guiar decisiones de diseño). Seleccionar una técnica sin enlazarla a una misión, amenaza y resultado medible es decoración arquitectónica.
+
+#### 3. Intersecciones y no equivalencias
+
+- Un ataque de ransomware puede ser un escenario de security; la interrupción de un servicio médico puede generar una consecuencia de safety; el acceso del atacante a historias clínicas puede generar un incidente de privacidad. Son tres análisis relacionados, no tres nombres para el mismo riesgo.
+- Un sensor puede ser fiable en términos de repetibilidad y aun así medir una variable equivocada por mala calibración. La confiabilidad del componente no demuestra validez del proceso ni safety del sistema.
+- Un servicio puede estar disponible (responde HTTP) pero entregar resultados corruptos o inseguros. «Disponible» debe definirse desde la función útil, no desde el estado del proceso.
+- El cifrado puede mejorar confidencialidad y reducir ciertos riesgos de privacidad por divulgación; no resuelve retención excesiva, inferencias invasivas, finalidad incompatible o decisiones discriminatorias.
+- La redundancia puede elevar disponibilidad ante fallos independientes, pero no necesariamente resiliencia frente a compromiso común de identidad, software, proveedor o configuración.
+- El fail-safe no es un estado universal. Un cierre automático puede ser seguro para una función y peligroso para otra; el estado debe derivarse del análisis de peligros y de la dinámica física.
+
+#### 4. Método para evitar la confusión conceptual
+
+Para cada escenario, crear una ficha separada por propiedad:
+1. pérdida o daño relevante;
+2. función y activo/persona afectada;
+3. evento iniciador y secuencia causal;
+4. condiciones que permiten el evento;
+5. barreras y mecanismo de actuación;
+6. métrica y ventana;
+7. evidencia directa e indirecta;
+8. incertidumbre y supuestos;
+9. riesgo residual;
+10. autoridad que decide.
+
+La misma secuencia puede alimentar varias fichas, pero cada una debe conservar su propia consecuencia, criterio y evidencia. No sumar «puntuaciones de seguridad, privacidad y safety» en un único score sin una teoría de decisión y legitimidad explícitas.
+
+
 ## L2. Fundamentos matemáticos y formales
 
 Una propiedad debe expresarse respecto de un sistema (S), contexto (C), horizonte (T), población (P), función (F) y criterio (K). Sin estas variables, expresiones como “es seguro”, “es confiable” o “tiene alta disponibilidad” son incompletas.
@@ -69,6 +124,105 @@ El análisis puede usar hazard, exposición, severidad, controlabilidad y barrer
 ### Privacidad
 El riesgo de privacidad debe relacionar acciones de datos con problemas que pueden experimentar individuos y su impacto. No inferir riesgo individual solo a partir de una probabilidad de intrusión. Deben examinarse finalidad, contexto, expectativa, población, inferencias, correlación y posibilidad de asociación/reidentificación.
 
+### Profundización L2 — Derivación, interpretación y límites de los modelos cuantitativos
+
+#### 1. Confiabilidad desde la función de supervivencia
+
+Sea T_f la variable aleatoria de tiempo hasta el fallo definido. La función de distribución acumulada es F(t)=Pr(T_f≤t); la función de supervivencia es R(t)=1−F(t)=Pr(T_f>t). La densidad f(t), cuando existe, describe cómo se distribuye la ocurrencia del fallo en el tiempo. La tasa instantánea de fallo (hazard) es:
+
+`h(t)=f(t)/R(t)`
+
+y la confiabilidad puede escribirse como:
+
+`R(t)=exp[-∫₀ᵗ h(u)du]`
+
+Esta relación permite ver por qué «tasa de fallos» no es siempre un número constante. El modelo exponencial impone h(t)=λ y entonces R(t)=e^(−λt). Es una hipótesis sobre el mecanismo temporal, no una ley natural. Resulta razonable para ciertos procesos de fallos aleatorios con tasa aproximadamente constante; es inadecuado si dominan mortalidad infantil, desgaste, envejecimiento, degradación o cambios de régimen.
+
+Para Weibull de dos parámetros:
+
+`R(t)=exp[-(t/η)^β]`
+`h(t)=(β/η)(t/η)^(β−1)`
+
+η es parámetro de escala y β de forma. β<1 implica hazard decreciente; β=1 recupera el caso exponencial; β>1 implica hazard creciente. Esta lectura no autoriza a afirmar que todo equipo «desgasta» con β>1: la interpretación exige que el modelo ajuste datos y que el mecanismo físico sea compatible. Los datos pueden mezclar poblaciones, modos de fallo o condiciones de uso y producir parámetros engañosos.
+
+**Ejemplo resuelto.** Se registran tiempos de vida en horas de 12 unidades, con 8 fallos observados y 4 unidades que llegan al final del ensayo sin fallar (censura por la derecha). No se debe eliminar las cuatro unidades censuradas ni tratarlas como fallos al tiempo de cierre. Para un modelo paramétrico con densidad f(t;θ) y supervivencia R(t;θ), la contribución de un fallo observado en t_i a la verosimilitud es f(t_i;θ); la contribución de una observación censurada en c_j es R(c_j;θ). La verosimilitud es:
+
+`L(θ)=∏_{i∈F} f(t_i;θ) × ∏_{j∈C} R(c_j;θ)`
+
+La log-verosimilitud se maximiza respecto de θ. Este planteamiento aprovecha que una unidad censurada sobrevivió al menos hasta c_j, sin inventar su tiempo final de fallo. Si la censura depende del estado de salud de la unidad (censura informativa), la hipótesis usual de censura independiente falla y el análisis debe modelar ese mecanismo.
+
+El NIST/SEMATECH Engineering Statistics Handbook, capítulo 8.4.1, describe estimación gráfica y máxima verosimilitud para datos censurados y recomienda MLE como método más preciso y flexible en muchas situaciones, aunque con datos muy escasos el ajuste puede ser inestable. El analista debe reportar estimador, método, diagnóstico de ajuste, intervalos de confianza, censura, población y condiciones de prueba; no basta con reportar un parámetro puntual.
+
+#### 2. Métricas de confiabilidad que no deben intercambiarse
+
+- **MTTF:** tiempo medio hasta fallo de una unidad no reparable o de una vida definida.
+- **MTBF:** métrica de tiempo entre fallos para una unidad reparable, cuya definición operacional debe especificar qué tiempos entran y cómo se cuenta el evento.
+- **MTTR:** término ambiguo si no se define si mide solo reparación activa o el tiempo de restauración completo.
+- **MUT/MDT:** tiempo medio en estado operativo / tiempo medio fuera de servicio, útiles cuando se especifica exactamente el estado y la frontera de servicio.
+- **Failure rate:** puede ser tasa por hora, por demanda, por ciclo o por misión; la unidad y el mecanismo deben acompañarla.
+
+No usar MTBF como «vida garantizada», ni como predicción determinista de cuándo fallará una unidad. En un modelo exponencial, MTBF=1/λ solo bajo los supuestos de tasa constante y proceso aplicable. Para procesos no homogéneos, la media no describe adecuadamente el patrón temporal.
+
+#### 3. Disponibilidad: modelo de estados, no porcentaje aislado
+
+Para un modelo simple de dos estados (Up/Down), con tasa de fallo constante λ y tasa de reparación constante μ, en régimen estacionario:
+
+`A∞=μ/(λ+μ)`
+`U∞=λ/(λ+μ)`
+
+Si MTBF=1/λ y MTTR=1/μ, se obtiene A∞=MTBF/(MTBF+MTTR). Esta equivalencia depende del modelo Markoviano de dos estados y de definiciones coherentes. No incorpora automáticamente logística, mantenimiento preventivo, estados degradados, fallos detectados pero no reparados, dependencia entre unidades ni indisponibilidad planificada.
+
+Para un servicio extremo a extremo, el estado Up debe significar que la función está disponible y cumple su criterio mínimo, no solo que el proceso responde. Definir estados como: normal, degradado aceptable, degradado no aceptable, aislado, recuperación y fuera de servicio. Si una función esencial está disponible solo para parte de la población, reportar disponibilidad por cohorte y función; un promedio global puede ocultar que usuarios críticos no reciben el servicio.
+
+**Ejemplo de disponibilidad en serie.** Si tres dependencias son estrictamente necesarias, con disponibilidad 0,99; 0,995 y 0,999, y se justifica independencia, la disponibilidad conjunta ideal es 0,99×0,995×0,999=0,9841 aproximadamente. No se deben multiplicar SLA publicados de proveedores como si fueran mediciones independientes: pueden compartir región, DNS, proveedor de identidad, KMS, red, energía o personal de operación. Además, las ventanas de medición y exclusiones contractuales pueden diferir.
+
+#### 4. Fallos de causa común y redundancia
+
+Para dos canales redundantes, la fórmula independiente A_sys=1−(1−A₁)(1−A₂) supone que los fallos de cada canal son independientes y que la conmutación funciona. Si un evento común deja indisponibles ambos canales, se requiere modelar esa causa explícitamente. Una aproximación pedagógica puede separar probabilidad de evento común Q_cc de la disponibilidad condicional de los canales si ese evento no ocurre:
+
+`A_sys=(1−Q_cc)[1−(1−A₁|¬CC)(1−A₂|¬CC)]`
+
+El modelo no es universal: Q_cc debe corresponder a la misma ventana y a una definición precisa del evento; A_i deben ser condicionales y no volver a incluir la causa común. No sumar ni multiplicar probabilidades incondicionales y condicionales de forma inconsistente.
+
+**Beta-factor.** En un grupo de componentes similares, el modelo β-factor aproxima la fracción de la tasa de fallo de un componente atribuible a causas comunes que afectan al grupo. En la formulación clásica, se descompone una tasa total λ en componente común βλ y componente independiente (1−β)λ. La forma exacta de incorporar el evento común al árbol depende de la arquitectura, el tamaño del grupo y el modelo adoptado. No interpretar β como probabilidad de fallo común en una ventana sin conversión temporal y supuestos. El alpha-factor y el Multiple Greek Letter (MGL) modelan patrones de fallos múltiples con mayor granularidad y requieren datos más detallados; no son nombres intercambiables para β.
+
+**Cobertura de conmutación.** Si el canal primario falla, el secundario no necesariamente asume la función. La cobertura c representa la probabilidad condicional de que el mecanismo de detección/conmutación tenga éxito bajo las condiciones definidas. Un modelo de standby debe incluir fallos del secundario en espera, fallos de detección, tiempo de conmutación, carga de arranque, dependencia de energía/red/identidad y posibilidad de que el estado de espera esté desactualizado. Si el secundario no se prueba, la disponibilidad aparente puede ser ficticia.
+
+**Procedimiento de análisis CCF:**
+1. definir el grupo de componentes y la función común;
+2. enumerar recursos compartidos (diseño, proveedor, lote, software, configuración, energía, ambiente, mantenimiento, credenciales, personal);
+3. identificar mecanismos causales comunes, no solo similitud nominal;
+4. elegir modelo cualitativo o cuantitativo según datos y decisión;
+5. estimar parámetros con evidencia aplicable y rango de incertidumbre;
+6. ejecutar sensibilidad y revisar qué causa común domina el resultado;
+7. diseñar diversidad/segregación y evaluar su coste de complejidad;
+8. validar la conmutación y la restauración en condiciones controladas;
+9. registrar límites de aplicabilidad.
+
+El NASA Fault Tree Handbook with Aerospace Applications explica que ignorar CCF puede producir resultados excesivamente optimistas y distingue β-factor de modelos más detallados basados en alpha-factor, beta-binomial y MGL. La selección del modelo debe seguir la calidad de datos y el nivel de decisión, no la preferencia por un número simple.
+
+#### 5. Árbol de fallos y límites de independencia
+
+Un fault tree comienza con un evento superior no deseado y lo descompone en eventos básicos mediante puertas AND/OR. Para dos eventos A y B:
+
+- AND: P(A∩B)=P(A)P(B) solo si A y B son independientes.
+- OR: P(A∪B)=P(A)+P(B)−P(A∩B); la fórmula simplificada P(A)+P(B)−P(A)P(B) también exige independencia.
+- Si existe dependencia, usar probabilidad condicional, modelo común explícito o análisis cualitativo sin cuantificación falsa.
+
+Un **minimal cut set** es un conjunto mínimo de eventos básicos cuya ocurrencia basta para producir el evento superior bajo la estructura lógica modelada. «Mínimo» es lógico, no sinónimo de más probable. La cuantificación requiere probabilidades, dependencias y ventanas consistentes. Un árbol no representa automáticamente secuencia temporal, reparación, cambio de modo o respuesta del operador; para ello pueden requerirse árboles dinámicos, modelos de Markov, redes bayesianas, simulación o análisis de estados.
+
+#### 6. Incertidumbre, estimación y decisión
+
+Separar:
+- variabilidad aleatoria inherente al proceso;
+- incertidumbre epistémica por falta de datos/conocimiento;
+- incertidumbre del modelo por selección de estructura o distribución;
+- incertidumbre de parámetros por estimación;
+- incertidumbre operacional por cambios de carga, población, configuración y entorno.
+
+Reportar intervalos y sensibilidad cuando la decisión dependa del parámetro. Si los datos no permiten cuantificar, declarar la limitación y realizar análisis de escenarios/rangos. No sustituir ausencia de evidencia por un valor conservador arbitrario sin explicar la regla de decisión. La incertidumbre no desaparece porque una hoja de cálculo entregue muchos decimales.
+
+
 ## L3. Arquitectura y funcionamiento interno
 
 Las propiedades atraviesan capas técnicas y organizativas:
@@ -82,6 +236,57 @@ Las propiedades atraviesan capas técnicas y organizativas:
 Para cada flujo se debe identificar: origen, destino, propósito, tipo de dato, clasificación, actor, autoridad, transformación, almacenamiento, retención, dependencia, fallo posible y evidencia.
 
 Un diagrama útil no es solo un dibujo de cajas: representa límites de confianza, flujos de datos y autoridad, dependencias, rutas de degradación y recuperación. Una solución de seguridad puede degradar disponibilidad; una solución de disponibilidad puede aumentar exposición; una optimización de observabilidad puede crear un nuevo repositorio de datos sensibles.
+
+### Profundización L3 — Arquitectura causal y modelado de propiedades emergentes
+
+#### 1. Modelar el sistema como red de funciones, flujos y control
+
+Una arquitectura de propiedades debe contener al menos cuatro vistas enlazadas:
+
+1. **Vista funcional:** qué funciones se realizan, en qué secuencia, con qué condiciones de entrada/salida y qué resultado útil.
+2. **Vista de elementos:** personas, hardware, software, datos, servicios externos, instalaciones, procesos y organización que realizan o habilitan esas funciones.
+3. **Vista de interacción:** flujos de control, datos, energía, autoridad, retroalimentación, sincronización y dependencia.
+4. **Vista de assurance:** qué requisito/claim aplica a cada elemento e interacción, qué evidencia respalda su cumplimiento y qué supuestos limitan la conclusión.
+
+La arquitectura no queda completa con un diagrama de cajas. Para cada interfaz, documentar productor, consumidor, protocolo, identidad, autoridad, validación, tolerancia a retraso, comportamiento ante pérdida, dato transmitido, clasificación, retención, modo degradado y evidencia de prueba. Una interfaz puede ser punto de fallo, frontera de confianza y punto de impacto de privacidad simultáneamente.
+
+#### 2. Emergencia y composición
+
+Una propiedad emergente resulta de interacciones entre elementos, no necesariamente de una propiedad aislada de cada uno. Ejemplo: dos servicios individualmente disponibles al 99,9 % pueden producir un servicio extremo a extremo mucho menos disponible si ambos son obligatorios y no existe independencia; un control local puede funcionar correctamente, pero la coordinación entre el operador, el controlador y la interfaz remota puede generar una acción peligrosa por feedback tardío.
+
+Por ello:
+- demostrar que cada componente cumple sus requisitos no demuestra que la composición cumple el requisito del sistema;
+- una prueba de integración debe verificar contratos, secuencia, modos, errores, autoridad y condiciones de degradación;
+- la composición de seguridad necesita justificar límites de confianza, dependencias de raíz, canales de administración y supuestos de aislamiento;
+- la composición de safety debe examinar interacciones, retrasos, coordinación y estados de proceso, no solo tasas de fallo de componentes;
+- la composición de privacidad debe seguir datos e inferencias a través de servicios, réplicas, telemetría, proveedores y modelos derivados.
+
+NIST SP 800-160 Vol. 1 Rev. 1, apéndice D.2, trata el diseño considerando emergencia; apéndice E.7 define el principio de compositional trustworthiness. La implicación didáctica es que cada claim de componente debe declarar sus supuestos de entorno y composición, y el claim de sistema debe demostrar que esos supuestos se cumplen en la integración real.
+
+#### 3. Límites de confianza y dependencias ocultas
+
+Para una arquitectura distribuida, modelar por separado:
+- plano de datos;
+- plano de control;
+- plano de identidad/autorización;
+- plano de administración;
+- plano de claves y secretos;
+- plano de telemetría/auditoría;
+- plano de distribución de software/configuración;
+- plano de recuperación.
+
+Una arquitectura puede separar instancias de datos y seguir teniendo un único punto común de fallo en identidad, DNS, KMS, CI/CD o gestión de configuración. La independencia debe evaluarse por causalidad y no por distancia geográfica o número de máquinas.
+
+**Ejercicio aplicado.** Dos regiones activas comparten un IdP, un KMS y un repositorio de configuración. El diagrama inicial las presenta como redundantes. La revisión de dependencias muestra que la autenticación y el descifrado dependen de servicios comunes; la replicación puede propagar configuración maliciosa. La arquitectura debe introducir escenarios separados: pérdida regional, compromiso de IdP, indisponibilidad de KMS, corrupción del repositorio y error de operador. Cada escenario tiene un impacto distinto y puede requerir una respuesta distinta. No basta con «duplicar el servicio».
+
+#### 4. Construcción de una matriz de trazabilidad arquitectónica
+
+Cada fila debe relacionar:
+
+`Need → Loss/Hazard/Privacy problem → Requirement → Architecture element/interface → Mechanism → Verification → Evidence → Residual risk`
+
+La matriz no es una lista de controles. Es una cadena de razonamiento que permite localizar dónde una necesidad se pierde o queda sin evidencia. Si una función de protección no tiene elemento asignado, existe una brecha de diseño. Si el elemento no tiene prueba, existe una brecha de verificación. Si la prueba no cubre el contexto real, existe una brecha de validez. Si queda riesgo residual sin autoridad de aceptación, existe una brecha de gobernanza.
+
 
 ## L4. Estándares y metodologías
 
@@ -98,6 +303,103 @@ Un diagrama útil no es solo un dibujo de cajas: representa límites de confianz
 
 No confundir marco de resultados, guía de ingeniería, catálogo de controles, norma certificable, regulación y método de análisis de peligros.
 
+### Profundización L4 — Métodos de ingeniería y selección disciplinada
+
+#### 1. Security engineering: de pérdida a requisito, no de control a checklist
+
+NIST SP 800-160 Vol. 1 Rev. 1, capítulo 3 y apéndices G–I, ofrece una secuencia de ingeniería que debe conservarse conceptualmente:
+
+1. **Definir contexto y misión:** propósito, límites, usuarios, operadores, stakeholders, dependencias y condiciones de operación.
+2. **Identificar activos y pérdidas:** no solo datos y equipos; incluir funciones, personas, procesos, reputación, propiedad, ambiente y misión.
+3. **Desarrollar escenarios de pérdida:** fuente de adversidad o fallo, precondiciones, vulnerabilidad, evento, trayectoria causal y consecuencia.
+4. **Determinar necesidades de protección:** desde la perspectiva del stakeholder, del sistema y de los trade-offs de coste, plazo, rendimiento y operación.
+5. **Transformar necesidades en requisitos:** necesarios, completos, consistentes, verificables y preferiblemente libres de implementación prematura.
+6. **Asignar requisitos a arquitectura:** mecanismos, elementos, interfaces, procesos y responsabilidades.
+7. **Analizar alternativas:** qué escenarios mitiga cada alternativa, qué nuevos riesgos introduce y qué supuestos requiere.
+8. **Verificar y validar:** comprobar cumplimiento técnico y adecuación a la misión real, respectivamente.
+9. **Operar y mantener:** cambios, vulnerabilidades, incidentes, obsolescencia, configuración y riesgo residual.
+10. **Retirar:** revocación, migración, borrado, preservación legal y cierre de dependencias.
+
+La distinción entre necesidad, requisito, política y mecanismo es crítica. «Necesitamos que solo personal autorizado cambie la configuración» es una necesidad. «Toda modificación debe estar ligada a una identidad individual y a una autorización por función, con revocación efectiva en el plazo X» es un requisito. «La política prohíbe cambios no autorizados» es una regla de gobierno. «RBAC con aprobación dual» es un mecanismo posible. Si se confunden, el diseño se ata prematuramente a una tecnología y se pierde la capacidad de comparar alternativas.
+
+#### 2. Análisis de peligros STPA: procedimiento operativo
+
+STPA es un método de análisis de peligros basado en sistemas de control. Su objeto es identificar cómo la estructura de control puede permitir pérdidas, incluidas las que surgen de interacciones entre controladores, actuadores, procesos controlados, sensores y modelos mentales/software. No es un FMEA con otro nombre ni requiere que un componente esté roto para que ocurra una acción insegura.
+
+**Paso 0 — Preparar análisis.** Definir propósito, sistema de interés, pérdidas inaceptables, stakeholders, límites y supuestos. Una pérdida debe describir el daño, no la causa. Ejemplo: «L-1: exposición de personas a una concentración de proceso fuera de límites aprobados».
+
+**Paso 1 — Definir pérdidas y peligros.** Pérdida (L) es un resultado no deseado; peligro (H) es una condición del sistema que, junto con un entorno particular, puede conducir a una pérdida. Formular H como estado del sistema, no como «fallo de sensor». Ejemplo: «H-1: el proceso opera con una consigna incompatible con el límite de seguridad bajo las condiciones de operación presentes».
+
+**Paso 2 — Modelar estructura de control.** Dibujar controladores humanos y automatizados, proceso controlado, actuadores, sensores, canales de comunicación y feedback. Marcar quién tiene autoridad para emitir, modificar, inhibir y revocar acciones. Para cada lazo, documentar control action, feedback, proceso model, restricciones, tiempo y modo.
+
+**Paso 3 — Identificar Unsafe Control Actions (UCA).** Para cada acción de control, examinar cuatro categorías:
+- una acción requerida para la seguridad no se proporciona;
+- se proporciona una acción insegura;
+- la acción se proporciona demasiado pronto, demasiado tarde o en secuencia incorrecta;
+- la acción se mantiene demasiado tiempo o se detiene demasiado pronto.
+
+No se debe rellenar cada categoría artificialmente; registrar solo condiciones plausibles y justificar exclusiones. Una UCA describe una acción en contexto que puede conducir a un peligro, no una vulnerabilidad genérica.
+
+**Paso 4 — Construir escenarios causales.** Para cada UCA, analizar cómo puede ocurrir: feedback ausente/inexacto/retardado; modelo de proceso incorrecto; algoritmo o lógica de control defectuosa; conflicto de objetivos; coordinación deficiente; condiciones de carga; cambios de modo; interfaz confusa; autoridad mal asignada; mantenimiento; capacitación; presión organizacional; adversario que altera el canal o la información. La frase «error humano» no es una explicación causal suficiente. Debe explicarse por qué la acción parecía razonable dadas la información, restricciones e incentivos disponibles.
+
+**Paso 5 — Derivar restricciones y requisitos.** Transformar cada escenario en restricciones del sistema, del controlador, de la interfaz y de la organización. Una restricción debe ser comprobable, tener responsable y cubrir los modos relevantes. La solución no debe ser solo «capacitar al operador» si el diseño permite una orden peligrosa o feedback insuficiente.
+
+**Paso 6 — Trazar y validar.** Mantener relación Loss→Hazard→UCA→Scenario→Constraint→Requirement→Design→Test. Revisar escenarios con expertos del proceso y operadores. STPA es iterativo; cambios de arquitectura, operación, regulación o contexto exigen reabrir análisis.
+
+**Mini-ejemplo.** Controlador remoto permite modificar una consigna. UCA-01: «La pasarela entrega una nueva consigna después de perder la vigencia de la autorización, mientras el controlador local está en modo degradado». Escenario: token de autorización no se revoca en una transición de sesión; el proceso model de la pasarela no conoce el modo local; la interfaz no muestra estado obsoleto. Restricciones derivadas: la orden debe validar autorización en el punto de ejecución, incluir versión/estado vigente, ser rechazada si el estado del proceso no está sincronizado y no poder superar límites locales. Pruebas: token revocado, retraso de red, reordenamiento de mensajes, replay, pérdida de feedback y cambio de modo durante la orden. Este ejemplo es ilustrativo y no valida ningún proceso físico real.
+
+#### 3. Elegir métodos sin tratarlos como equivalentes
+
+- **FMEA/FMECA:** analiza modos de fallo de elementos y sus efectos; útil para sistematizar componentes, pero puede perder interacciones emergentes y escenarios adversariales.
+- **FTA:** deduce combinaciones causales de un evento superior; permite análisis cuantitativo si los datos y dependencias son defendibles.
+- **ETA:** explora consecuencias alternativas tras un evento iniciador, condicionadas por barreras y secuencias.
+- **HAZOP:** examina desviaciones sistemáticas respecto a parámetros/guía de proceso; requiere equipo multidisciplinar y conocimiento de proceso.
+- **STPA:** analiza restricciones y acciones de control inseguras en sistemas complejos, incluyendo software y organización.
+- **Bow-tie:** comunica amenazas, evento central, consecuencias y barreras; puede ser útil para gobernanza, pero no sustituye el rigor de un método causal.
+- **Threat modeling:** examina adversarios, activos, fronteras, rutas de ataque y mitigaciones; no sustituye análisis de peligros ni privacidad.
+
+La selección depende de la pregunta, el dominio, los datos, la madurez y el tipo de decisión. Combinar métodos puede ser adecuado, pero debe evitarse sumar artefactos redundantes sin resolver contradicciones.
+
+#### 4. Privacy engineering: análisis de acciones de datos
+
+NISTIR 8062 propone analizar acciones de datos que pueden volverse problemáticas para individuos, su probabilidad y su impacto; el riesgo no se reduce a la posibilidad de acceso no autorizado. El análisis debe modelar:
+
+- sujeto o población;
+- actor que ejecuta la acción;
+- dato original, derivado e inferido;
+- operación: observar, recoger, inferir, agregar, transferir, retener, divulgar, usar para decisión, eliminar;
+- contexto y finalidad;
+- expectativa razonable y asimetría de poder;
+- posibilidad de vinculación con otros datos;
+- efecto individual/colectivo;
+- controles y capacidad de ejercer derechos.
+
+Los objetivos de ingeniería de privacidad de NISTIR 8062 —predictability, manageability y disassociability— se traducen en preguntas técnicas:
+- ¿puede la persona comprender razonablemente qué tratamiento ocurre y qué cambios lo alteran?
+- ¿puede el responsable administrar el dato granularmente, corregirlo, limitarlo, divulgarlo selectivamente y eliminarlo?
+- ¿puede el sistema operar sin asociar eventos a una persona o dispositivo más allá de lo necesario?
+
+PF 1.1 Appendix D relaciona estos objetivos con funciones del Core, pero no convierte los objetivos en categorías legales. La trazabilidad debe ligar requisito de privacidad, acción de datos, impacto individual, control y prueba.
+
+**Caso trabajado.** Una plataforma de soporte guarda el texto íntegro de conversaciones para depuración. El equipo considera que el cifrado y el control de acceso resuelven privacidad. El análisis encuentra: conversaciones contienen datos de terceros; el texto se copia a un proveedor de analítica; los identificadores persisten en logs; los prompts se usan para entrenar un modelo interno; no existe retención definida. El riesgo no es solo filtración. Hay tratamiento secundario, inferencia, exposición de terceros y falta de control del ciclo de vida. Requisitos derivados: separar datos de soporte y analítica; filtrar o transformar campos antes de exportar; prohibir uso secundario por defecto; aplicar retención y borrado verificable en réplicas; limitar accesos por función; registrar transferencias; informar finalidad y base aplicable; probar con corpus sintético que no persistan identificadores. La revisión legal determina la base y obligaciones concretas; la ingeniería no inventa legitimidad jurídica.
+
+#### 5. Requisitos medibles y trazabilidad
+
+Un requisito de calidad debe tener:
+- identificador único y propietario;
+- condición de activación y contexto;
+- comportamiento esperado;
+- umbral y unidad;
+- población/función afectada;
+- método de verificación;
+- evidencia esperada;
+- dependencias y supuestos;
+- excepción autorizada;
+- consecuencia de incumplimiento.
+
+Evitar «debe ser robusto», «debe ser seguro» o «debe tener alta disponibilidad». Ejemplo mejor: «Durante una pérdida de la región primaria, la función F debe continuar en modo degradado para el conjunto de usuarios U durante al menos H horas, sin aceptar cambios de configuración no autorizados; el estado se medirá en una prueba de conmutación con dependencias compartidas declaradas». Los valores H y U deben proceder del análisis de misión, no de una cifra arbitraria.
+
+
 ## L5. Implementación técnica
 
 Convertir las propiedades en requisitos verificables. Ejemplos:
@@ -109,6 +411,87 @@ Convertir las propiedades en requisitos verificables. Ejemplos:
 - Resiliencia: “tras pérdida del componente crítico D, la función esencial E se restaura dentro de RTO, con RPO y validación de integridad definidos”.
 
 Para cada requisito especificar dueño, sistema, condición, métrica, método de verificación, evidencia, excepción y riesgo residual. El requisito no debe prescribir una solución prematuramente si hay alternativas.
+
+### Profundización L5 — Verificación, validación, experimentación y evidencia
+
+#### 1. La prueba debe responder al claim correcto
+
+**Verification** pregunta si el producto o elemento satisface sus requisitos especificados («se construyó correctamente»). **Validation** pregunta si el sistema, en su contexto de uso, satisface las necesidades y la misión de stakeholders («se construyó el sistema correcto»). Una prueba unitaria puede verificar una función de autorización; no valida que el proceso operacional tenga una recuperación segura ni que el control de privacidad sea aceptable para los individuos afectados.
+
+Para cada claim, escoger evidencia congruente:
+- inspección de configuración o artefacto;
+- análisis formal o model checking;
+- prueba unitaria, integración, sistema o aceptación;
+- análisis estadístico de vida/operación;
+- observación operacional;
+- ejercicio de recuperación;
+- auditoría de procesos y autorizaciones;
+- evaluación de impacto y consulta a stakeholders.
+
+Una prueba exitosa solo respalda el escenario, versión, datos, configuración y condiciones ensayadas. Registrar cobertura, exclusiones, instrumentación, falsos positivos/negativos, repetibilidad y amenazas a validez.
+
+#### 2. Assurance case: claim, argumento, evidencia y supuestos
+
+NIST SP 800-160 Vol. 1 Rev. 1, apéndice F, distingue enfoques de assurance desde afirmación (axiomático), análisis y síntesis. El cumplimiento o la demostración aislada no constituyen por sí solos assurance fuerte en sistemas complejos. Un assurance case estructura:
+- **Claim:** propiedad que se afirma sobre el sistema.
+- **Argument:** razonamiento que conecta subclaims, evidencia y supuestos.
+- **Evidence:** pruebas, análisis, inspecciones, mediciones y observaciones.
+- **Assumptions/context:** condiciones necesarias para que el argumento sea válido.
+- **Defeaters/limitations:** circunstancias o evidencia contraria que debilitan la conclusión.
+
+**Ejemplo.** Claim: «La función de recuperación no reintroduce una configuración no confiable». Subclaims: (1) los artefactos restaurados tienen procedencia e integridad verificadas; (2) secretos y credenciales revocados no se reactivan; (3) la configuración restaurada se compara con una línea base aprobada; (4) el servicio no reanuda operaciones sensibles hasta superar comprobaciones. Evidencia: firmas y hashes, pruebas de revocación, diff de configuración, logs de validación, ensayo de recuperación. Supuestos: raíz de confianza y claves de verificación no comprometidas; reloj y registros confiables; inventario completo. Defeaters: compromiso del pipeline de firma, rollback de versión vulnerable, dependencia compartida no modelada, backup corrupto que pasa validación parcial. El claim no se acepta por un «restore test passed» si solo mide tiempo.
+
+#### 3. Experimento de confiabilidad: diseño y análisis mínimo
+
+Antes de probar, definir unidad experimental, mecanismo de fallo, condiciones, criterio de fallo, duración, censura, tamaño de muestra y decisión que se tomará. Un test sin plan previo puede producir un resultado no interpretable.
+
+- **Ensayo de vida:** registra tiempo hasta fallo y censura; puede usar modelos paramétricos/no paramétricos.
+- **Ensayo acelerado:** aumenta estrés (temperatura, voltaje, carga, ciclos) y requiere modelo de aceleración que conecte estrés con condiciones de uso. No extrapolar fuera del rango sin evidencia.
+- **Demostración de confiabilidad:** planifica tiempo/unidades y número de fallos aceptables para probar una meta con confianza especificada. La meta, riesgo del productor/consumidor y criterio de parada deben declararse.
+- **Prueba de disponibilidad:** requiere eventos operativos y tiempos de detección, diagnóstico, decisión, reparación, restauración y validación. El tiempo de reparación activa no sustituye el tiempo fuera de servicio.
+- **Prueba de resiliencia:** define perturbación, función crítica, modo degradado, límites, criterio de recuperación, integridad y condición para retornar a operación normal.
+
+**Censura y MLE.** Si una unidad no falla al terminar el ensayo, su observación es censurada a la derecha; aporta información de supervivencia. En datos multi-censurados, registrar por unidad si el tiempo es fallo, retirada, intervalo o fin de ensayo. La MLE usa densidad para fallos observados y supervivencia para censurados. El NIST Handbook advierte que la estimación gráfica puede ser rápida, mientras que MLE suele ser más precisa y flexible, pero con pocos fallos puede no ser estable. No afirmar una distribución por un gráfico lineal sin contraste.
+
+#### 4. Experimento de resiliencia: no confundir rapidez con recuperación confiable
+
+Definir tres relojes diferentes:
+1. **Tiempo hasta disponibilidad mínima:** cuándo vuelve una función esencial bajo criterio de servicio.
+2. **Tiempo hasta estado confiable:** cuándo se demuestra integridad, autenticidad, configuración, identidad y dependencias confiables.
+3. **Tiempo hasta operación normal:** cuándo se retiran restricciones y el servicio vuelve a todos los niveles.
+
+Un RTO cumplido no demuestra que se recuperó un estado confiable. Un RPO cumplido no demuestra que los datos restaurados sean correctos o que no incluyan una carga maliciosa. Definir también:
+- punto de recuperación y procedencia de la copia;
+- integridad y autenticidad de datos/configuración;
+- estado de claves y secretos;
+- revocación y rotación de credenciales;
+- aislamiento del entorno de recuperación;
+- reconstrucción de dependencias;
+- pruebas funcionales y de seguridad;
+- aprobación de retorno a servicio;
+- rollback si falla la validación.
+
+NIST SP 800-160 Vol. 2 Rev. 1 estructura resiliencia alrededor de anticipar, resistir, recuperar y adaptar. Sus técnicas no se aplican todas a la vez: el propio documento requiere selección y trade-offs según misión, riesgo, entorno técnico y amenazas. La prueba debe vincular cada técnica a un objetivo, un escenario y un resultado medible.
+
+#### 5. Investigación falsable: protocolo completo
+
+Pregunta: «¿La arquitectura A recupera un estado confiable más rápidamente y con menos fallos de integridad que la arquitectura B bajo pérdida/compromiso de identidad y configuración?»
+
+- **Hipótesis nula H0:** no hay diferencia relevante en tiempo hasta estado confiable ni tasa de errores de integridad entre arquitecturas bajo el conjunto de escenarios y condiciones predefinidos.
+- **Hipótesis alternativa H1:** existe diferencia según la métrica primaria definida.
+- **Unidad experimental:** ejecución independiente de recuperación de un entorno aislado con snapshot y configuración conocida.
+- **Variables independientes:** estrategia de aislamiento, fuente de identidad, validación de configuración, tratamiento de secretos.
+- **Variables dependientes:** tiempo a disponibilidad mínima; tiempo a estado confiable; porcentaje de pruebas de integridad superadas; cambios no autorizados aceptados; pérdida de datos; cobertura de evidencia.
+- **Controles:** tamaño del sistema, carga, versiones, topología, tipo de fallo, datos, hardware y operador.
+- **Métrica primaria:** tiempo hasta estado confiable, no solo proceso iniciado o puerto abierto.
+- **Métricas secundarias:** errores, pérdida de datos, desviación de configuración, accesos no autorizados y completitud de logs.
+- **Diseño:** aleatorizar orden de escenarios, repetir por condiciones, separar conjunto de desarrollo y conjunto de evaluación, congelar versiones.
+- **Análisis:** describir distribución, mediana/percentiles, intervalos, diferencias, sensibilidad a escenarios y valores atípicos. No usar promedio si la cola extrema es operacionalmente crítica.
+- **Amenazas a validez:** simulación no representativa, selección de escenarios, aprendizaje del operador, instrumentación incompleta, dependencia entre ejecuciones y sesgo del autor.
+- **Reproducibilidad:** publicar protocolo, semillas, versiones, scripts, datasets sintéticos, logs y criterios de exclusión.
+
+No se ha ejecutado este experimento en este commit. La especificación no debe confundirse con resultados empíricos.
+
 
 ## L6. Análisis avanzado
 
@@ -127,6 +510,42 @@ Dos instancias redundantes no garantizan resiliencia si comparten región, prove
 ### Conflicto 5: backup y recuperación
 Una copia puede estar cifrada con una clave inaccesible, contener corrupción, depender de identidad comprometida o no incluir configuración/metadata. La recuperación exige restauración, validación, aislamiento y confianza en el entorno recuperado.
 
+### Profundización L6 — Análisis integrado de trade-offs y decisiones de arquitectura
+
+#### 1. Una decisión debe comparar consecuencias, no solo controles
+
+Para cada alternativa, construir una tabla de decisión que incluya:
+- objetivo de misión y propiedad prioritaria;
+- escenarios que la alternativa mitiga;
+- escenarios que no cubre;
+- nuevo riesgo creado;
+- impacto en otras propiedades;
+- supuestos técnicos/organizativos;
+- coste de ciclo de vida;
+- reversibilidad y dependencia del proveedor;
+- métrica de éxito;
+- evidencia disponible;
+- riesgo residual y autoridad de aceptación.
+
+No elegir por número de controles ni por puntuación agregada sin sensibilidad. Si una alternativa mejora disponibilidad a costa de permitir operaciones no autorizadas, debe cuantificarse y decidirse explícitamente. Si un control de privacidad reduce telemetría, puede disminuir observabilidad; la respuesta profesional busca telemetría suficiente, selectiva y gobernada, no «todo» o «nada».
+
+#### 2. Patrones de conflicto con análisis causal
+
+**MFA y disponibilidad.** Riesgo de security: credenciales comprometidas. Riesgo de availability: proveedor de identidad, autenticador o canal de recuperación indisponible. Diseño: autenticadores múltiples con independencia real, recuperación con identidad reforzada, credenciales de emergencia limitadas, revocación probada, segregación de privilegios, operación local degradada cuando el análisis de misión lo justifique. Pruebas: IdP fuera de servicio, token revocado, dispositivo perdido, reloj desincronizado, cuenta de emergencia usada y posteriormente cerrada. Métricas: tasa de acceso indebido, tasa de bloqueo legítimo, tiempo de recuperación de identidad y porcentaje de excepciones revisadas. No medir solo adopción de MFA.
+
+**Telemetría y privacidad.** Riesgo de seguridad: falta de evidencia para detectar/contener. Riesgo de privacidad: exceso de datos, asociación de eventos, retención y uso secundario. Diseño: separar evento técnico de identidad personal; minimizar campos; usar identificadores rotatorios cuando proceda; restringir acceso; aplicar retención diferenciada; proteger integridad; documentar finalidad; probar borrado en réplicas y exportaciones. Métricas: cobertura de detección relevante, porcentaje de eventos con datos innecesarios, tiempo de retención real, accesos a logs y borrado verificable. No afirmar que la seudonimización elimina el riesgo de reidentificación.
+
+**Fail-open/fail-closed.** La decisión debe derivarse por función, consecuencia, modo y horizonte. Para cada pérdida de una dependencia, enumerar estados posibles: mantener operación limitada, detener una función, pasar a control local, requerir intervención, aislar un subsistema. Verificar transiciones y feedback. Un modo seguro debe definirse en el contexto físico y operacional, no en abstracto.
+
+**Redundancia y diversidad.** Redundancia mejora tolerancia a fallos independientes; diversidad puede reducir causas comunes de diseño/implementación, pero introduce complejidad, interfaces, formación y costes de mantenimiento. Evaluar independencia causal, no solo marcas o regiones distintas. Validar el canal secundario y su proceso de mantenimiento.
+
+**Backup y restauración.** Un backup útil requiere integridad, autenticidad, disponibilidad de claves, aislamiento frente al compromiso, coherencia transaccional, inventario de dependencias, restauración probada y autorización de retorno. El indicador «backup completado» solo demuestra que terminó un proceso de copia, no que los datos sean recuperables ni confiables.
+
+#### 3. Regla de decisión multicriterio
+
+Cuando no existe una unidad común legítima para convertir daños de seguridad, safety y privacidad en dinero, no sumarlos sin más. Aplicar primero restricciones no compensables (p. ej., límites legales, safety, derechos fundamentales y requisitos obligatorios); luego comparar alternativas dentro del espacio admisible mediante métricas, preferencias explícitas y sensibilidad. Si se usa un modelo ponderado, publicar pesos, justificación, quién los aprobó y cómo cambia el resultado al variar cada peso. Si el resultado cambia con pequeñas variaciones, la decisión es frágil y debe escalarse.
+
+
 ## L7. Perspectiva de seguridad
 
 La unidad debe reconocer que una propiedad puede ser comprometida por adversario, error, accidente, fallo, proveedor o decisión organizativa. Construir para cada escenario:
@@ -140,6 +559,52 @@ La unidad debe reconocer que una propiedad puede ser comprometida por adversario
 8. riesgo residual y decisión responsable.
 
 No confundir control de seguridad con mitigación de safety o privacidad. Puede haber controles comunes, pero cada objetivo necesita análisis de eficacia propio.
+
+### Profundización L7 — Construcción de evidencia y evaluación de competencia
+
+#### 1. Qué demuestra cada clase de evidencia
+
+- **Documentación:** demuestra que existe una especificación o procedimiento escrito; no demuestra que se implemente.
+- **Inspección:** demuestra características observables del artefacto examinado; puede no cubrir comportamiento dinámico.
+- **Prueba:** demuestra comportamiento bajo entradas, estado, configuración y entorno ensayados; no demuestra automáticamente comportamiento fuera de ese dominio.
+- **Análisis:** deriva propiedades a partir de modelos y supuestos; su fuerza depende de la fidelidad del modelo.
+- **Medición operacional:** aporta evidencia en uso real; puede sufrir sesgo de selección, cambios de carga y falta de control experimental.
+- **Auditoría:** examina procesos y registros según criterios; no es por sí sola una prueba de seguridad o safety.
+- **Evaluación independiente:** reduce conflicto de interés, pero no elimina error; requiere competencia, método y acceso a evidencia.
+
+La evidencia debe ser apropiada al claim. Para un claim de disponibilidad, un test unitario no basta. Para un claim de privacidad, un pentest no basta. Para un claim de safety, un checklist de controles no basta.
+
+#### 2. Argumento estructurado mínimo
+
+Para cada propiedad crítica, registrar:
+- claim superior;
+- subclaims por función, interfaz, modo y escenario;
+- argumento causal;
+- evidencia directa/indirecta;
+- supuestos;
+- defeaters conocidos;
+- incertidumbre;
+- limitación de generalización;
+- responsable de aceptación.
+
+Un claim debe poder ser refutado por evidencia. «La solución es robusta» no es falsable. «Ante pérdida de la dependencia de identidad, el controlador local mantiene la función E dentro de límites y no acepta nuevas órdenes remotas no autorizadas durante H, verificado en escenarios S» sí puede ser probado.
+
+#### 3. Evaluación avanzada de conocimiento
+
+Una persona no demuestra competencia experta por memorizar definiciones ni por completar una plantilla. Debe:
+1. explicar el fundamento y los límites del método;
+2. detectar supuestos ocultos y datos incompatibles;
+3. seleccionar el modelo correcto y justificar alternativas;
+4. construir un análisis desde información incompleta sin inventar certeza;
+5. derivar requisitos verificables;
+6. anticipar efectos colaterales;
+7. diseñar pruebas que puedan refutar su propia solución;
+8. interpretar evidencia contraria;
+9. comunicar riesgo residual y escalamiento;
+10. mantener trazabilidad entre claim y evidencia.
+
+La evaluación debe contener un caso nuevo que no sea copia de los ejemplos de enseñanza, datos con censura/ausencia/contradicción, al menos una dependencia común y un trade-off entre propiedades. El evaluado debe explicar qué no puede concluir. Dos evaluadores independientes deben puntuar con rúbrica calibrada; las discrepancias se documentan y resuelven con evidencia, no promediando opiniones sin análisis.
+
 
 ## L8. Investigación científica
 
@@ -178,6 +643,23 @@ Diseño conceptual:
 7. No extrapolar a sistemas OT/medicina/transporte reales: el modelo sintético solo respalda el alcance simulado.
 
 **Estado:** pregunta e hipótesis propuestas; protocolo, datos, ejecución y análisis aún no realizados.
+
+### Profundización L8 — Laboratorios y ejercicios de transferencia dentro del alcance existente
+
+Los laboratorios de esta unidad deben producir artefactos verificables, no solo respuestas narrativas. Usar exclusivamente sistemas simulados o bancos autorizados cuando el caso pueda afectar seguridad física, privacidad o disponibilidad real.
+
+**Laboratorio A — Fiabilidad con censura.** Dataset sintético con tiempo de fallo, observación censurada, condición de carga y modo de fallo. Entregables: diccionario de datos; política de censura; ajuste exponencial y Weibull; comparación de ajuste; intervalos; residuos; sensibilidad; conclusión y limitaciones. Criterio: el alumno no puede tratar censurados como fallos ni seleccionar distribución solo por R².
+
+**Laboratorio B — Causa común y redundancia.** Arquitectura con dos regiones, un proveedor de identidad común, un KMS común y fallos independientes de aplicación. Entregables: diagrama de dependencias; árbol de fallos; conjuntos mínimos; modelo de causa común; comparación de caso independiente frente a CCF; análisis de cobertura; sensibilidad. Criterio: explicar por qué la redundancia aparente no es independencia.
+
+**Laboratorio C — STPA de un servicio socio-técnico.** Sistema simulado de autorización de órdenes y operación local. Entregables: pérdidas, peligros, estructura de control, acciones de control, cuatro categorías UCA, escenarios causales, restricciones y trazabilidad a pruebas. Criterio: formular UCA contextualizadas, no enumerar fallos de componentes como sustituto.
+
+**Laboratorio D — Ingeniería de privacidad.** Flujo sintético de conversaciones de soporte y analítica. Entregables: inventario de acciones de datos; población; propósitos; problemas para individuos; objetivos predictability/manageability/disassociability; requisitos; controles; pruebas de minimización, retención, borrado y uso secundario. Criterio: demostrar que cifrado no cubre por sí solo el riesgo de tratamiento.
+
+**Laboratorio E — Assurance de recuperación.** Entorno aislado con backup, configuración, identidad y claves simuladas. Entregables: claim/subclaims; criterios de retorno; pruebas de integridad y revocación; tiempos hasta servicio y estado confiable; defeaters; evidencia. Criterio: no declarar éxito por restauración rápida si el estado no es confiable.
+
+Cada laboratorio debe registrar versión de datos, semillas, entorno, dependencias, comandos, resultados, errores, reintentos, criterio de aceptación y revisión independiente. No generar ni registrar credenciales reales, datos personales reales ni instrucciones de operación sobre procesos físicos sin autorización.
+
 
 ## L9. Laboratorios y datasets
 
@@ -284,6 +766,23 @@ Entregables: diagrama de contexto, DFD, flujo de autorización, matriz de requis
 | Fuentes | Sin procedencia | Referencias vagas | Fuentes identificadas | Alcance leído y afirmaciones trazables | Lectura crítica contrastada y revisión independiente |
 
 **Umbral:** mínimo 3 en cada dimensión para cierre interno de la unidad; 4 y revisión independiente para sostener afirmación de dominio experto. La unidad permanece abierta hasta administrar la evaluación, revisar fuentes críticas y cerrar no conformidades.
+
+### Profundización L9 — Trazabilidad técnica de fuentes primarias consultadas
+
+La revisión dirigida de esta iteración inspeccionó el texto completo disponible de NIST SP 800-160 Vol. 1 Rev. 1 (195 páginas), NIST SP 800-160 Vol. 2 Rev. 1 (310 páginas) y NISTIR 8062 (49 páginas), además de secciones del NIST/SEMATECH Engineering Statistics Handbook, el NASA Fault Tree Handbook with Aerospace Applications y el STPA Handbook del MIT. «Inspeccionó» significa consulta de texto/PDF y secciones pertinentes, no una revisión normativa integral por especialistas ni una lectura exhaustiva de cada referencia citada dentro de esos documentos.
+
+Referencias técnicas incorporadas a esta profundización:
+
+- Ross, R., Winstead, M. & McEvilley, M. (2022). *Engineering Trustworthy Secure Systems*. NIST SP 800-160 Vol. 1 Rev. 1. Capítulos 2–4; apéndices C–F sobre requisitos, diseño, principios y assurance; apéndices G–I sobre procesos de ciclo de vida, técnicos y de gestión. DOI: https://doi.org/10.6028/NIST.SP.800-160v1r1
+- Ross, R. et al. (2021). *Developing Cyber-Resilient Systems: A Systems Security Engineering Approach*. NIST SP 800-160 Vol. 2 Rev. 1. Secciones 2.1–2.3 y capítulo 3 sobre constructs, técnicas, trade-offs y selección. DOI: https://doi.org/10.6028/NIST.SP.800-160v2r1
+- Brooks, S. et al. (2017). *An Introduction to Privacy Engineering and Risk Management in Federal Systems*. NISTIR 8062. Secciones 2–3 y modelo de riesgo de privacidad. DOI: https://doi.org/10.6028/NIST.IR.8062
+- NIST/SEMATECH. *Engineering Statistics Handbook*, capítulo 8: Assessing Product Reliability, en particular 8.3 (planificación de pruebas) y 8.4.1 (estimación con datos censurados/MLE). https://www.itl.nist.gov/div898/handbook/apr/apr.htm
+- NASA. *Fault Tree Handbook with Aerospace Applications*, Version 1.1. Secciones sobre cuantificación, cobertura y fallos de causa común. https://s3vi.ndc.nasa.gov/ssri-kb/static/resources/Fault%20Tree%20Handbook_NASA.pdf
+- MIT Partnership for Systems Approaches to Safety and Security. *STPA Handbook (MIT-STAMP-001)*. Proceso STPA, estructura de control, UCA, escenarios causales y trazabilidad. https://psas.mit.edu/handbooks
+- NIST Privacy Framework 1.1, Appendix D, prácticas de gestión de riesgo y relación entre objetivos de ingeniería de privacidad y funciones Core. https://www.nist.gov/privacy-framework/privacy-framework/appendix-d
+
+**Precisión de estado:** los documentos NIST se consultaron en sus PDF oficiales; las fuentes NASA, MIT y NIST Handbook se consultaron en secciones relevantes. No se declara lectura completa de normas ISO/IEC de acceso restringido. No se declara validación jurídica colombiana, ensayo en sistema real, estudio empírico ejecutado ni aprobación por especialistas externos. Las ampliaciones son material técnico y pedagógico para revisión; no elevan por sí mismas la madurez T0/O0.
+
 
 ## Fuentes y estado de revisión
 
