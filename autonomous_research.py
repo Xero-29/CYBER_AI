@@ -40,7 +40,6 @@ def load_policy(path: Path = POLICY_PATH) -> dict:
         "max_attempts": int,
         "minimum_free_disk_bytes": int,
         "database_path": str,
-        "report_directory": str,
     }
     for key, expected in required.items():
         if key not in policy or type(policy[key]) is not expected:
@@ -158,6 +157,11 @@ def claim_next(policy: dict) -> dict | None:
         ).fetchone()[0]
         if completed_today >= policy["max_tasks_per_day"]:
             return None
+        active = db.execute(
+            "SELECT COUNT(*) FROM research_tasks WHERE status='running'"
+        ).fetchone()[0]
+        if active:
+            return None
         row = db.execute(
             """SELECT * FROM research_tasks WHERE status='pending'
                AND attempts < ? ORDER BY priority DESC, created_at ASC LIMIT 1""",
@@ -177,7 +181,7 @@ def claim_next(policy: dict) -> dict | None:
         return dict(claimed)
 
 
-def finish_task(policy: dict, task_id: str, report: dict,
+def finish_task(policy: dict, task_id: str,
                 markdown_path: str, json_path: str) -> None:
     with connect(policy) as db:
         cursor = db.execute(
@@ -190,13 +194,15 @@ def finish_task(policy: dict, task_id: str, report: dict,
             raise RuntimeError("La tarea no está en estado running; no se publica el resultado.")
 
 
-def fail_task(policy: dict, task_id: str, error: str) -> None:
+def fail_task(policy: dict, task_id: str, error: str, max_attempts: int = 1) -> None:
     safe_error = str(error)[:500]
     with connect(policy) as db:
         cursor = db.execute(
-            """UPDATE research_tasks SET status='failed', lease_until=NULL,
-               error=?, updated_at=? WHERE task_id=? AND status='running'""",
-            (safe_error, iso_now(), task_id),
+            """UPDATE research_tasks
+               SET status=CASE WHEN attempts < ? THEN 'pending' ELSE 'failed' END,
+                   lease_until=NULL, error=?, updated_at=?
+               WHERE task_id=? AND status='running'""",
+            (max_attempts, safe_error, iso_now(), task_id),
         )
         if cursor.rowcount != 1:
             raise RuntimeError("La tarea no está en estado running.")
@@ -218,8 +224,7 @@ def run_once(policy: dict) -> dict:
         )
         markdown_path, json_path = write_report(report)
         finish_task(
-            policy, task["task_id"], report,
-            str(markdown_path), str(json_path),
+            policy, task["task_id"], str(markdown_path), str(json_path),
         )
         return {
             "status": "awaiting_review",
@@ -230,7 +235,7 @@ def run_once(policy: dict) -> dict:
             "note": "El informe no está aprobado y no se ha incorporado a la memoria.",
         }
     except Exception as error:
-        fail_task(policy, task["task_id"], f"{type(error).__name__}: {error}")
+        fail_task(policy, task["task_id"], f"{type(error).__name__}: {error}", policy["max_attempts"])
         raise
 
 
