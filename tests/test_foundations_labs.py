@@ -7,6 +7,7 @@ from knowledge.deep_modules.foundations.labs.runner import (
     availability_parallel_common_cause, availability_standby_with_common_cause,
     lab08_extended_property_models,
     classify_reference_state, lab09_reference_state_guards,
+    fit_weibull_2p_right_censored, lab10_nist_censored_weibull_example,
 )
 
 class FoundationsLabTests(unittest.TestCase):
@@ -108,7 +109,48 @@ class FoundationsLabTests(unittest.TestCase):
         self.assertTrue(result["all_checks_passed"])
 
     def test_08_full_suite(self):
-        r=run_all(); self.assertTrue(r["synthetic_only"]); self.assertTrue(r["all_checks_passed"])
+        r=run_all(); self.assertFalse(r["synthetic_only"]); self.assertTrue(r["all_checks_passed"])
+
+    def test_19_nist_censored_weibull_example_matches_published_estimates(self):
+        result = lab10_nist_censored_weibull_example()
+        fit = result["fit"]
+        self.assertFalse(result["synthetic"])
+        self.assertTrue(result["reference_match"])
+        self.assertEqual(fit["failures"], 10)
+        self.assertEqual(fit["right_censored"], 10)
+        self.assertAlmostEqual(fit["weibull_shape_beta"], 1.72079726, places=7)
+        self.assertAlmostEqual(fit["weibull_scale_eta_hours"], 606.527558, places=5)
+        self.assertAlmostEqual(fit["weibull_log_likelihood"], -75.13461816, places=7)
+        self.assertAlmostEqual(fit["weibull_aic"], 154.26923633, places=7)
+        self.assertLess(abs(fit["delta_aicc_weibull_minus_exponential"]), 1.0)
+
+    def test_20_censored_observations_change_weibull_fit(self):
+        failures = [54, 187, 216, 240, 244, 335, 361, 373, 375, 386]
+        censored = [500] * 10
+        fit_with_censoring = fit_weibull_2p_right_censored(failures, censored)
+        fit_without_censoring = fit_weibull_2p_right_censored(failures, [])
+        self.assertEqual(fit_with_censoring["right_censored"], 10)
+        self.assertNotAlmostEqual(
+            fit_with_censoring["weibull_scale_eta_hours"],
+            fit_without_censoring["weibull_scale_eta_hours"],
+            places=3,
+        )
+
+    def test_21_weibull_mle_rejects_invalid_or_degenerate_inputs(self):
+        for failures, censored in (
+            ([], [100]),
+            ([0, 10], [100]),
+            ([-1, 10], [100]),
+            ([True, 10], [100]),
+            ([float("nan"), 10], [100]),
+            ([float("inf"), 10], [100]),
+            ([10], [float("nan")]),
+            ([10], [True]),
+        ):
+            with self.subTest(failures=failures, censored=censored):
+                with self.assertRaises(ValueError):
+                    fit_weibull_2p_right_censored(failures, censored)
+
     def test_09_jwt_rejects_duplicate_json_members(self):
         key=b"foundations-lab-hs256-key-32-bytes!"
         token=encode_hs256_jwt({"iss":"issuer","aud":"api","exp":2000,"scope":"read","jti":"j1"},key)
