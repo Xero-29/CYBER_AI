@@ -1034,7 +1034,7 @@ La pregunta de L8 sigue siendo propuesta; no se presenta como resultado de inves
 
 ### Alcance de las pruebas existentes
 
-Los nueve laboratorios documentados (LAB-FND-01A a LAB-FND-09A) son prototipos deterministas de Foundations. Algunos aportan mecanismos útiles (autorización, JWS, integridad de logs, assurance), pero no constituyen por sí mismos evidencia directa de que el estudiante domina esta unidad. LAB-FND-08A añade una prueba matemática específica; las cuatro capacidades siguen requiriendo evaluación en frío de un candidato y revisión independiente.
+Los diez laboratorios documentados (LAB-FND-01A a LAB-FND-10A) combinan prototipos deterministas y un ejemplo de referencia publicado por NIST. LAB-FND-10A reproduce una estimación MLE con censura derecha; no convierte el conjunto publicado en datos de campo de CYBER_AI ni sustituye el diagnóstico estadístico completo. Los laboratorios verifican el comportamiento de los métodos implementados, pero no constituyen por sí mismos evidencia directa de que el estudiante domina esta unidad. Las cuatro capacidades siguen requiriendo evaluación en frío de un candidato y revisión independiente.
 
 ### Estado de cierre
 
@@ -1109,7 +1109,7 @@ Estos controles demuestran consistencia estructural y disponibilidad de los recu
 | NC-01 | No existe evaluación en frío administrada. | La evaluación V2.1 está preparada, pero no hay respuestas reales de candidato ni puntuaciones. | Administrar una variante no conocida, conservar respuestas y calificar con la rúbrica. |
 | NC-02 | No existe doble evaluación independiente. | El autor del contenido no puede validar por sí solo su propio dominio; no hay dos evaluadores externos designados. | Dos especialistas cualificados, calibración previa, calificación ciega y adjudicación documentada. |
 | NC-03 | La validación de seguridad funcional/safety es conceptual. | STPA y análisis de peligros se desarrollan en el documento, pero no hay validación por responsable de proceso ni estándar sectorial aplicado a un sistema delimitado. | Caso sectorial con autoridad competente, restricciones de proceso y evidencia de validación; sin accionar sistemas productivos. |
-| NC-04 | Los modelos de confiabilidad no han sido ajustados contra datos de vida observados. | Hay derivaciones y pruebas matemáticas sintéticas; no hay conjunto empírico, diagnóstico de distribución, intervalos ni análisis de censura ejecutado. | Dataset con procedencia/licencia, censura explícita, comparación de modelos, diagnóstico de ajuste, incertidumbre y análisis de sensibilidad. |
+| NC-04 | Validación estadística de confiabilidad incompleta. | Se añadió LAB-FND-10A: reproducción en código del ejemplo publicado por NIST, con 10 fallos y 10 censuras derechas, MLE Weibull/exponencial y comparación AIC/AICc. Faltan intervalos de confianza, diagnóstico formal de ajuste, covariables y datos de campo. | Completar intervalos/perfiles, diagnóstico y sensibilidad; después validar con datos de campo con procedencia y autorización, si están disponibles. |
 | NC-05 | La disponibilidad/resiliencia no se han probado en una integración representativa. | Los modelos de causa común y standby son deterministas; no se ejecutó failover/restore real ni recuperación completa de identidad, claves, configuración y datos. | Banco aislado, inyección controlada de fallos, cronometraje, integridad antes/después, RTO/RPO observados y rollback. |
 | NC-06 | La revisión de fuentes sectoriales y jurídicas es parcial. | Se inspeccionaron fuentes primarias relevantes, pero no se acredita lectura integral de normas ISO/IEC restringidas ni concepto jurídico colombiano. | Completar revisión por ámbito sectorial y jurisdicción, registrar cláusulas aplicables y revisión profesional cuando corresponda. |
 | NC-07 | La generalización del caso integral no está demostrada. | El caso es sintético y no representa todas las arquitecturas, industrias, poblaciones ni perfiles de riesgo. | Evaluar variantes nuevas, contraejemplos y límites de transferencia sin reutilizar respuestas memorizadas. |
@@ -1138,7 +1138,7 @@ Cada práctica debe preservar protocolo, versión del entorno, datos sintéticos
 | G2 — Fuentes | `in_progress` | Fuentes primarias importantes consultadas; falta completar revisión sectorial y de textos normativos restringidos. |
 | G3 — Profundidad | `in_progress` | Modelos, mecanismos y límites desarrollados; faltan validación independiente y algunas pruebas empíricas. |
 | G4 — Aplicación | `in_progress` | Procedimientos y diseños especificados; falta validar casos sectoriales y recuperación representativa. |
-| G5 — Experimentación | `passed` con alcance restringido | Laboratorios sintéticos ejecutados en CI; no equivale a experimento empírico ni integración real. |
+| G5 — Experimentación | `passed` con alcance restringido | CI ejecuta laboratorios deterministas y reproduce el ejemplo de datos censurados publicado por NIST; no equivale a estudio de campo ni integración real. |
 | G6 — Evaluación | `in_progress` | Instrumento V2.1 preparado; evaluación de candidato no administrada. |
 | G7 — Reproducibilidad | `passed` internamente, alcance restringido | Suite y artefacto reproducidos en Python 3.11/3.12/3.13 en CI; réplica externa independiente pendiente. |
 | G8 — Revisión independiente | `blocked` | No hay dos evaluadores/especialistas independientes designados y actuantes. |
@@ -1151,3 +1151,94 @@ Cada práctica debe preservar protocolo, versión del entorno, datos sintéticos
 - **Decisión:** mantener FND-01.01 abierta. No avanzar a FND-01.02 ni declarar experto este punto hasta cerrar las brechas indicadas.
 
 Este dictamen no certifica al candidato ni a la unidad completa de Foundations. Se limita al punto FND-01.01 y a la evidencia identificada en el commit señalado.
+
+
+## Profundización aplicada — ajuste Weibull con censura derecha y comparación de modelos
+
+### 1. Datos y procedencia
+
+LAB-FND-10A reproduce el ejemplo de máxima verosimilitud de la sección 8.4.1.3 del *NIST/SEMATECH Engineering Statistics Handbook*. El ejemplo publica diez tiempos de fallo exactos (54, 187, 216, 240, 244, 335, 361, 373, 375 y 386 horas) y diez unidades retiradas sin fallo a las 500 horas. Estas diez unidades aportan información de supervivencia hasta 500 horas; no se deben contar como fallos a las 500 horas ni eliminar del análisis. La página de NIST publica los estimadores Weibull de referencia, la log-verosimilitud y AIC. Este es un conjunto de ejemplo estadístico publicado, no un registro de campo de CYBER_AI ni una muestra representativa de un producto actual.
+
+Fuente primaria: [NIST/SEMATECH, 8.4.1.3 — A Weibull maximum likelihood estimation example](https://itl.nist.gov/div898/handbook/apr/section4/apr413.htm). Para la interpretación de la censura tipo I, consultar también [NIST, 8.1.3.1 — Censoring](https://itl.nist.gov/div898/handbook/apr/section1/apr131.htm).
+
+### 2. Verosimilitud con observaciones fallidas y censuradas
+
+Sea (t_i) el tiempo de fallo exacto de cada unidad fallida y (c_j) el tiempo de censura derecha de cada unidad retirada. Para una distribución con densidad (f(t;\theta)) y supervivencia (R(t;\theta)), la verosimilitud correcta es:
+
+\[
+L(\theta)=\prod_{i\in F} f(t_i;\theta)\;\prod_{j\in C}R(c_j;\theta)
+\]
+
+La contribución de una unidad fallida es su densidad en el tiempo observado; la contribución de una unidad censurada es la probabilidad de que haya sobrevivido al menos hasta el instante de retirada. Esta formulación presupone que el mecanismo de censura es independiente del tiempo de fallo, condicional a las variables del modelo. Si la retirada depende de degradación, síntomas o riesgo, la censura puede ser informativa y la verosimilitud anterior deja de representar el proceso observado.
+
+Para Weibull de dos parámetros, con forma \(\beta>0\) y escala \(\eta>0\):
+
+\[
+f(t)=\frac{\beta}{\eta}\left(\frac{t}{\eta}\right)^{\beta-1}
+\exp\left[-\left(\frac{t}{\eta}\right)^\beta\right],
+\qquad
+R(t)=\exp\left[-\left(\frac{t}{\eta}\right)^\beta\right]
+\]
+
+Si hay \(d\) fallos exactos y \(n\) unidades totales, la log-verosimilitud es:
+
+\[
+\ell(\beta,\eta)=d\ln\beta-d\beta\ln\eta
++(\beta-1)\sum_{i\in F}\ln t_i
+-\sum_{k=1}^{n}\left(\frac{x_k}{\eta}\right)^\beta
+\]
+
+donde \(x_k\) contiene tanto tiempos de fallo como tiempos de censura. Para un \(\beta\) dado, el estimador perfilado de escala es:
+
+\[
+\widehat\eta(\beta)=
+\left(\frac{\sum_{k=1}^{n}x_k^\beta}{d}\right)^{1/\beta}
+\]
+
+El estimador de forma resuelve numéricamente:
+
+\[
+\frac{1}{\beta}
++\frac{1}{d}\sum_{i\in F}\ln t_i
+-\frac{\sum_{k=1}^{n}x_k^\beta\ln x_k}
+{\sum_{k=1}^{n}x_k^\beta}=0
+\]
+
+LAB-FND-10A usa bisección acotada para esta raíz y la expresión perfilada de escala. La implementación verifica entradas positivas y finitas, rechaza booleanos y no convierte observaciones censuradas en fallos.
+
+### 3. Resultado reproducido y comparación
+
+La implementación reproduce, dentro de tolerancias explícitas de prueba, los valores publicados por NIST:
+
+| Magnitud | Resultado LAB-FND-10A | Referencia NIST |
+|---|---:|---:|
+| Fallos exactos | 10 | 10 |
+| Censuras derechas a 500 h | 10 | 10 |
+| Forma Weibull \(\widehat\beta\) | 1.72079726 | 1.7208 |
+| Escala Weibull \(\widehat\eta\) | 606.527558 h | 606.5280 h |
+| Log-verosimilitud Weibull | -75.13461816 | -75.135 |
+| AIC Weibull | 154.26923633 | 154.27 |
+
+Se añade una comparación exponencial calculada por el laboratorio sobre las mismas observaciones. Para exponencial, \(\widehat\lambda=d/\sum_k x_k\), con \(d=10\) y tiempo total observado acumulado de 7.771 horas-unidad:
+
+- \(\widehat\lambda=0.0012868357\) por hora.
+- AIC exponencial = 155.11138084.
+- AICc Weibull = 154.97511868.
+- AICc exponencial = 155.33360307.
+- Diferencia AICc (Weibull − exponencial) = -0.35848438.
+
+La diferencia AICc es pequeña. **No permite afirmar que Weibull sea claramente superior** a exponencial en esta muestra. El AIC Weibull publicado por NIST también es muy próximo al AIC lognormal que presenta la misma página (154.27 frente a 154.39). La elección de distribución debe considerar incertidumbre de parámetros, gráficos/diagnósticos de ajuste, plausibilidad física, modos de fallo y sensibilidad; no debe decidirse solo por el menor AIC puntual.
+
+Con los parámetros Weibull ajustados, la supervivencia estimada a 300 horas es aproximadamente 0.74246; bajo el ajuste exponencial es aproximadamente 0.67974. Esta diferencia ilustra que las predicciones dependen de la familia paramétrica. No es una garantía sobre unidades reales ni una estimación transferible fuera de la población y condiciones del ejemplo. El valor \(\widehat\beta>1\) implica hazard creciente dentro del modelo Weibull ajustado; no demuestra por sí solo un mecanismo físico de desgaste.
+
+### 4. Qué demuestra y qué no demuestra la prueba
+
+**Sí demuestra:** el runner conserva las diez observaciones censuradas; maximiza la verosimilitud de Weibull de dos parámetros bajo las hipótesis declaradas; reproduce parámetros y AIC publicados por NIST; calcula una comparación exponencial; rechaza entradas no válidas; y se ejecuta como parte de la suite automatizada.
+
+**No demuestra:** que la censura del ejemplo sea no informativa en una aplicación concreta; que la población sea homogénea; que Weibull o exponencial describan adecuadamente otro sistema; que los intervalos de confianza sean estrechos; que no haya riesgos competitivos, truncamiento o covariables; ni que el resultado prediga la confiabilidad de hardware de CYBER_AI o de un sistema desplegado.
+
+El laboratorio todavía no calcula intervalos de confianza ni hace pruebas formales de bondad de ajuste o residuos. La NC-04 queda **parcialmente cerrada**, no cerrada. El siguiente cierre estadístico requiere perfil de verosimilitud o bootstrap con cobertura comprobada, diagnóstico gráfico/estadístico apropiado, análisis de sensibilidad y, si existe acceso autorizado, datos de campo con procedencia y condiciones documentadas.
+
+### 5. Evidencia automatizada y trazabilidad
+
+El caso se integra como LAB-FND-10A en el runner existente, con pruebas para concordancia con NIST, conservación del número de censuras, diferencia frente al análisis que omite las censuras y rechazo de entradas inválidas. La salida de referencia queda en `knowledge/deep_modules/foundations/labs/results.json`. La ejecución CI debe confirmar que el resultado calculado coincide con el archivo de referencia en las versiones de Python del workflow; hasta que esa ejecución termine, no declarar aprobada la nueva prueba.
