@@ -245,7 +245,16 @@
           "exact observed failure times and right-censoring times",
           "two-parameter Weibull or exponential lifetime model"
         ],
-        "limitations": "Small published example (10 failures, 10 right-censored at 500 h). No covariates, competing risks, interval censoring, truncation, frailty, model-adequacy diagnostics or confidence intervals. AIC/AICc differences this small do not establish a uniquely best model."
+        "limitations": "Small published example (10 failures, 10 right-censored at 500 h). No covariates, competing risks, interval censoring, truncation or frailty. Profile-likelihood intervals use an asymptotic chi-square cutoff and may have inaccurate coverage at this small sample size. Formal goodness-of-fit/residual diagnostics remain outstanding. AIC/AICc differences this small do not establish a uniquely best model.",
+        "weibull_shape_beta_profile_95_ci": [
+          0.90564536,
+          2.88573787
+        ],
+        "weibull_scale_eta_hours_profile_95_ci": [
+          437.55674539,
+          1118.8776247
+        ],
+        "profile_ci_method": "approximate 95% likelihood-ratio profile intervals; chi-square(1) cutoff 3.8414588207"
       },
       "nist_reference": {
         "weibull_shape_beta": 1.7208,
@@ -255,7 +264,7 @@
       },
       "reference_match": true,
       "synthetic": false,
-      "limitations": "Small published example (10 failures, 10 right-censored at 500 h). No covariates, competing risks, interval censoring, truncation, frailty, model-adequacy diagnostics or confidence intervals. AIC/AICc differences this small do not establish a uniquely best model."
+      "limitations": "Small published example (10 failures, 10 right-censored at 500 h). No covariates, competing risks, interval censoring, truncation or frailty. Profile-likelihood intervals use an asymptotic chi-square cutoff and may have inaccurate coverage at this small sample size. Formal goodness-of-fit/residual diagnostics remain outstanding. AIC/AICc differences this small do not establish a uniquely best model."
     }
   },
   "data_scope": "mixed_synthetic_labs_and_published_reference_example"
