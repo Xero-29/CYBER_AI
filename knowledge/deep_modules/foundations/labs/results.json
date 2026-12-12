@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "seed": 20261119,
-  "synthetic_only": true,
+  "synthetic_only": false,
   "checks": {
     "authz_revocation": true,
     "asset_stable_id_beats_hostname": true,
@@ -17,7 +17,8 @@
     "reference_state_guards_valid": true,
     "common_cause_model_validated": true,
     "imperfect_switch_model_validated": true,
-    "sensitivity_is_monotonic": true
+    "sensitivity_is_monotonic": true,
+    "nist_censored_weibull_example_reproduced": true
   },
   "all_checks_passed": true,
   "labs": {
@@ -191,6 +192,71 @@
         "authorized_reentry": "CONTROLLED_REENTRY",
         "sensor_uncertain_during_recovery": "RECOVERY_ISOLATED"
       }
+    },
+    "LAB-FND-10A": {
+      "source": "NIST/SEMATECH Engineering Statistics Handbook, section 8.4.1.3",
+      "source_url": "https://itl.nist.gov/div898/handbook/apr/section4/apr413.htm",
+      "failure_times_hours": [
+        54,
+        187,
+        216,
+        240,
+        244,
+        335,
+        361,
+        373,
+        375,
+        386
+      ],
+      "right_censoring_times_hours": [
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500
+      ],
+      "fit": {
+        "failures": 10,
+        "right_censored": 10,
+        "total_units": 20,
+        "weibull_shape_beta": 1.72079726,
+        "weibull_scale_eta_hours": 606.527558,
+        "weibull_log_likelihood": -75.13461816,
+        "weibull_aic": 154.26923633,
+        "weibull_aicc": 154.97511868,
+        "exponential_rate_per_hour": 0.00128684,
+        "exponential_log_likelihood": -76.55569042,
+        "exponential_aic": 155.11138084,
+        "exponential_aicc": 155.33360307,
+        "delta_aic_weibull_minus_exponential": -0.84214452,
+        "delta_aicc_weibull_minus_exponential": -0.35848438,
+        "weibull_reliability_at_300h": 0.74246143,
+        "exponential_reliability_at_300h": 0.67973606,
+        "weibull_mean_hours": 540.73702547,
+        "weibull_stddev_hours": 323.80582431,
+        "assumptions": [
+          "independent and non-informative right censoring",
+          "homogeneous iid population and one failure mode",
+          "exact observed failure times and right-censoring times",
+          "two-parameter Weibull or exponential lifetime model"
+        ],
+        "limitations": "Small published example (10 failures, 10 right-censored at 500 h). No covariates, competing risks, interval censoring, truncation, frailty, model-adequacy diagnostics or confidence intervals. AIC/AICc differences this small do not establish a uniquely best model."
+      },
+      "nist_reference": {
+        "weibull_shape_beta": 1.7208,
+        "weibull_scale_eta_hours": 606.528,
+        "weibull_log_likelihood": -75.135,
+        "weibull_aic": 154.27
+      },
+      "reference_match": true,
+      "synthetic": false,
+      "limitations": "Small published example (10 failures, 10 right-censored at 500 h). No covariates, competing risks, interval censoring, truncation, frailty, model-adequacy diagnostics or confidence intervals. AIC/AICc differences this small do not establish a uniquely best model."
     }
-  }
+  },
+  "data_scope": "mixed_synthetic_labs_and_published_reference_example"
 }
