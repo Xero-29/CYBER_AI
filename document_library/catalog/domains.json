@@ -1,0 +1,391 @@
+{
+  "schema_version": "1.0.0",
+  "source_of_truth": "knowledge/packs/manifest.json",
+  "expected_area_count": 48,
+  "areas": [
+    {
+      "id": "foundations",
+      "name": "Fundamentos",
+      "existing_knowledge_path": "knowledge/packs/foundations/README.md",
+      "primary_collection": "foundations",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "appsec",
+      "name": "Seguridad web y aplicaciones",
+      "existing_knowledge_path": "knowledge/packs/appsec/README.md",
+      "primary_collection": "appsec",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "api",
+      "name": "Seguridad de API",
+      "existing_knowledge_path": "knowledge/packs/api/README.md",
+      "primary_collection": "api",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "network",
+      "name": "Redes",
+      "existing_knowledge_path": "knowledge/packs/network/README.md",
+      "primary_collection": "network",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "linux",
+      "name": "Linux y Unix",
+      "existing_knowledge_path": "knowledge/packs/linux/README.md",
+      "primary_collection": "linux",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "windows_ad",
+      "name": "Windows y Active Directory",
+      "existing_knowledge_path": "knowledge/packs/windows_ad/README.md",
+      "primary_collection": "windows_ad",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "cloud",
+      "name": "Seguridad cloud",
+      "existing_knowledge_path": "knowledge/packs/cloud/README.md",
+      "primary_collection": "cloud",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "containers",
+      "name": "Contenedores y Kubernetes",
+      "existing_knowledge_path": "knowledge/packs/containers/README.md",
+      "primary_collection": "containers",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "mobile",
+      "name": "Seguridad móvil",
+      "existing_knowledge_path": "knowledge/packs/mobile/README.md",
+      "primary_collection": "mobile",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "crypto",
+      "name": "Criptografía",
+      "existing_knowledge_path": "knowledge/packs/crypto/README.md",
+      "primary_collection": "crypto",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "identity",
+      "name": "Identidad y acceso",
+      "existing_knowledge_path": "knowledge/packs/identity/README.md",
+      "primary_collection": "identity",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "malware",
+      "name": "Análisis de malware",
+      "existing_knowledge_path": "knowledge/packs/malware/README.md",
+      "primary_collection": "malware",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "forensics",
+      "name": "Forense digital",
+      "existing_knowledge_path": "knowledge/packs/forensics/README.md",
+      "primary_collection": "forensics",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "incident_response",
+      "name": "Respuesta a incidentes",
+      "existing_knowledge_path": "knowledge/packs/incident_response/README.md",
+      "primary_collection": "incident_response",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "threat_intel",
+      "name": "Inteligencia de amenazas",
+      "existing_knowledge_path": "knowledge/packs/threat_intel/README.md",
+      "primary_collection": "threat_intel",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "reverse",
+      "name": "Ingeniería inversa",
+      "existing_knowledge_path": "knowledge/packs/reverse/README.md",
+      "primary_collection": "reverse",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "iot_hardware",
+      "name": "IoT y hardware",
+      "existing_knowledge_path": "knowledge/packs/iot_hardware/README.md",
+      "primary_collection": "iot_hardware",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "devsecops",
+      "name": "DevSecOps y supply chain",
+      "existing_knowledge_path": "knowledge/packs/devsecops/README.md",
+      "primary_collection": "devsecops",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "ai_security",
+      "name": "Seguridad de IA",
+      "existing_knowledge_path": "knowledge/packs/ai_security/README.md",
+      "primary_collection": "ai_security",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "governance",
+      "name": "GRC, privacidad y auditoría",
+      "existing_knowledge_path": "knowledge/packs/governance/README.md",
+      "primary_collection": "governance",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "vuln_management",
+      "name": "Gestión de vulnerabilidades",
+      "existing_knowledge_path": "knowledge/packs/vuln_management/README.md",
+      "primary_collection": "vuln_management",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "bug_bounty",
+      "name": "Bug bounty autorizado",
+      "existing_knowledge_path": "knowledge/packs/bug_bounty/README.md",
+      "primary_collection": "bug_bounty",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "secure_arch",
+      "name": "Arquitectura segura",
+      "existing_knowledge_path": "knowledge/packs/secure_arch/README.md",
+      "primary_collection": "secure_arch",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "data_security",
+      "name": "Seguridad de datos",
+      "existing_knowledge_path": "knowledge/packs/data_security/README.md",
+      "primary_collection": "data_security",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "software_engineering",
+      "name": "Ingeniería de software y calidad",
+      "existing_knowledge_path": "knowledge/packs/software_engineering/README.md",
+      "primary_collection": "software_engineering",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "machine_learning",
+      "name": "Aprendizaje automático e ingeniería de IA",
+      "existing_knowledge_path": "knowledge/packs/machine_learning/README.md",
+      "primary_collection": "machine_learning",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "hardware_security",
+      "name": "Hardware, firmware y sistemas embebidos",
+      "existing_knowledge_path": "knowledge/packs/hardware_security/README.md",
+      "primary_collection": "hardware_security",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "mathematics",
+      "name": "Matemáticas, estadística y métodos numéricos",
+      "existing_knowledge_path": "knowledge/packs/mathematics/README.md",
+      "primary_collection": "mathematics",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "soc_siem",
+      "name": "SOC, SIEM y SOAR",
+      "existing_knowledge_path": "knowledge/packs/soc_siem/README.md",
+      "primary_collection": "soc_siem",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "edr_xdr",
+      "name": "EDR, XDR y endpoints",
+      "existing_knowledge_path": "knowledge/packs/edr_xdr/README.md",
+      "primary_collection": "edr_xdr",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "threat_hunting",
+      "name": "Threat hunting",
+      "existing_knowledge_path": "knowledge/packs/threat_hunting/README.md",
+      "primary_collection": "threat_hunting",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "red_team",
+      "name": "Red Team autorizado",
+      "existing_knowledge_path": "knowledge/packs/red_team/README.md",
+      "primary_collection": "red_team",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "wireless_security",
+      "name": "Wireless, Bluetooth y NFC",
+      "existing_knowledge_path": "knowledge/packs/wireless_security/README.md",
+      "primary_collection": "wireless_security",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "ot_ics",
+      "name": "OT, ICS y SCADA",
+      "existing_knowledge_path": "knowledge/packs/ot_ics/README.md",
+      "primary_collection": "ot_ics",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "telecom_5g",
+      "name": "Telecomunicaciones y 5G",
+      "existing_knowledge_path": "knowledge/packs/telecom_5g/README.md",
+      "primary_collection": "telecom_5g",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "automotive_security",
+      "name": "Ciberseguridad automotriz y CAN",
+      "existing_knowledge_path": "knowledge/packs/automotive_security/README.md",
+      "primary_collection": "automotive_security",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "satellite_security",
+      "name": "Satélites y sistemas espaciales",
+      "existing_knowledge_path": "knowledge/packs/satellite_security/README.md",
+      "primary_collection": "satellite_security",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "physical_security",
+      "name": "Seguridad física ciberfísica",
+      "existing_knowledge_path": "knowledge/packs/physical_security/README.md",
+      "primary_collection": "physical_security",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "email_dns_security",
+      "name": "Correo, DNS y dominios",
+      "existing_knowledge_path": "knowledge/packs/email_dns_security/README.md",
+      "primary_collection": "email_dns_security",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "fraud_abuse",
+      "name": "Fraude digital y abuso",
+      "existing_knowledge_path": "knowledge/packs/fraud_abuse/README.md",
+      "primary_collection": "fraud_abuse",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "privacy_engineering",
+      "name": "Ingeniería de privacidad",
+      "existing_knowledge_path": "knowledge/packs/privacy_engineering/README.md",
+      "primary_collection": "privacy_engineering",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "cloud_forensics",
+      "name": "Forense cloud",
+      "existing_knowledge_path": "knowledge/packs/cloud_forensics/README.md",
+      "primary_collection": "cloud_forensics",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "ai_red_team",
+      "name": "Red teaming de IA y agentes",
+      "existing_knowledge_path": "knowledge/packs/ai_red_team/README.md",
+      "primary_collection": "ai_red_team",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "pki_hsm",
+      "name": "PKI, certificados y HSM",
+      "existing_knowledge_path": "knowledge/packs/pki_hsm/README.md",
+      "primary_collection": "pki_hsm",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "post_quantum_crypto",
+      "name": "Criptografía poscuántica",
+      "existing_knowledge_path": "knowledge/packs/post_quantum_crypto/README.md",
+      "primary_collection": "post_quantum_crypto",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "business_continuity",
+      "name": "Continuidad y recuperación",
+      "existing_knowledge_path": "knowledge/packs/business_continuity/README.md",
+      "primary_collection": "business_continuity",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "database_security",
+      "name": "Seguridad de bases de datos",
+      "existing_knowledge_path": "knowledge/packs/database_security/README.md",
+      "primary_collection": "database_security",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    },
+    {
+      "id": "vulnerability_research",
+      "name": "Investigación de vulnerabilidades",
+      "existing_knowledge_path": "knowledge/packs/vulnerability_research/README.md",
+      "primary_collection": "vulnerability_research",
+      "secondary_collections": [],
+      "status": "mapped_not_yet_populated"
+    }
+  ]
+}
