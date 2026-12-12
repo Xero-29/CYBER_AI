@@ -1,0 +1,3209 @@
+{
+  "schema_version": "1.0.0",
+  "source_of_truth": "knowledge/packs/manifest.json",
+  "area_count": 48,
+  "topic_count": 592,
+  "note": "Taxonomía temática inicial para organizar la adquisición documental. Los temas son etiquetas de cobertura, no afirmaciones de que exista documentación descargada o validada. La lista se revisará durante las pruebas posteriores.",
+  "areas": [
+    {
+      "area_id": "foundations",
+      "topics": [
+        {
+          "topic_id": "foundations.001",
+          "title": "Ingeniería de sistemas y ciclo de vida",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "foundations.002",
+          "title": "Propiedades de seguridad, protección, privacidad, fiabilidad y resiliencia",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "foundations.003",
+          "title": "Modelado de amenazas, peligros y riesgos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "foundations.004",
+          "title": "Análisis de riesgos cuantitativo y cualitativo",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "foundations.005",
+          "title": "FMEA/FMECA, FTA, ETA, HAZOP, STPA y Bow-Tie",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "foundations.006",
+          "title": "Fiabilidad: tasas de fallo, supervivencia, hazard y MTBF",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "foundations.007",
+          "title": "Distribuciones exponencial, Weibull y lognormal",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "foundations.008",
+          "title": "Censura, estimación de máxima verosimilitud e intervalos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "foundations.009",
+          "title": "Disponibilidad, mantenibilidad y redundancia",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "foundations.010",
+          "title": "Fallos de causa común y dependencias",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "foundations.011",
+          "title": "Privacidad desde el diseño y minimización",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "foundations.012",
+          "title": "Aseguramiento, verificación, validación y evidencia",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "foundations.013",
+          "title": "Continuidad, recuperación y tolerancia a fallos",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "appsec",
+      "topics": [
+        {
+          "topic_id": "appsec.001",
+          "title": "Arquitectura web y modelo cliente-servidor",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "appsec.002",
+          "title": "HTTP, sesiones, cookies y navegadores",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "appsec.003",
+          "title": "Autenticación, autorización y gestión de sesiones",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "appsec.004",
+          "title": "Control de acceso y aislamiento multiusuario",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "appsec.005",
+          "title": "Validación de entradas y codificación de salidas",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "appsec.006",
+          "title": "Inyección SQL, NoSQL, comandos y plantillas",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "appsec.007",
+          "title": "XSS, CSRF, SSRF y request smuggling",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "appsec.008",
+          "title": "Path traversal, inclusión de archivos y deserialización",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "appsec.009",
+          "title": "CORS, CSP, seguridad del navegador y DOM",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "appsec.010",
+          "title": "Subida y procesamiento seguro de archivos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "appsec.011",
+          "title": "Gestión de secretos y configuración",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "appsec.012",
+          "title": "Seguridad de dependencias y componentes",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "appsec.013",
+          "title": "Pruebas SAST, DAST, IAST y SCA",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "appsec.014",
+          "title": "Modelado de amenazas y revisión de código",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "api",
+      "topics": [
+        {
+          "topic_id": "api.001",
+          "title": "Diseño REST, GraphQL, gRPC y RPC",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "api.002",
+          "title": "Autenticación OAuth 2.0, OIDC, JWT y mTLS",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "api.003",
+          "title": "Autorización por objeto, función y propiedad",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "api.004",
+          "title": "BOLA/IDOR y escalada de privilegios",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "api.005",
+          "title": "Rate limiting, cuotas y protección contra abuso",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "api.006",
+          "title": "Validación de esquemas y contratos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "api.007",
+          "title": "Mass assignment y exposición excesiva de datos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "api.008",
+          "title": "SSRF, inyección y parsing diferencial",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "api.009",
+          "title": "Gestión de claves, tokens y secretos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "api.010",
+          "title": "Versionado, compatibilidad y retirada segura",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "api.011",
+          "title": "Seguridad de webhooks y callbacks",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "api.012",
+          "title": "API gateways, service mesh y mTLS",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "api.013",
+          "title": "Pruebas de contrato, fuzzing y seguridad",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "network",
+      "topics": [
+        {
+          "topic_id": "network.001",
+          "title": "Modelos OSI y TCP/IP",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "network.002",
+          "title": "Ethernet, switching, VLAN y STP",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "network.003",
+          "title": "IPv4, IPv6, subnetting y routing",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "network.004",
+          "title": "ARP, ICMP, DHCP y DNS",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "network.005",
+          "title": "TCP, UDP, QUIC y control de congestión",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "network.006",
+          "title": "NAT, firewalls, ACL y segmentación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "network.007",
+          "title": "VPN, IPsec, TLS y túneles",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "network.008",
+          "title": "BGP, OSPF y protocolos de enrutamiento",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "network.009",
+          "title": "Captura, análisis de paquetes y telemetría",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "network.010",
+          "title": "IDS/IPS, NDR y detección de anomalías",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "network.011",
+          "title": "SDN, NFV y redes definidas por software",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "network.012",
+          "title": "Zero Trust Network Access",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "network.013",
+          "title": "Diseño, capacidad, disponibilidad y troubleshooting",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "linux",
+      "topics": [
+        {
+          "topic_id": "linux.001",
+          "title": "Arquitectura del kernel y espacio de usuario",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "linux.002",
+          "title": "Procesos, señales, scheduling y namespaces",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "linux.003",
+          "title": "Usuarios, grupos, permisos, ACL y capabilities",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "linux.004",
+          "title": "PAM, sudo y control de privilegios",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "linux.005",
+          "title": "systemd, servicios y arranque",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "linux.006",
+          "title": "Filesystem, VFS, montaje y permisos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "linux.007",
+          "title": "Networking, netfilter/nftables y sockets",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "linux.008",
+          "title": "SSH, PKI y administración remota",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "linux.009",
+          "title": "SELinux, AppArmor y LSM",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "linux.010",
+          "title": "Auditoría, journald, logs y trazabilidad",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "linux.011",
+          "title": "Hardening, parcheo y gestión de paquetes",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "linux.012",
+          "title": "Contenedores, cgroups y aislamiento",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "linux.013",
+          "title": "Análisis forense y respuesta en Linux",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "windows_ad",
+      "topics": [
+        {
+          "topic_id": "windows_ad.001",
+          "title": "Arquitectura Windows y Win32/NT",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "windows_ad.002",
+          "title": "Procesos, servicios, registro y seguridad del sistema",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "windows_ad.003",
+          "title": "NTFS, ACL y permisos efectivos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "windows_ad.004",
+          "title": "Autenticación Kerberos y NTLM",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "windows_ad.005",
+          "title": "Active Directory, LDAP y DNS integrado",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "windows_ad.006",
+          "title": "GPO, OU, trusts y delegación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "windows_ad.007",
+          "title": "Entra ID e identidad híbrida",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "windows_ad.008",
+          "title": "PowerShell y automatización segura",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "windows_ad.009",
+          "title": "Windows Defender, Firewall y controles de endpoint",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "windows_ad.010",
+          "title": "Credential Guard, LAPS y protección de credenciales",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "windows_ad.011",
+          "title": "Event Logs, Sysmon y auditoría",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "windows_ad.012",
+          "title": "Hardening, baselines y patch management",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "windows_ad.013",
+          "title": "Ataques y defensa de identidad en laboratorio autorizado",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "cloud",
+      "topics": [
+        {
+          "topic_id": "cloud.001",
+          "title": "Modelos IaaS, PaaS, SaaS y responsabilidad compartida",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "cloud.002",
+          "title": "Arquitectura AWS, Azure y Google Cloud",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "cloud.003",
+          "title": "IAM, roles, políticas y federación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "cloud.004",
+          "title": "Redes virtuales, subredes y perímetros",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "cloud.005",
+          "title": "Almacenamiento, cifrado y exposición de datos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "cloud.006",
+          "title": "KMS, HSM y gestión de secretos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "cloud.007",
+          "title": "Seguridad de workloads y servicios gestionados",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "cloud.008",
+          "title": "Configuración segura y CSPM",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "cloud.009",
+          "title": "Logging, detección y respuesta cloud",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "cloud.010",
+          "title": "Controles de postura y cumplimiento",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "cloud.011",
+          "title": "Serverless y seguridad de funciones",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "cloud.012",
+          "title": "Multi-cloud, soberanía y aislamiento",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "cloud.013",
+          "title": "Resiliencia, backup y recuperación cloud",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "containers",
+      "topics": [
+        {
+          "topic_id": "containers.001",
+          "title": "Namespaces, cgroups y aislamiento de procesos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "containers.002",
+          "title": "Imágenes, capas, registries y provenance",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "containers.003",
+          "title": "Docker/OCI y configuración segura",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "containers.004",
+          "title": "Kubernetes: arquitectura y plano de control",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "containers.005",
+          "title": "RBAC, service accounts y admission control",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "containers.006",
+          "title": "NetworkPolicy y segmentación de pods",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "containers.007",
+          "title": "Secrets, configmaps y gestión de claves",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "containers.008",
+          "title": "Pod Security Standards y hardening",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "containers.009",
+          "title": "Runtime security, seccomp, AppArmor y capabilities",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "containers.010",
+          "title": "Supply chain, SBOM y firma de imágenes",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "containers.011",
+          "title": "Service mesh y mTLS",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "containers.012",
+          "title": "Detección, auditoría y respuesta en clusters",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "containers.013",
+          "title": "Backup, recuperación y seguridad multi-tenant",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "mobile",
+      "topics": [
+        {
+          "topic_id": "mobile.001",
+          "title": "Arquitectura Android e iOS",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "mobile.002",
+          "title": "Sandboxing, permisos y aislamiento de aplicaciones",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "mobile.003",
+          "title": "Almacenamiento local y protección de secretos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "mobile.004",
+          "title": "Keystore, Keychain y criptografía móvil",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "mobile.005",
+          "title": "Autenticación biométrica y sesiones",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "mobile.006",
+          "title": "Seguridad de comunicaciones y TLS",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "mobile.007",
+          "title": "IPC, intents, deep links y URL schemes",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "mobile.008",
+          "title": "WebViews y puentes JavaScript",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "mobile.009",
+          "title": "Ingeniería inversa y análisis estático/dinámico",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "mobile.010",
+          "title": "Protección de APIs móviles",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "mobile.011",
+          "title": "Hardening, integridad y attestation",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "mobile.012",
+          "title": "Privacidad, telemetría y SDK de terceros",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "mobile.013",
+          "title": "Pruebas móviles y OWASP MASVS",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "crypto",
+      "topics": [
+        {
+          "topic_id": "crypto.001",
+          "title": "Fundamentos matemáticos y teoría de números",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "crypto.002",
+          "title": "Entropía, aleatoriedad y generadores criptográficos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "crypto.003",
+          "title": "Cifrados simétricos y modos de operación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "crypto.004",
+          "title": "Funciones hash y resistencia a colisiones",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "crypto.005",
+          "title": "MAC, HMAC y autenticidad",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "crypto.006",
+          "title": "Criptografía asimétrica y curvas elípticas",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "crypto.007",
+          "title": "Intercambio de claves y establecimiento de sesión",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "crypto.008",
+          "title": "Firmas digitales y no repudio",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "crypto.009",
+          "title": "Protocolos TLS y análisis de handshake",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "crypto.010",
+          "title": "Gestión del ciclo de vida de claves",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "crypto.011",
+          "title": "Criptoanálisis y modelos de adversario",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "crypto.012",
+          "title": "Implementaciones constantes y canales laterales",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "crypto.013",
+          "title": "Agilidad criptográfica y migración poscuántica",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "identity",
+      "topics": [
+        {
+          "topic_id": "identity.001",
+          "title": "Modelos de identidad digital y ciclo de vida",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "identity.002",
+          "title": "Autenticación, autorización y accounting",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "identity.003",
+          "title": "OAuth 2.0, OpenID Connect y SAML",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "identity.004",
+          "title": "Kerberos, LDAP y directorios",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "identity.005",
+          "title": "MFA, passkeys y autenticación resistente al phishing",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "identity.006",
+          "title": "RBAC, ABAC, ReBAC y PBAC",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "identity.007",
+          "title": "Privileged Access Management",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "identity.008",
+          "title": "Identity Governance and Administration",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "identity.009",
+          "title": "Federación, SSO y confianza entre dominios",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "identity.010",
+          "title": "Gestión de sesiones, tokens y credenciales",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "identity.011",
+          "title": "Workload identity y service accounts",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "identity.012",
+          "title": "Zero Trust y evaluación continua",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "identity.013",
+          "title": "Auditoría, detección de abuso y recuperación de cuentas",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "malware",
+      "topics": [
+        {
+          "topic_id": "malware.001",
+          "title": "Taxonomía, comportamiento y familias de malware",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "malware.002",
+          "title": "Formatos PE, ELF, Mach-O y scripts",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "malware.003",
+          "title": "Análisis estático y desensamblado",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "malware.004",
+          "title": "Análisis dinámico y sandboxing",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "malware.005",
+          "title": "Persistencia, ejecución y evasión",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "malware.006",
+          "title": "Cargadores, empaquetadores y ofuscación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "malware.007",
+          "title": "C2, protocolos y comportamiento de red",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "malware.008",
+          "title": "Ransomware, spyware, loaders y botnets",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "malware.009",
+          "title": "Memoria, procesos e indicadores conductuales",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "malware.010",
+          "title": "YARA, firmas y reglas de detección",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "malware.011",
+          "title": "Análisis de muestras y extracción de IOCs",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "malware.012",
+          "title": "Atribución técnica y límites de confianza",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "malware.013",
+          "title": "Contención y análisis seguro en laboratorio aislado",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "forensics",
+      "topics": [
+        {
+          "topic_id": "forensics.001",
+          "title": "Principios forenses, integridad y cadena de custodia",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "forensics.002",
+          "title": "Adquisición física y lógica de evidencia",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "forensics.003",
+          "title": "Imágenes de disco, particiones y filesystems",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "forensics.004",
+          "title": "Sistemas de archivos NTFS, ext4, APFS y FAT",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "forensics.005",
+          "title": "Memoria RAM y análisis de procesos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "forensics.006",
+          "title": "Artefactos de Windows, Linux y macOS",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "forensics.007",
+          "title": "Logs, timelines y correlación temporal",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "forensics.008",
+          "title": "Navegadores, correo y aplicaciones",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "forensics.009",
+          "title": "Móviles y dispositivos extraíbles",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "forensics.010",
+          "title": "Redes, PCAP y evidencia distribuida",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "forensics.011",
+          "title": "Recuperación de archivos y carving",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "forensics.012",
+          "title": "Herramientas, validación y reproducibilidad",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "forensics.013",
+          "title": "Informes periciales y presentación de evidencia",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "incident_response",
+      "topics": [
+        {
+          "topic_id": "incident_response.001",
+          "title": "Preparación y capacidad de respuesta",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "incident_response.002",
+          "title": "Detección, triage y clasificación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "incident_response.003",
+          "title": "Análisis de alcance e impacto",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "incident_response.004",
+          "title": "Contención a corto y largo plazo",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "incident_response.005",
+          "title": "Erradicación y recuperación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "incident_response.006",
+          "title": "Preservación de evidencia y cadena de custodia",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "incident_response.007",
+          "title": "Playbooks y procedimientos operativos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "incident_response.008",
+          "title": "Coordinación, comunicación y escalamiento",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "incident_response.009",
+          "title": "Respuesta a ransomware y compromiso de identidad",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "incident_response.010",
+          "title": "Cloud, endpoints y entornos híbridos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "incident_response.011",
+          "title": "Análisis post-incidente y lecciones aprendidas",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "incident_response.012",
+          "title": "Métricas, ejercicios y mejora continua",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "threat_intel",
+      "topics": [
+        {
+          "topic_id": "threat_intel.001",
+          "title": "Ciclo de inteligencia y requisitos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "threat_intel.002",
+          "title": "Strategic, operational, tactical y technical intelligence",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "threat_intel.003",
+          "title": "Fuentes OSINT, comerciales y gubernamentales",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "threat_intel.004",
+          "title": "Recolección, validación y enriquecimiento",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "threat_intel.005",
+          "title": "Indicadores de compromiso y su caducidad",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "threat_intel.006",
+          "title": "TTP, ATT&CK y análisis de comportamiento",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "threat_intel.007",
+          "title": "STIX, TAXII y formatos de intercambio",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "threat_intel.008",
+          "title": "Análisis de campañas y clústeres",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "threat_intel.009",
+          "title": "Atribución, confianza y sesgos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "threat_intel.010",
+          "title": "Inteligencia de vulnerabilidades",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "threat_intel.011",
+          "title": "Producción de informes y difusión",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "threat_intel.012",
+          "title": "Medición de utilidad y retroalimentación",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "reverse",
+      "topics": [
+        {
+          "topic_id": "reverse.001",
+          "title": "Arquitecturas de CPU y convenciones ABI",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "reverse.002",
+          "title": "Assembly x86/x64, ARM y RISC-V",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "reverse.003",
+          "title": "Formatos ejecutables y linking",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "reverse.004",
+          "title": "Desensamblado y decompilación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "reverse.005",
+          "title": "Análisis de flujo de control y datos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "reverse.006",
+          "title": "Depuración y tracing",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "reverse.007",
+          "title": "Análisis dinámico e instrumentación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "reverse.008",
+          "title": "Ofuscación y anti-análisis",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "reverse.009",
+          "title": "Protocolos y formatos propietarios",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "reverse.010",
+          "title": "Firmware y binarios embebidos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "reverse.011",
+          "title": "Reconstrucción de algoritmos y protocolos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "reverse.012",
+          "title": "Documentación reproducible y límites legales",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "iot_hardware",
+      "topics": [
+        {
+          "topic_id": "iot_hardware.001",
+          "title": "Arquitectura de sistemas IoT",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "iot_hardware.002",
+          "title": "Microcontroladores y SoC",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "iot_hardware.003",
+          "title": "Sensores, actuadores y buses",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "iot_hardware.004",
+          "title": "UART, SPI, I2C, JTAG y SWD",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "iot_hardware.005",
+          "title": "Boot ROM, bootloader y secure boot",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "iot_hardware.006",
+          "title": "Firmware, actualización OTA y rollback",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "iot_hardware.007",
+          "title": "Identidad y aprovisionamiento de dispositivos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "iot_hardware.008",
+          "title": "Protocolos MQTT, CoAP y Matter",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "iot_hardware.009",
+          "title": "Gestión de claves y almacenamiento seguro",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "iot_hardware.010",
+          "title": "Modelado de amenazas del dispositivo",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "iot_hardware.011",
+          "title": "Análisis de hardware y firmware en laboratorio",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "iot_hardware.012",
+          "title": "Ciclo de vida, mantenimiento y fin de soporte",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "devsecops",
+      "topics": [
+        {
+          "topic_id": "devsecops.001",
+          "title": "Ciclo de vida seguro de desarrollo",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "devsecops.002",
+          "title": "CI/CD y controles de pipeline",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "devsecops.003",
+          "title": "SAST, DAST, SCA e IaC scanning",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "devsecops.004",
+          "title": "Gestión de dependencias y repositorios",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "devsecops.005",
+          "title": "SBOM, provenance y attestations",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "devsecops.006",
+          "title": "Firmado de artefactos y builds reproducibles",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "devsecops.007",
+          "title": "Secret scanning y rotación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "devsecops.008",
+          "title": "Seguridad de runners y agentes",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "devsecops.009",
+          "title": "Infraestructura como código y policy as code",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "devsecops.010",
+          "title": "Controles de despliegue y separación de funciones",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "devsecops.011",
+          "title": "Gestión de vulnerabilidades en SDLC",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "devsecops.012",
+          "title": "Supply chain y marcos SLSA",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "devsecops.013",
+          "title": "Observabilidad, rollback y respuesta",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "ai_security",
+      "topics": [
+        {
+          "topic_id": "ai_security.001",
+          "title": "Fundamentos de ML y sistemas generativos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ai_security.002",
+          "title": "Ciclo de vida y superficie de ataque de IA",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ai_security.003",
+          "title": "Envenenamiento de datos y datasets",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ai_security.004",
+          "title": "Evasión, adversarial examples y robustez",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ai_security.005",
+          "title": "Extracción, inversión y privacidad de modelos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ai_security.006",
+          "title": "Robo de modelo y abuso de APIs",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ai_security.007",
+          "title": "Seguridad de RAG, embeddings y vector stores",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ai_security.008",
+          "title": "Prompt injection y manejo de instrucciones",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ai_security.009",
+          "title": "Seguridad de herramientas y conectores",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ai_security.010",
+          "title": "Aislamiento, permisos y sandbox de agentes",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ai_security.011",
+          "title": "Evaluación de riesgos y red teaming",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ai_security.012",
+          "title": "Gobernanza, transparencia y monitorización",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "governance",
+      "topics": [
+        {
+          "topic_id": "governance.001",
+          "title": "Gobierno de seguridad y responsabilidades",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "governance.002",
+          "title": "Sistemas de gestión y políticas",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "governance.003",
+          "title": "Gestión de riesgos empresariales",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "governance.004",
+          "title": "ISO 27001, 27002 y 27005",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "governance.005",
+          "title": "NIST CSF y marcos de control",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "governance.006",
+          "title": "Auditoría, evidencia y trazabilidad",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "governance.007",
+          "title": "Cumplimiento legal y regulatorio",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "governance.008",
+          "title": "Gestión de terceros y proveedores",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "governance.009",
+          "title": "Clasificación y tratamiento de información",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "governance.010",
+          "title": "Métricas, indicadores y reporting",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "governance.011",
+          "title": "Gestión de excepciones y aceptación de riesgos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "governance.012",
+          "title": "Continuidad, crisis y gobierno de resiliencia",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "vuln_management",
+      "topics": [
+        {
+          "topic_id": "vuln_management.001",
+          "title": "Taxonomía y ciclo de vida de vulnerabilidades",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "vuln_management.002",
+          "title": "CVE, CWE, CVSS y CPE",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "vuln_management.003",
+          "title": "Descubrimiento y escaneo autenticado",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "vuln_management.004",
+          "title": "Priorización contextual y exposición",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "vuln_management.005",
+          "title": "Validación y reducción de falsos positivos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "vuln_management.006",
+          "title": "Coordinación de divulgación responsable",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "vuln_management.007",
+          "title": "Parcheo, mitigación y compensating controls",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "vuln_management.008",
+          "title": "Vulnerability intelligence y KEV",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "vuln_management.009",
+          "title": "Gestión de activos y superficie de ataque",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "vuln_management.010",
+          "title": "SLAs, excepciones y riesgo residual",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "vuln_management.011",
+          "title": "Métricas de remediación y exposición",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "bug_bounty",
+      "topics": [
+        {
+          "topic_id": "bug_bounty.001",
+          "title": "Alcance, autorización y reglas de engagement",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "bug_bounty.002",
+          "title": "Reconocimiento pasivo y activo permitido",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "bug_bounty.003",
+          "title": "Metodología de pruebas web y API",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "bug_bounty.004",
+          "title": "Validación de impacto y reproducibilidad",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "bug_bounty.005",
+          "title": "Control de falsos positivos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "bug_bounty.006",
+          "title": "Evidencia segura y minimización de datos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "bug_bounty.007",
+          "title": "Redacción de informes técnicos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "bug_bounty.008",
+          "title": "Severidad y priorización de hallazgos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "bug_bounty.009",
+          "title": "Coordinación y divulgación responsable",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "bug_bounty.010",
+          "title": "Ética, límites y protección de terceros",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "secure_arch",
+      "topics": [
+        {
+          "topic_id": "secure_arch.001",
+          "title": "Principios y patrones de arquitectura segura",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "secure_arch.002",
+          "title": "Requisitos de seguridad y atributos de calidad",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "secure_arch.003",
+          "title": "Modelado de amenazas y trust boundaries",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "secure_arch.004",
+          "title": "Zero Trust y defensa en profundidad",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "secure_arch.005",
+          "title": "Segmentación y aislamiento",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "secure_arch.006",
+          "title": "Arquitecturas distribuidas y microservicios",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "secure_arch.007",
+          "title": "Gestión de identidades y secretos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "secure_arch.008",
+          "title": "Criptografía y protección de datos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "secure_arch.009",
+          "title": "Resiliencia, redundancia y degradación segura",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "secure_arch.010",
+          "title": "Arquitecturas cloud y edge",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "secure_arch.011",
+          "title": "Revisión de diseño y análisis de trade-offs",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "secure_arch.012",
+          "title": "Aseguramiento y documentación arquitectónica",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "data_security",
+      "topics": [
+        {
+          "topic_id": "data_security.001",
+          "title": "Clasificación y ciclo de vida de datos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "data_security.002",
+          "title": "Cifrado en reposo, tránsito y uso",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "data_security.003",
+          "title": "Tokenización, masking y seudonimización",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "data_security.004",
+          "title": "DLP y prevención de exfiltración",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "data_security.005",
+          "title": "Control de acceso y autorización de datos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "data_security.006",
+          "title": "Bases de datos, data lakes y warehouses",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "data_security.007",
+          "title": "Backups, retención y borrado seguro",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "data_security.008",
+          "title": "Integridad, procedencia y linaje",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "data_security.009",
+          "title": "Compartición y transferencia de datos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "data_security.010",
+          "title": "Seguridad de pipelines y ETL",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "data_security.011",
+          "title": "Data governance y calidad",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "data_security.012",
+          "title": "Privacidad y minimización",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "software_engineering",
+      "topics": [
+        {
+          "topic_id": "software_engineering.001",
+          "title": "Fundamentos de programación y algoritmos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "software_engineering.002",
+          "title": "Estructuras de datos y complejidad",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "software_engineering.003",
+          "title": "Diseño modular y principios SOLID",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "software_engineering.004",
+          "title": "Arquitectura y patrones de diseño",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "software_engineering.005",
+          "title": "Concurrencia, paralelismo y sincronización",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "software_engineering.006",
+          "title": "Sistemas distribuidos y consistencia",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "software_engineering.007",
+          "title": "Bases de datos y persistencia",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "software_engineering.008",
+          "title": "Testing unitario, integración y sistema",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "software_engineering.009",
+          "title": "Verificación formal y análisis estático",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "software_engineering.010",
+          "title": "Depuración, profiling y rendimiento",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "software_engineering.011",
+          "title": "Gestión de configuración y versiones",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "software_engineering.012",
+          "title": "Calidad, mantenibilidad y deuda técnica",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "software_engineering.013",
+          "title": "Fiabilidad, observabilidad y operación",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "machine_learning",
+      "topics": [
+        {
+          "topic_id": "machine_learning.001",
+          "title": "Álgebra lineal, cálculo y optimización para ML",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "machine_learning.002",
+          "title": "Probabilidad, estadística e inferencia",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "machine_learning.003",
+          "title": "Aprendizaje supervisado y no supervisado",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "machine_learning.004",
+          "title": "Deep learning y redes neuronales",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "machine_learning.005",
+          "title": "Transformers y modelos de lenguaje",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "machine_learning.006",
+          "title": "Entrenamiento, regularización y generalización",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "machine_learning.007",
+          "title": "Evaluación, métricas y validación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "machine_learning.008",
+          "title": "Feature engineering y pipelines de datos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "machine_learning.009",
+          "title": "MLOps, versionado y reproducibilidad",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "machine_learning.010",
+          "title": "Inferencia, cuantización y despliegue local",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "machine_learning.011",
+          "title": "Interpretabilidad, calibración y robustez",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "machine_learning.012",
+          "title": "Privacidad, sesgo y seguridad de modelos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "machine_learning.013",
+          "title": "Sistemas multimodales y agentes",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "hardware_security",
+      "topics": [
+        {
+          "topic_id": "hardware_security.001",
+          "title": "Arquitectura de computadores y microarquitectura",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "hardware_security.002",
+          "title": "CPU, memoria, buses y periféricos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "hardware_security.003",
+          "title": "Firmware, BIOS/UEFI y boot chain",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "hardware_security.004",
+          "title": "Secure boot, measured boot y attestation",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "hardware_security.005",
+          "title": "TPM, HSM y raíces de confianza",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "hardware_security.006",
+          "title": "TEE, enclaves y confidential computing",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "hardware_security.007",
+          "title": "Side channels y fault injection",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "hardware_security.008",
+          "title": "JTAG, debug interfaces y ciclo de vida",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "hardware_security.009",
+          "title": "Diseño seguro de PCB y componentes",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "hardware_security.010",
+          "title": "Firmware signing y actualización segura",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "hardware_security.011",
+          "title": "Cadena de suministro y trojanización",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "hardware_security.012",
+          "title": "Evaluación, certificación y análisis físico",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "mathematics",
+      "topics": [
+        {
+          "topic_id": "mathematics.001",
+          "title": "Lógica, conjuntos y demostración",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "mathematics.002",
+          "title": "Álgebra lineal y espacios vectoriales",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "mathematics.003",
+          "title": "Cálculo diferencial e integral",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "mathematics.004",
+          "title": "Ecuaciones diferenciales",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "mathematics.005",
+          "title": "Probabilidad y variables aleatorias",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "mathematics.006",
+          "title": "Estadística descriptiva e inferencial",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "mathematics.007",
+          "title": "Estimación, MLE y pruebas de hipótesis",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "mathematics.008",
+          "title": "Procesos estocásticos y cadenas de Markov",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "mathematics.009",
+          "title": "Análisis de supervivencia y fiabilidad",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "mathematics.010",
+          "title": "Optimización convexa y no convexa",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "mathematics.011",
+          "title": "Métodos numéricos y análisis de error",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "mathematics.012",
+          "title": "Teoría de la información y entropía",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "mathematics.013",
+          "title": "Teoría de grafos y combinatoria",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "soc_siem",
+      "topics": [
+        {
+          "topic_id": "soc_siem.001",
+          "title": "Arquitectura y funciones de un SOC",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "soc_siem.002",
+          "title": "Fuentes de telemetría y normalización",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "soc_siem.003",
+          "title": "SIEM, parsing y correlación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "soc_siem.004",
+          "title": "Reglas de detección y analítica",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "soc_siem.005",
+          "title": "Lenguajes de consulta y hunting",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "soc_siem.006",
+          "title": "SOAR, playbooks y automatización",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "soc_siem.007",
+          "title": "Gestión de alertas y triage",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "soc_siem.008",
+          "title": "MITRE ATT&CK y cobertura de detección",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "soc_siem.009",
+          "title": "Threat intelligence operacional",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "soc_siem.010",
+          "title": "Métricas SOC y calidad de detección",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "soc_siem.011",
+          "title": "Retención, privacidad y costes de logs",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "soc_siem.012",
+          "title": "Pruebas purple team y mejora continua",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "edr_xdr",
+      "topics": [
+        {
+          "topic_id": "edr_xdr.001",
+          "title": "Arquitectura de agentes y sensores endpoint",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "edr_xdr.002",
+          "title": "Telemetría de procesos, archivos y red",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "edr_xdr.003",
+          "title": "Detección basada en firmas y comportamiento",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "edr_xdr.004",
+          "title": "EDR, XDR y correlación multi-dominio",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "edr_xdr.005",
+          "title": "Respuesta remota y aislamiento de endpoints",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "edr_xdr.006",
+          "title": "Análisis de memoria y comportamiento",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "edr_xdr.007",
+          "title": "Reglas, exclusiones y tuning",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "edr_xdr.008",
+          "title": "Integración con SIEM y SOAR",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "edr_xdr.009",
+          "title": "Cobertura ATT&CK y validación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "edr_xdr.010",
+          "title": "Evasión defensiva y límites de detección",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "edr_xdr.011",
+          "title": "Privacidad, rendimiento y despliegue",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "edr_xdr.012",
+          "title": "Forense y respuesta desde endpoint",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "threat_hunting",
+      "topics": [
+        {
+          "topic_id": "threat_hunting.001",
+          "title": "Hipótesis de hunting y ciclo analítico",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "threat_hunting.002",
+          "title": "Fuentes de datos y calidad de telemetría",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "threat_hunting.003",
+          "title": "TTP y comportamiento adversario",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "threat_hunting.004",
+          "title": "Lenguajes KQL, SPL y Sigma",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "threat_hunting.005",
+          "title": "Análisis temporal y estadístico",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "threat_hunting.006",
+          "title": "Hunting en endpoints, red, identidad y cloud",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "threat_hunting.007",
+          "title": "Detección de anomalías y baselines",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "threat_hunting.008",
+          "title": "Enriquecimiento con inteligencia",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "threat_hunting.009",
+          "title": "Validación y escalamiento de hallazgos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "threat_hunting.010",
+          "title": "Conversión de hunts en detecciones",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "threat_hunting.011",
+          "title": "Métricas, cobertura y reproducibilidad",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "red_team",
+      "topics": [
+        {
+          "topic_id": "red_team.001",
+          "title": "Autorización, alcance y reglas de engagement",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "red_team.002",
+          "title": "Planificación y gestión de riesgos de pruebas",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "red_team.003",
+          "title": "Reconocimiento dentro del alcance",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "red_team.004",
+          "title": "Modelado de rutas de ataque",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "red_team.005",
+          "title": "Evaluación de exposición y controles",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "red_team.006",
+          "title": "Pruebas de identidad y movimiento lateral en laboratorio autorizado",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "red_team.007",
+          "title": "Validación de detección y respuesta",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "red_team.008",
+          "title": "Simulación de adversarios y ATT&CK",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "red_team.009",
+          "title": "Seguridad de infraestructura de pruebas",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "red_team.010",
+          "title": "Evidencia, comunicación y reporte",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "red_team.011",
+          "title": "Purple teaming y remediación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "red_team.012",
+          "title": "Ética y límites operativos",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "wireless_security",
+      "topics": [
+        {
+          "topic_id": "wireless_security.001",
+          "title": "Fundamentos RF, espectro y modulación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "wireless_security.002",
+          "title": "Wi-Fi 802.11 y arquitectura",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "wireless_security.003",
+          "title": "WPA2, WPA3 y 802.1X",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "wireless_security.004",
+          "title": "Bluetooth Classic y BLE",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "wireless_security.005",
+          "title": "NFC, RFID y tecnologías de proximidad",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "wireless_security.006",
+          "title": "Zigbee, Thread, Z-Wave y Matter",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "wireless_security.007",
+          "title": "Emparejamiento, bonding y gestión de claves",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "wireless_security.008",
+          "title": "Rogue AP, interferencia y amenazas de radio",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "wireless_security.009",
+          "title": "Análisis de protocolos y captura autorizada",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "wireless_security.010",
+          "title": "Seguridad de dispositivos y firmware",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "wireless_security.011",
+          "title": "Detección, monitorización y respuesta",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "wireless_security.012",
+          "title": "Regulación y seguridad del espectro",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "ot_ics",
+      "topics": [
+        {
+          "topic_id": "ot_ics.001",
+          "title": "Arquitecturas Purdue y zonas/conduits",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ot_ics.002",
+          "title": "PLC, RTU, DCS y SCADA",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ot_ics.003",
+          "title": "Protocolos industriales Modbus, DNP3 y OPC UA",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ot_ics.004",
+          "title": "Seguridad funcional y SIS",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ot_ics.005",
+          "title": "Disponibilidad, safety y restricciones operativas",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ot_ics.006",
+          "title": "Segmentación IT/OT y acceso remoto",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ot_ics.007",
+          "title": "Gestión de activos y vulnerabilidades OT",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ot_ics.008",
+          "title": "Monitoreo pasivo y detección industrial",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ot_ics.009",
+          "title": "Respuesta a incidentes OT",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ot_ics.010",
+          "title": "Hardening y gestión de cambios",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ot_ics.011",
+          "title": "IEC 62443 y marcos sectoriales",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ot_ics.012",
+          "title": "Resiliencia y recuperación de procesos",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "telecom_5g",
+      "topics": [
+        {
+          "topic_id": "telecom_5g.001",
+          "title": "Arquitectura celular y evolución 2G-5G",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "telecom_5g.002",
+          "title": "RAN, núcleo y network slicing",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "telecom_5g.003",
+          "title": "5G Standalone y Non-Standalone",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "telecom_5g.004",
+          "title": "Autenticación y seguridad 3GPP",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "telecom_5g.005",
+          "title": "SIM, eSIM, USIM y gestión de suscriptores",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "telecom_5g.006",
+          "title": "Señalización SS7, Diameter y GTP",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "telecom_5g.007",
+          "title": "Open RAN y virtualización de funciones",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "telecom_5g.008",
+          "title": "Seguridad de infraestructura y edge",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "telecom_5g.009",
+          "title": "Privacidad, localización e identidad",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "telecom_5g.010",
+          "title": "Interconexión, roaming y trust boundaries",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "telecom_5g.011",
+          "title": "Monitoreo, resiliencia y respuesta",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "telecom_5g.012",
+          "title": "6G y tendencias de investigación",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "automotive_security",
+      "topics": [
+        {
+          "topic_id": "automotive_security.001",
+          "title": "Arquitectura electrónica y redes vehiculares",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "automotive_security.002",
+          "title": "CAN, CAN FD y LIN",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "automotive_security.003",
+          "title": "Automotive Ethernet y SOME/IP",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "automotive_security.004",
+          "title": "Diagnóstico UDS y DoIP",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "automotive_security.005",
+          "title": "ECU, gateways y dominios",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "automotive_security.006",
+          "title": "Infotainment, telemática y conectividad",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "automotive_security.007",
+          "title": "Secure boot y firmware de ECU",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "automotive_security.008",
+          "title": "Actualizaciones OTA y gestión de claves",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "automotive_security.009",
+          "title": "V2X y comunicaciones cooperativas",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "automotive_security.010",
+          "title": "ISO/SAE 21434 y gestión de riesgos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "automotive_security.011",
+          "title": "UNECE R155/R156 y cumplimiento",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "automotive_security.012",
+          "title": "Pruebas HIL/SIL y seguridad funcional",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "satellite_security",
+      "topics": [
+        {
+          "topic_id": "satellite_security.001",
+          "title": "Arquitectura de sistemas espaciales",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "satellite_security.002",
+          "title": "Segmento espacial, terreno y enlaces",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "satellite_security.003",
+          "title": "TT&C y protocolos espaciales",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "satellite_security.004",
+          "title": "Comunicaciones RF y enlaces ópticos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "satellite_security.005",
+          "title": "GNSS y servicios de navegación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "satellite_security.006",
+          "title": "CCSDS y protocolos de misión",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "satellite_security.007",
+          "title": "Segmentación y seguridad del segmento terreno",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "satellite_security.008",
+          "title": "Firmware, software de vuelo y actualización",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "satellite_security.009",
+          "title": "Criptografía y gestión de claves espaciales",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "satellite_security.010",
+          "title": "Interferencia, spoofing y resiliencia",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "satellite_security.011",
+          "title": "Riesgos de supply chain y ciclo de vida",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "satellite_security.012",
+          "title": "Normas, aseguramiento y operaciones seguras",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "physical_security",
+      "topics": [
+        {
+          "topic_id": "physical_security.001",
+          "title": "Modelado de amenazas físico-cibernéticas",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "physical_security.002",
+          "title": "Control de acceso físico y autenticación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "physical_security.003",
+          "title": "CCTV, sensores y sistemas de alarma",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "physical_security.004",
+          "title": "Controladores, lectores y cerraduras inteligentes",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "physical_security.005",
+          "title": "BMS, HVAC, energía y edificios inteligentes",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "physical_security.006",
+          "title": "Interacción entre OT, IoT y seguridad física",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "physical_security.007",
+          "title": "Protección de instalaciones y perímetros",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "physical_security.008",
+          "title": "Tampering, sabotaje y manipulación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "physical_security.009",
+          "title": "Continuidad de servicios esenciales",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "physical_security.010",
+          "title": "Integración de eventos físicos y SOC",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "physical_security.011",
+          "title": "Privacidad y proporcionalidad de vigilancia",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "physical_security.012",
+          "title": "Pruebas, mantenimiento y respuesta",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "email_dns_security",
+      "topics": [
+        {
+          "topic_id": "email_dns_security.001",
+          "title": "Arquitectura SMTP, IMAP y POP3",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "email_dns_security.002",
+          "title": "DNS, zonas, delegación y resolución",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "email_dns_security.003",
+          "title": "DNSSEC y validación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "email_dns_security.004",
+          "title": "SPF, DKIM y DMARC",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "email_dns_security.005",
+          "title": "MTA-STS, DANE y TLS-RPT",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "email_dns_security.006",
+          "title": "Seguridad de correo y antiphishing",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "email_dns_security.007",
+          "title": "Suplantación, spoofing y abuso de dominios",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "email_dns_security.008",
+          "title": "Registro, WHOIS/RDAP y protección de dominios",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "email_dns_security.009",
+          "title": "DNS tunneling y abuso de resolución",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "email_dns_security.010",
+          "title": "Filtrado, reputación y autenticación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "email_dns_security.011",
+          "title": "Continuidad, logging y respuesta",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "email_dns_security.012",
+          "title": "Seguridad de registradores y gestión de claves",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "fraud_abuse",
+      "topics": [
+        {
+          "topic_id": "fraud_abuse.001",
+          "title": "Modelos de fraude digital y abuso de plataformas",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "fraud_abuse.002",
+          "title": "Ingeniería social y suplantación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "fraud_abuse.003",
+          "title": "Account takeover y abuso de identidad",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "fraud_abuse.004",
+          "title": "Fraude transaccional y pagos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "fraud_abuse.005",
+          "title": "Botnets, automatización y abuso de APIs",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "fraud_abuse.006",
+          "title": "Detección basada en reglas y aprendizaje automático",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "fraud_abuse.007",
+          "title": "Análisis de grafos y redes de fraude",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "fraud_abuse.008",
+          "title": "Señales, telemetría y feature engineering",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "fraud_abuse.009",
+          "title": "Falsos positivos, equidad y fricción",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "fraud_abuse.010",
+          "title": "Investigación, respuesta y preservación de evidencia",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "fraud_abuse.011",
+          "title": "Riesgo, pérdidas y métricas",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "fraud_abuse.012",
+          "title": "Privacidad, regulación y protección de usuarios",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "privacy_engineering",
+      "topics": [
+        {
+          "topic_id": "privacy_engineering.001",
+          "title": "Principios de privacidad y protección de datos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "privacy_engineering.002",
+          "title": "Modelado de amenazas a la privacidad",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "privacy_engineering.003",
+          "title": "Data mapping e inventario de tratamientos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "privacy_engineering.004",
+          "title": "Minimización y limitación de finalidad",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "privacy_engineering.005",
+          "title": "Privacy by Design y by Default",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "privacy_engineering.006",
+          "title": "Evaluaciones de impacto DPIA/PIA",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "privacy_engineering.007",
+          "title": "Anonimización, seudonimización y reidentificación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "privacy_engineering.008",
+          "title": "Privacidad diferencial y presupuestos de privacidad",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "privacy_engineering.009",
+          "title": "Control de acceso y gobernanza de datos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "privacy_engineering.010",
+          "title": "Retención, eliminación y derechos de titulares",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "privacy_engineering.011",
+          "title": "Privacidad en ML, analítica y telemetría",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "privacy_engineering.012",
+          "title": "Transferencias, terceros y cumplimiento",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "cloud_forensics",
+      "topics": [
+        {
+          "topic_id": "cloud_forensics.001",
+          "title": "Modelos de adquisición y evidencia cloud",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "cloud_forensics.002",
+          "title": "Logs de control plane y data plane",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "cloud_forensics.003",
+          "title": "Auditoría de IAM y actividad de identidades",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "cloud_forensics.004",
+          "title": "Snapshots, discos y almacenamiento de objetos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "cloud_forensics.005",
+          "title": "Contenedores, Kubernetes y serverless forensics",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "cloud_forensics.006",
+          "title": "Evidencia multi-tenant y límites del proveedor",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "cloud_forensics.007",
+          "title": "Timestamps, sincronización y timelines",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "cloud_forensics.008",
+          "title": "Preservación, legal hold y cadena de custodia",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "cloud_forensics.009",
+          "title": "Respuesta a incidentes multi-cloud",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "cloud_forensics.010",
+          "title": "Adquisición automatizada y API",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "cloud_forensics.011",
+          "title": "Límites de visibilidad y atribución",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "cloud_forensics.012",
+          "title": "Informes, reproducibilidad y privacidad",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "ai_red_team",
+      "topics": [
+        {
+          "topic_id": "ai_red_team.001",
+          "title": "Taxonomía de riesgos de modelos y agentes",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ai_red_team.002",
+          "title": "Diseño de ejercicios y reglas de evaluación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ai_red_team.003",
+          "title": "Prompt injection directa e indirecta",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ai_red_team.004",
+          "title": "Exfiltración y divulgación de datos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ai_red_team.005",
+          "title": "Uso indebido de herramientas y conectores",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ai_red_team.006",
+          "title": "Escalada de privilegios y abuso de permisos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ai_red_team.007",
+          "title": "Envenenamiento de RAG y fuentes",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ai_red_team.008",
+          "title": "Ataques a modelos multimodales",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ai_red_team.009",
+          "title": "Evasión de guardrails y robustez",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ai_red_team.010",
+          "title": "Cadena de suministro de modelos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ai_red_team.011",
+          "title": "Evaluación de agentes y autonomía",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ai_red_team.012",
+          "title": "Pruebas de seguridad, impacto y mitigaciones",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "ai_red_team.013",
+          "title": "Registro, reproducibilidad y divulgación responsable",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "pki_hsm",
+      "topics": [
+        {
+          "topic_id": "pki_hsm.001",
+          "title": "Fundamentos PKI y modelos de confianza",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "pki_hsm.002",
+          "title": "X.509, perfiles y extensiones",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "pki_hsm.003",
+          "title": "CAs, RAs y jerarquías de certificación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "pki_hsm.004",
+          "title": "Protocolos ACME, CMP y EST",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "pki_hsm.005",
+          "title": "Validación de cadenas y políticas",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "pki_hsm.006",
+          "title": "OCSP, CRL y revocación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "pki_hsm.007",
+          "title": "HSM, FIPS 140 y límites de confianza",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "pki_hsm.008",
+          "title": "Generación, custodia y rotación de claves",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "pki_hsm.009",
+          "title": "Code signing, TLS y firma documental",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "pki_hsm.010",
+          "title": "Ceremonias de claves y separación de funciones",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "pki_hsm.011",
+          "title": "Auditoría, incidentes y compromiso de CA",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "pki_hsm.012",
+          "title": "Automatización y ciclo de vida de certificados",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "post_quantum_crypto",
+      "topics": [
+        {
+          "topic_id": "post_quantum_crypto.001",
+          "title": "Fundamentos de computación cuántica relevantes",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "post_quantum_crypto.002",
+          "title": "Amenaza de Shor y Grover",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "post_quantum_crypto.003",
+          "title": "Criptografía basada en retículos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "post_quantum_crypto.004",
+          "title": "Criptografía basada en hashes",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "post_quantum_crypto.005",
+          "title": "Criptografía basada en códigos y otras familias",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "post_quantum_crypto.006",
+          "title": "ML-KEM y encapsulación de claves",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "post_quantum_crypto.007",
+          "title": "ML-DSA y firmas digitales",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "post_quantum_crypto.008",
+          "title": "SLH-DSA y firmas basadas en hash",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "post_quantum_crypto.009",
+          "title": "Análisis de seguridad y parámetros",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "post_quantum_crypto.010",
+          "title": "Implementaciones, side channels y rendimiento",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "post_quantum_crypto.011",
+          "title": "Protocolos híbridos y transición",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "post_quantum_crypto.012",
+          "title": "Inventario criptográfico y crypto agility",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "post_quantum_crypto.013",
+          "title": "Estándares NIST y migración poscuántica",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "business_continuity",
+      "topics": [
+        {
+          "topic_id": "business_continuity.001",
+          "title": "Gobierno de continuidad y resiliencia",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "business_continuity.002",
+          "title": "Business Impact Analysis",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "business_continuity.003",
+          "title": "Análisis de dependencias y servicios críticos",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "business_continuity.004",
+          "title": "RTO, RPO, MTPD y estrategias",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "business_continuity.005",
+          "title": "Planes BCP, DRP y crisis",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "business_continuity.006",
+          "title": "Backup, inmutabilidad y recuperación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "business_continuity.007",
+          "title": "Alta disponibilidad y redundancia",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "business_continuity.008",
+          "title": "Pruebas de restauración y disaster recovery",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "business_continuity.009",
+          "title": "Resiliencia de proveedores y cadena de suministro",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "business_continuity.010",
+          "title": "Comunicación, roles y escalamiento",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "business_continuity.011",
+          "title": "Ejercicios tabletop y simulacros",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "business_continuity.012",
+          "title": "Métricas, auditoría y mejora continua",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "database_security",
+      "topics": [
+        {
+          "topic_id": "database_security.001",
+          "title": "Arquitectura y motores relacionales/noSQL",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "database_security.002",
+          "title": "Autenticación, roles y privilegios",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "database_security.003",
+          "title": "Autorización, row-level y column-level security",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "database_security.004",
+          "title": "SQL injection y consultas parametrizadas",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "database_security.005",
+          "title": "Cifrado, TDE y gestión de claves",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "database_security.006",
+          "title": "Auditoría, logging y monitorización",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "database_security.007",
+          "title": "Backups, replicación y recuperación",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "database_security.008",
+          "title": "Hardening y configuración segura",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "database_security.009",
+          "title": "Seguridad de procedimientos, funciones y extensiones",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "database_security.010",
+          "title": "Bases de datos cloud y servicios gestionados",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "database_security.011",
+          "title": "Protección de datos, masking y tokenización",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "database_security.012",
+          "title": "Integridad, disponibilidad y continuidad",
+          "document_status": "not_acquired"
+        }
+      ]
+    },
+    {
+      "area_id": "vulnerability_research",
+      "topics": [
+        {
+          "topic_id": "vulnerability_research.001",
+          "title": "Fundamentos de investigación de vulnerabilidades",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "vulnerability_research.002",
+          "title": "Clases de fallos y taxonomías CWE",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "vulnerability_research.003",
+          "title": "Revisión de código y análisis de causa raíz",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "vulnerability_research.004",
+          "title": "Fuzzing, cobertura y corpus",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "vulnerability_research.005",
+          "title": "Sanitizers y detección de errores de memoria",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "vulnerability_research.006",
+          "title": "Análisis de binarios y superficies de ataque",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "vulnerability_research.007",
+          "title": "Reproducción, minimización y triage",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "vulnerability_research.008",
+          "title": "Desarrollo de pruebas de concepto controladas",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "vulnerability_research.009",
+          "title": "Evaluación de impacto y explotabilidad",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "vulnerability_research.010",
+          "title": "Coordinación, CVE y divulgación responsable",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "vulnerability_research.011",
+          "title": "Mitigaciones, parches y regresión",
+          "document_status": "not_acquired"
+        },
+        {
+          "topic_id": "vulnerability_research.012",
+          "title": "Investigación reproducible y ética",
+          "document_status": "not_acquired"
+        }
+      ]
+    }
+  ]
+}
