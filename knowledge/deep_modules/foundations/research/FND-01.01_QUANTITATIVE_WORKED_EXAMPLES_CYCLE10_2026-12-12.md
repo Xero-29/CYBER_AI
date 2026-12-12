@@ -23,7 +23,7 @@ A_{sys}=(1-Q_{cc})A_{parallel}
 A_{sys}=0.999 	imes 0.9999=0.9989001
 ]
 
-<text>El resultado es 99,89001 %.</text>
+El resultado es 99,89001 %.
 
 La diferencia es de 0,0009999 en disponibilidad absoluta (aproximadamente 0,09999 puntos porcentuales). En términos de indisponibilidad, pasa de 0,01 % a 0,10999 %: el componente común multiplica la indisponibilidad por aproximadamente 11. Este ejemplo ilustra por qué una cifra de redundancia ideal puede ocultar dependencias compartidas.
 
