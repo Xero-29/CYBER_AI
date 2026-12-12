@@ -1,4 +1,4 @@
-"""Deterministic synthetic Foundations labs; no production systems are touched."""
+"""Foundations labs: synthetic prototypes plus published reference data; no production systems are touched."""
 from __future__ import annotations
 import base64, hashlib, hmac, json, random, math
 from collections import defaultdict
