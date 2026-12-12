@@ -122,6 +122,17 @@ class FoundationsLabTests(unittest.TestCase):
         self.assertAlmostEqual(fit["weibull_scale_eta_hours"], 606.527558, places=5)
         self.assertAlmostEqual(fit["weibull_log_likelihood"], -75.13461816, places=7)
         self.assertAlmostEqual(fit["weibull_aic"], 154.26923633, places=7)
+        beta_ci = fit["weibull_shape_beta_profile_95_ci"]
+        eta_ci = fit["weibull_scale_eta_hours_profile_95_ci"]
+        self.assertLess(beta_ci[0], fit["weibull_shape_beta"])
+        self.assertGreater(beta_ci[1], fit["weibull_shape_beta"])
+        self.assertLess(eta_ci[0], fit["weibull_scale_eta_hours"])
+        self.assertGreater(eta_ci[1], fit["weibull_scale_eta_hours"])
+        self.assertAlmostEqual(beta_ci[0], 0.90564536, places=6)
+        self.assertAlmostEqual(beta_ci[1], 2.88573787, places=6)
+        self.assertAlmostEqual(eta_ci[0], 437.55674539, places=5)
+        self.assertAlmostEqual(eta_ci[1], 1118.87762470, places=5)
+        self.assertIn("approximate 95%", fit["profile_ci_method"])
         self.assertLess(abs(fit["delta_aicc_weibull_minus_exponential"]), 1.0)
 
     def test_20_censored_observations_change_weibull_fit(self):
