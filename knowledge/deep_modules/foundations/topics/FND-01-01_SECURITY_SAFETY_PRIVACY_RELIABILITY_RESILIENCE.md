@@ -2,7 +2,7 @@
 
 **Unidad curricular:** Foundations / FND-01 Propiedades, conceptos y modelos de seguridad  
 **Estado:** desarrollo inicial evaluable; no aprobado.  
-**Madurez:** T0 / O0. Borrador documental no evaluado; no se asigna T1 hasta cumplir los criterios de evidencia y evaluación en frío.  
+**Madurez vigente:** T2 / O2, provisional y de alcance limitado. T2 corresponde al desarrollo técnico documental; O2 se limita a la ejecución reproducible de laboratorios sintéticos en CI. No equivale a T4 experto ni a integración/operación real. La unidad sigue abierta.  
 **Norma:** `knowledge/COLD_KNOWLEDGE_EXECUTION_PROTOCOL.md`.
 
 ## Objetivos de aprendizaje
@@ -1070,3 +1070,84 @@ El caso integral incluye un [anexo de data map, FMEA conceptual, registro de rie
 
 
 **Laboratorio sintético adicional:** LAB-FND-09A verifica guardas lógicas de modo degradado y reentrada controlada. No emite comandos físicos ni determina estados seguros de proceso; ver el [README de laboratorios](../labs/README.md). Su prueba automatizada no sustituye evaluación de competencia ni validación sectorial.
+
+
+## Auditoría de evidencia, pruebas ejecutadas y dictamen de madurez — 2026-12-12
+
+Esta sección es el corte vigente de la unidad y prevalece sobre los estados T0/O0 que aparecen en notas de ciclos anteriores. Esas menciones describen correctamente el estado histórico de aquellos ciclos; no deben interpretarse como el resultado de la ejecución CI posterior.
+
+### 1. Evidencia de ejecución comprobada
+
+La rama `codex/fnd-0101-gap-closure-research-2026-12-12`, commit `e47b144bfea3dcf3501bf1e8181b46b2ae5ded76`, tiene una ejecución CI completada con conclusión **success**:
+
+- Workflow: `Python tests`; ejecución GitHub Actions `48997877260`.
+- Verificación global: el job `unit-tests` completó correctamente `bash verify.sh`, validación de sintaxis de `setup.sh` y `verify.sh`, generación de SBOM y manifiesto de procedencia.
+- Reproducibilidad Foundations: los jobs de Python **3.11, 3.12 y 3.13** completaron correctamente la suite aislada `tests/test_foundations_labs.py`.
+- En las tres versiones se ejecutó `knowledge.deep_modules.foundations.labs.runner.run_all()` y se comparó el resultado real con `knowledge/deep_modules/foundations/labs/results.json`; la comparación terminó correctamente.
+- La suite cubre autorización y revocación, reconciliación de activos, rutas de amenazas modeladas, validación JWS HS256, integridad HMAC, cadena de auditoría, vigencia de evidencia, modelos cuantitativos de confiabilidad/disponibilidad, causa común, cobertura de conmutación y guardas de estados de recuperación.
+
+Evidencia consultable: [ejecución CI 48997877260](https://github.com/Xero-29/CYBER_AI/actions/runs/48997877260), [pruebas de Foundations](https://github.com/Xero-29/CYBER_AI/blob/codex/fnd-0101-gap-closure-research-2026-12-12/tests/test_foundations_labs.py), [runner de laboratorios](https://github.com/Xero-29/CYBER_AI/blob/codex/fnd-0101-gap-closure-research-2026-12-12/knowledge/deep_modules/foundations/labs/runner.py), [resultados reproducibles](https://github.com/Xero-29/CYBER_AI/blob/codex/fnd-0101-gap-closure-research-2026-12-12/knowledge/deep_modules/foundations/labs/results.json).
+
+**Alcance exacto de este resultado:** se ejecutaron prototipos deterministas con datos sintéticos. El CI prueba el comportamiento del código bajo las hipótesis implementadas; no prueba que esas hipótesis representen un sistema real, no valida parámetros empíricos, no prueba safety de un proceso físico y no demuestra interoperabilidad con IdP, KMS, SIEM, sensores o proveedores reales. Tampoco constituye una evaluación del dominio de una persona.
+
+### 2. Revisión estática del documento
+
+En el corte revisado se verificó:
+
+- 1.073 líneas y aproximadamente 15.251 palabras en el documento principal.
+- Ningún encabezado duplicado.
+- Ningún marcador explícito TODO, TBD, FIXME o PLACEHOLDER.
+- Los 12 enlaces Markdown locales del documento resuelven a archivos existentes en la rama.
+- Las capas L1–L12 y las cuatro capacidades están presentes; también existen caso integral, evaluación en frío V2.1, guía reservada de evaluación y protocolo de evaluadores independientes.
+
+Estos controles demuestran consistencia estructural y disponibilidad de los recursos enlazados; **no demuestran exactitud disciplinar ni profundidad experta**. La cantidad de palabras y la presencia de doce capas no se utilizan como criterio de aprobación.
+
+### 3. Revisión crítica: no conformidades y límites que siguen abiertos
+
+| ID | Hallazgo | Evidencia/impacto | Cierre requerido |
+|---|---|---|---|
+| NC-01 | No existe evaluación en frío administrada. | La evaluación V2.1 está preparada, pero no hay respuestas reales de candidato ni puntuaciones. | Administrar una variante no conocida, conservar respuestas y calificar con la rúbrica. |
+| NC-02 | No existe doble evaluación independiente. | El autor del contenido no puede validar por sí solo su propio dominio; no hay dos evaluadores externos designados. | Dos especialistas cualificados, calibración previa, calificación ciega y adjudicación documentada. |
+| NC-03 | La validación de seguridad funcional/safety es conceptual. | STPA y análisis de peligros se desarrollan en el documento, pero no hay validación por responsable de proceso ni estándar sectorial aplicado a un sistema delimitado. | Caso sectorial con autoridad competente, restricciones de proceso y evidencia de validación; sin accionar sistemas productivos. |
+| NC-04 | Los modelos de confiabilidad no han sido ajustados contra datos de vida observados. | Hay derivaciones y pruebas matemáticas sintéticas; no hay conjunto empírico, diagnóstico de distribución, intervalos ni análisis de censura ejecutado. | Dataset con procedencia/licencia, censura explícita, comparación de modelos, diagnóstico de ajuste, incertidumbre y análisis de sensibilidad. |
+| NC-05 | La disponibilidad/resiliencia no se han probado en una integración representativa. | Los modelos de causa común y standby son deterministas; no se ejecutó failover/restore real ni recuperación completa de identidad, claves, configuración y datos. | Banco aislado, inyección controlada de fallos, cronometraje, integridad antes/después, RTO/RPO observados y rollback. |
+| NC-06 | La revisión de fuentes sectoriales y jurídicas es parcial. | Se inspeccionaron fuentes primarias relevantes, pero no se acredita lectura integral de normas ISO/IEC restringidas ni concepto jurídico colombiano. | Completar revisión por ámbito sectorial y jurisdicción, registrar cláusulas aplicables y revisión profesional cuando corresponda. |
+| NC-07 | La generalización del caso integral no está demostrada. | El caso es sintético y no representa todas las arquitecturas, industrias, poblaciones ni perfiles de riesgo. | Evaluar variantes nuevas, contraejemplos y límites de transferencia sin reutilizar respuestas memorizadas. |
+
+No se han encontrado fallos en la ejecución CI citada. Las NC anteriores no son fallos de esos tests: son brechas de validez externa, evaluación de competencia, profundidad empírica y revisión independiente.
+
+### 4. Prácticas necesarias para demostrar aplicación, no solo descripción
+
+Las prácticas siguientes pertenecen a esta misma unidad y deben evaluarse con los laboratorios y casos existentes; no requieren crear otro documento:
+
+1. **Security:** construir un modelo de amenazas para un sistema nuevo; demostrar cobertura de rutas y controles; ejecutar pruebas negativas de autorización, revocación, integridad, frescura y recuperación; explicar falsos positivos, rutas no modeladas y límites del harness.
+2. **Safety:** realizar STPA de extremo a extremo sobre un proceso delimitado: pérdidas, hazards, estructura de control, acciones inseguras, escenarios causales, restricciones y trazabilidad hasta pruebas. Validar el análisis con un especialista del proceso. No emitir consignas físicas ni probar sobre producción.
+3. **Privacidad:** elaborar el mapa de acciones de datos desde captura hasta eliminación; relacionar finalidad, contexto, individuos/grupos, retención, inferencias, transferencias y posibles problemas; probar minimización y retención con datos sintéticos y documentar los límites jurídicos.
+4. **Confiabilidad:** analizar datos de vida con fallos y censura; derivar la verosimilitud; comparar exponencial y Weibull cuando proceda; justificar la distribución, revisar ajuste, calcular intervalos y explicar sesgo, tamaño muestral y censura informativa.
+5. **Disponibilidad:** modelar estados y transiciones, reparación, mantenimiento, dependencias y degradación; contrastar el cálculo analítico con simulación o trazas; probar fallos comunes y cobertura imperfecta sin contar dos veces la misma dependencia.
+6. **Resiliencia:** provocar una interrupción controlada en un entorno aislado; recuperar servicio, datos, identidades, claves y configuración; verificar integridad y autorización antes de reabrir; registrar RTO/RPO observados, pérdida de datos, decisiones manuales y fallos de recuperación.
+7. **Integración:** resolver una variante inédita con al menos tres alternativas; mantener separados los impactos no comparables; declarar supuestos, incertidumbre, derrotadores, autoridad de riesgo residual y qué evidencia cambiaría la decisión.
+
+Cada práctica debe preservar protocolo, versión del entorno, datos sintéticos/licencia, semilla, hashes, comandos, logs saneados, resultado esperado, resultado observado, desviaciones, limpieza y rollback. Una prueba que pasa solo demuestra el comportamiento bajo el alcance y supuestos de esa prueba.
+
+### 5. Puertas de calidad vigentes
+
+| Puerta | Estado actual | Motivo |
+|---|---|---|
+| G1 — Cobertura | `in_progress` | Se está evaluando este punto; no se ha cerrado el conjunto curricular de los 19 puntos. |
+| G2 — Fuentes | `in_progress` | Fuentes primarias importantes consultadas; falta completar revisión sectorial y de textos normativos restringidos. |
+| G3 — Profundidad | `in_progress` | Modelos, mecanismos y límites desarrollados; faltan validación independiente y algunas pruebas empíricas. |
+| G4 — Aplicación | `in_progress` | Procedimientos y diseños especificados; falta validar casos sectoriales y recuperación representativa. |
+| G5 — Experimentación | `passed` con alcance restringido | Laboratorios sintéticos ejecutados en CI; no equivale a experimento empírico ni integración real. |
+| G6 — Evaluación | `in_progress` | Instrumento V2.1 preparado; evaluación de candidato no administrada. |
+| G7 — Reproducibilidad | `passed` internamente, alcance restringido | Suite y artefacto reproducidos en Python 3.11/3.12/3.13 en CI; réplica externa independiente pendiente. |
+| G8 — Revisión independiente | `blocked` | No hay dos evaluadores/especialistas independientes designados y actuantes. |
+
+### 6. Dictamen
+
+- **Nivel teórico vigente: T2 provisional.** El documento ya permite reconstruir fundamentos, modelos, arquitectura, métodos y límites en el alcance desarrollado. No hay evidencia suficiente para T3: falta administrar y superar la evaluación en frío, cerrar hallazgos con revisión cruzada y demostrar transferencia consistente a variantes nuevas.
+- **Nivel operativo vigente: O2 limitado a los laboratorios sintéticos de Foundations.** Existe ejecución reproducible en CI. No se asigna O3 porque no se han validado integraciones reales ni contratos con servicios/sistemas externos; tampoco O4/O5.
+- **Nivel experto: NO ALCANZADO.** T4 requiere revisión disciplinar independiente, fuentes críticas revisadas en profundidad, cobertura esencial y cierre de hallazgos. G8 está bloqueada y G6 sigue pendiente.
+- **Decisión:** mantener FND-01.01 abierta. No avanzar a FND-01.02 ni declarar experto este punto hasta cerrar las brechas indicadas.
+
+Este dictamen no certifica al candidato ni a la unidad completa de Foundations. Se limita al punto FND-01.01 y a la evidencia identificada en el commit señalado.
