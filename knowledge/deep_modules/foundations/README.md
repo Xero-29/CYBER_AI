@@ -28,6 +28,7 @@ El desarrollo se organiza en doce bloques disciplinares:
 
 - [Biblioteca de investigación profunda FND-01.01](research/README.md): dossier conceptual y técnico ampliado, registro de fuentes, mapa de afirmaciones y pendientes de revisión primaria. Material para revisión manual; no cambia T0/O0 ni aprueba el subtema.
 
+- [Cierre de brechas e investigación ampliada FND-01.01 — ciclo 10](research/FND-01.01_GAP_CLOSURE_RESEARCH_CYCLE10_2026-12-12.md) y [cuaderno de casos avanzados](research/FND-01.01_ADVANCED_CASEBOOK_CYCLE10_2026-12-12.md): ampliación técnica de dependability, confiabilidad, CCF, safety/STPA, privacidad, riesgo y assurance; material para revisión, no aprobación.
 - [Mapa curricular exhaustivo V2](FOUNDATIONS_CURRICULUM_MAP_V2.md): nueve unidades disciplinares, 102 subunidades, dependencias, fronteras y brechas G1. Mapa en progreso; no es aprobación de cobertura.
 - [FND-01.02 — CIA y propiedades ampliadas](topics/FND-01-02_SECURITY_PROPERTIES_CIA_EXTENDED.md): doce capas y cuatro capacidades en borrador; no aprobada.
 - [Evaluación en frío FND-01.01](topics/FND-01-01_COLD_ASSESSMENT_V1.md) y [guía del evaluador](topics/FND-01-01_ASSESSOR_GUIDE_V1.md): instrumento preparado; aún no administrado ni validado independientemente.
