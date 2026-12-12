@@ -23,7 +23,6 @@ class AutonomousResearchTests(unittest.TestCase):
             "max_attempts": 2,
             "minimum_free_disk_bytes": 1,
             "database_path": str(self.db_path),
-            "report_directory": str(self.root / "reports"),
             "allow_recursive_crawling": False,
             "allow_automatic_model_weight_updates": False,
         }
@@ -76,7 +75,27 @@ class AutonomousResearchTests(unittest.TestCase):
     def test_finish_only_accepts_running_task(self):
         task_id = research.enqueue(self.policy, "CISA guidance")
         with self.assertRaises(RuntimeError):
-            research.finish_task(self.policy, task_id, {}, "a.md", "a.json")
+            research.finish_task(self.policy, task_id, "a.md", "a.json")
+
+    def test_only_one_running_task_is_allowed(self):
+        first = research.enqueue(self.policy, "first")
+        research.enqueue(self.policy, "second")
+        self.policy["enabled"] = True
+        claimed = research.claim_next(self.policy)
+        self.assertEqual(claimed["task_id"], first)
+        self.assertIsNone(research.claim_next(self.policy))
+
+    def test_failed_task_can_be_retried_within_budget(self):
+        task_id = research.enqueue(self.policy, "retry me")
+        self.policy["enabled"] = True
+        research.claim_next(self.policy)
+        research.fail_task(self.policy, task_id, "temporary network error", max_attempts=2)
+        task = research.list_tasks(self.policy)[0]
+        self.assertEqual(task["status"], "pending")
+        claimed = research.claim_next(self.policy)
+        self.assertEqual(claimed["task_id"], task_id)
+        research.fail_task(self.policy, task_id, "second failure", max_attempts=2)
+        self.assertEqual(research.list_tasks(self.policy)[0]["status"], "failed")
 
     def test_failed_task_cannot_be_finished(self):
         task_id = research.enqueue(self.policy, "CISA guidance")
