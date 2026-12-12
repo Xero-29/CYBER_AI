@@ -20,6 +20,5 @@
   "allow_automatic_model_weight_updates": false,
   "allow_recursive_crawling": false,
   "allow_paywall_or_auth_bypass": false,
-  "database_path": "data/autonomous_research.sqlite3",
-  "report_directory": "reports/autonomous_research"
+  "database_path": "data/autonomous_research.sqlite3"
 }
