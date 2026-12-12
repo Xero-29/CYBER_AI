@@ -554,14 +554,14 @@ def fit_weibull_2p_right_censored(failures, right_censored):
                 outside = middle
         return math.exp((inside + outside) / 2.0)
 
-    beta_ci = (
-        profile_interval(profile_shape, math.log(shape), -1.0),
-        profile_interval(profile_shape, math.log(shape), 1.0),
-    )
-    eta_ci = (
-        profile_interval(profile_scale, math.log(scale), -1.0),
-        profile_interval(profile_scale, math.log(scale), 1.0),
-    )
+    beta_ci = [
+        round(profile_interval(profile_shape, math.log(shape), -1.0), 8),
+        round(profile_interval(profile_shape, math.log(shape), 1.0), 8),
+    ]
+    eta_ci = [
+        round(profile_interval(profile_scale, math.log(scale), -1.0), 8),
+        round(profile_interval(profile_scale, math.log(scale), 1.0), 8),
+    ]
 
     total_time = sum(all_times)
     exponential_rate = d / total_time
