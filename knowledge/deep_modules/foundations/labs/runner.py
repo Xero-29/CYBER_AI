@@ -434,11 +434,145 @@ def lab09_reference_state_guards():
             "limitations": "Synthetic state classification only; no actuator command, no process safety logic, no operational parameters and no validation of a real safety state."}
 
 
+
+def fit_weibull_2p_right_censored(failures, right_censored):
+    """Fit a two-parameter Weibull by MLE with independent right censoring.
+
+    This bounded educational implementation uses a one-dimensional bisection
+    for the Weibull shape score and the profiled closed-form scale estimate.
+    It is not a substitute for a validated statistical package or full
+    uncertainty/diagnostic analysis.
+    """
+    def validate_times(values, name, allow_empty):
+        if not isinstance(values, (list, tuple)) or (not values and not allow_empty):
+            raise ValueError(f"{name} must be a non-empty sequence" if not allow_empty else f"{name} must be a sequence")
+        checked = []
+        for value in values:
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ValueError(f"{name} must contain finite positive numbers")
+            number = float(value)
+            if not math.isfinite(number) or number <= 0:
+                raise ValueError(f"{name} must contain finite positive numbers")
+            checked.append(number)
+        return checked
+
+    observed = validate_times(failures, "failures", False)
+    censored = validate_times(right_censored, "right_censored", True)
+    all_times = observed + censored
+    d = len(observed)
+    log_failures = sum(math.log(value) for value in observed)
+
+    def shape_score(shape):
+        powered = [value ** shape for value in all_times]
+        denominator = sum(powered)
+        return (1.0 / shape) + (log_failures / d) - (
+            sum(weight * math.log(value) for weight, value in zip(powered, all_times)) / denominator
+        )
+
+    lower, upper = 1e-8, 1.0
+    if shape_score(lower) <= 0:
+        raise ValueError("data do not yield a finite positive Weibull shape root")
+    while shape_score(upper) > 0 and upper < 1e6:
+        upper *= 2.0
+    if shape_score(upper) > 0:
+        raise ValueError("could not bracket the Weibull shape MLE")
+
+    for _ in range(200):
+        middle = (lower + upper) / 2.0
+        if shape_score(middle) > 0:
+            lower = middle
+        else:
+            upper = middle
+    shape = (lower + upper) / 2.0
+    scale = (sum(value ** shape for value in all_times) / d) ** (1.0 / shape)
+    weibull_loglik = (
+        d * math.log(shape) - d * shape * math.log(scale)
+        + (shape - 1.0) * log_failures
+        - sum((value / scale) ** shape for value in all_times)
+    )
+    weibull_aic = 2.0 * 2 - 2.0 * weibull_loglik
+    n = len(all_times)
+    weibull_aicc = weibull_aic + (2.0 * 2 * 3) / (n - 2 - 1) if n > 3 else None
+
+    total_time = sum(all_times)
+    exponential_rate = d / total_time
+    exponential_loglik = d * math.log(exponential_rate) - exponential_rate * total_time
+    exponential_aic = 2.0 - 2.0 * exponential_loglik
+    exponential_aicc = exponential_aic + (2.0 * 1 * 2) / (n - 1 - 1) if n > 2 else None
+
+    return {
+        "failures": d,
+        "right_censored": len(censored),
+        "total_units": n,
+        "weibull_shape_beta": shape,
+        "weibull_scale_eta_hours": scale,
+        "weibull_log_likelihood": weibull_loglik,
+        "weibull_aic": weibull_aic,
+        "weibull_aicc": weibull_aicc,
+        "exponential_rate_per_hour": exponential_rate,
+        "exponential_log_likelihood": exponential_loglik,
+        "exponential_aic": exponential_aic,
+        "exponential_aicc": exponential_aicc,
+        "delta_aic_weibull_minus_exponential": weibull_aic - exponential_aic,
+        "delta_aicc_weibull_minus_exponential": (
+            weibull_aicc - exponential_aicc
+            if weibull_aicc is not None and exponential_aicc is not None else None
+        ),
+        "weibull_reliability_at_300h": math.exp(-((300.0 / scale) ** shape)),
+        "exponential_reliability_at_300h": math.exp(-exponential_rate * 300.0),
+        "weibull_mean_hours": scale * math.gamma(1.0 + 1.0 / shape),
+        "weibull_stddev_hours": scale * math.sqrt(
+            math.gamma(1.0 + 2.0 / shape) - math.gamma(1.0 + 1.0 / shape) ** 2
+        ),
+        "assumptions": [
+            "independent and non-informative right censoring",
+            "homogeneous iid population and one failure mode",
+            "exact observed failure times and right-censoring times",
+            "two-parameter Weibull or exponential lifetime model",
+        ],
+        "limitations": (
+            "Small published example (10 failures, 10 right-censored at 500 h). "
+            "No covariates, competing risks, interval censoring, truncation, "
+            "frailty, model-adequacy diagnostics or confidence intervals. "
+            "AIC/AICc differences this small do not establish a uniquely best model."
+        ),
+    }
+
+
+def lab10_nist_censored_weibull_example():
+    """Reproduce the published NIST right-censored Weibull worked example."""
+    failures = [54, 187, 216, 240, 244, 335, 361, 373, 375, 386]
+    right_censored = [500] * 10
+    fit = fit_weibull_2p_right_censored(failures, right_censored)
+    return {
+        "source": "NIST/SEMATECH Engineering Statistics Handbook, section 8.4.1.3",
+        "source_url": "https://itl.nist.gov/div898/handbook/apr/section4/apr413.htm",
+        "failure_times_hours": failures,
+        "right_censoring_times_hours": right_censored,
+        "fit": {key: round(value, 8) if isinstance(value, float) else value for key, value in fit.items()},
+        "nist_reference": {
+            "weibull_shape_beta": 1.7208,
+            "weibull_scale_eta_hours": 606.5280,
+            "weibull_log_likelihood": -75.135,
+            "weibull_aic": 154.27,
+        },
+        "reference_match": (
+            abs(fit["weibull_shape_beta"] - 1.7208) < 0.0001
+            and abs(fit["weibull_scale_eta_hours"] - 606.5280) < 0.001
+            and abs(fit["weibull_log_likelihood"] - (-75.135)) < 0.001
+            and abs(fit["weibull_aic"] - 154.27) < 0.01
+        ),
+        "synthetic": False,
+        "limitations": fit["limitations"],
+    }
+
+
 def run_all():
     labs={"LAB-FND-01A":lab01_authorization(),"LAB-FND-02A":lab02_asset_reconciliation(),
       "LAB-FND-03A":lab03_threat_model(),"LAB-FND-04A":lab04_identity(),
       "LAB-FND-05A":lab05_crypto_integrity(),"LAB-FND-06A":lab06_event_reconstruction(),
-      "LAB-FND-07A":lab07_assurance(),"LAB-FND-08A":lab08_property_models(),"LAB-FND-09A":lab09_reference_state_guards()}
+      "LAB-FND-07A":lab07_assurance(),"LAB-FND-08A":lab08_property_models(),"LAB-FND-09A":lab09_reference_state_guards(),
+      "LAB-FND-10A":lab10_nist_censored_weibull_example()}
     checks={"authz_revocation":labs["LAB-FND-01A"]["revoked_access_denied"],
       "asset_stable_id_beats_hostname":labs["LAB-FND-02A"]["stable_resource_id"]["f1"]>=labs["LAB-FND-02A"]["hostname_baseline"]["f1"],
       "threat_paths_represented":labs["LAB-FND-03A"]["paths_found"]==labs["LAB-FND-03A"]["required_paths"],
@@ -456,8 +590,9 @@ def run_all():
       "sensitivity_is_monotonic":(
         labs["LAB-FND-08A"]["common_cause_sensitivity"][0]["system_availability"] > labs["LAB-FND-08A"]["common_cause_sensitivity"][1]["system_availability"] > labs["LAB-FND-08A"]["common_cause_sensitivity"][2]["system_availability"]
         and labs["LAB-FND-08A"]["switch_coverage_sensitivity"][0]["system_availability"] < labs["LAB-FND-08A"]["switch_coverage_sensitivity"][1]["system_availability"] < labs["LAB-FND-08A"]["switch_coverage_sensitivity"][2]["system_availability"]
-      )}
-    return {"schema_version":"1.0.0","seed":20261119,"synthetic_only":True,
+      ),
+      "nist_censored_weibull_example_reproduced":labs["LAB-FND-10A"]["reference_match"]}
+    return {"schema_version":"1.0.0","seed":20261119,"synthetic_only":False,
             "checks":checks,"all_checks_passed":all(checks.values()),"labs":labs}
 
 if __name__=="__main__": print(json.dumps(run_all(),indent=2,sort_keys=True))
