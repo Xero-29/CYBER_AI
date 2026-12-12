@@ -781,7 +781,7 @@ Referencias técnicas incorporadas a esta profundización:
 - MIT Partnership for Systems Approaches to Safety and Security. *STPA Handbook (MIT-STAMP-001)*. Proceso STPA, estructura de control, UCA, escenarios causales y trazabilidad. https://psas.mit.edu/handbooks
 - NIST Privacy Framework 1.1, Appendix D, prácticas de gestión de riesgo y relación entre objetivos de ingeniería de privacidad y funciones Core. https://www.nist.gov/privacy-framework/privacy-framework/appendix-d
 
-**Precisión de estado:** los documentos NIST se consultaron en sus PDF oficiales; las fuentes NASA, MIT y NIST Handbook se consultaron en secciones relevantes. No se declara lectura completa de normas ISO/IEC de acceso restringido. No se declara validación jurídica colombiana, ensayo en sistema real, estudio empírico ejecutado ni aprobación por especialistas externos. Las ampliaciones son material técnico y pedagógico para revisión; no elevan por sí mismas la madurez T0/O0.
+**Precisión de estado:** los documentos NIST se consultaron en sus PDF oficiales; las fuentes NASA, MIT y NIST Handbook se consultaron en secciones relevantes. No se declara lectura completa de normas ISO/IEC de acceso restringido. No se declara validación jurídica colombiana, ensayo en sistema real, estudio empírico ejecutado ni aprobación por especialistas externos. Las ampliaciones son material técnico y pedagógico para revisión; no elevan por sí mismas la madurez. El estado vigente se determina en la auditoría de evidencia más reciente.
 
 
 ## Fuentes y estado de revisión
@@ -896,7 +896,7 @@ Un conjunto de pruebas unitarias exitosas no demuestra por sí solo que la arqui
 
 ### Estado de evidencia
 
-La integración conceptual se ha añadido al borrador curricular. No se han ejecutado las pruebas T-13 a T-27 de la matriz, no se ha administrado la evaluación fría V2 y no existe todavía validación por dos evaluadores independientes. Esta actualización no cambia la madurez: **FND-01.01 permanece T0/O0.**
+La integración conceptual se ha añadido al borrador curricular. No se han ejecutado las pruebas T-13 a T-27 de la matriz, no se ha administrado la evaluación fría V2 y no existe todavía validación por dos evaluadores independientes. En el corte de ese ciclo, FND-01.01 estaba en T0/O0; este es un estado histórico y no el dictamen vigente.
 
 
 ## Constructos de resiliencia y mapeo de controles — revisión primaria ciclo 5
@@ -920,7 +920,7 @@ Appendix E no clasifica un control como resiliencia por pertenecer a una familia
 
 La revisión también refuerza que algunas técnicas pueden contribuir a la resiliencia sin detección previa del adversario; por tanto, el diseño no puede depender exclusivamente de identificar la intrusión antes de preservar funciones críticas.
 
-**Trazabilidad añadida:** C-28 a C-34, R-28 a R-34, T-28 a T-34 y E-28 a E-34 en la matriz maestra. Todas las pruebas permanecen proposed_not_executed. No cambia la madurez: **FND-01.01 permanece T0/O0.**
+**Trazabilidad añadida:** C-28 a C-34, R-28 a R-34, T-28 a T-34 y E-28 a E-34 en la matriz maestra. Todas las pruebas permanecen proposed_not_executed. En el corte de ese ciclo, FND-01.01 estaba en T0/O0; este es un estado histórico y no el dictamen vigente.
 
 
 ## Revisión estática experta y remediación — ciclo 6
@@ -1058,12 +1058,12 @@ NIST SP 800-30 exige considerar incertidumbre y no prescribe un algoritmo univer
 
 ISO 14971:2019 se mantiene vigente tras confirmación de 2025, pero su ámbito es la gestión de riesgos de dispositivos médicos. No generalizar sus requisitos a otros sectores sin justificar la aplicabilidad.
 
-**Trazabilidad propuesta:** C-39 a C-43, R-39 a R-43, T-39 a T-43 y E-39 a E-43 en la matriz maestra. Todas las pruebas siguen propuestas, no administradas. No cambia la madurez: **FND-01.01 permanece T0/O0.**
+**Trazabilidad propuesta:** C-39 a C-43, R-39 a R-43, T-39 a T-43 y E-39 a E-43 en la matriz maestra. Todas las pruebas siguen propuestas, no administradas. En el corte de ese ciclo, FND-01.01 estaba en T0/O0; este es un estado histórico y no el dictamen vigente.
 
 
 ## Caso integral de referencia
 
-Se incorpora el [caso integral de control local y supervisión remota](FND-01-01_END_TO_END_REFERENCE_CASE_V1.md), que conecta misión, pérdidas, propiedades, hazards/threats/failures, dependencias comunes, alternativas, requisitos, métricas, máquina de estados, verificación/validación y assurance. Es un caso sintético; no sustituye análisis sectorial ni demuestra ejecución. Todas sus pruebas permanecen propuestas y FND-01.01 continúa T0/O0.
+Se incorpora el [caso integral de control local y supervisión remota](FND-01-01_END_TO_END_REFERENCE_CASE_V1.md), que conecta misión, pérdidas, propiedades, hazards/threats/failures, dependencias comunes, alternativas, requisitos, métricas, máquina de estados, verificación/validación y assurance. Es un caso sintético; no sustituye análisis sectorial ni demuestra ejecución. Las pruebas de ese caso seguían propuestas en aquel ciclo; el estado vigente y las pruebas efectivamente ejecutadas se registran en la auditoría posterior.
 
 
 El caso integral incluye un [anexo de data map, FMEA conceptual, registro de riesgo y pruebas integradas](FND-01-01_END_TO_END_REFERENCE_CASE_APPENDIX_CYCLE9.md). Es diseño sintético, no análisis sectorial aprobado ni prueba ejecutada.
