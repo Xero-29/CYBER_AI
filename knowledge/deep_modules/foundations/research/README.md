@@ -9,6 +9,8 @@
 4. [Cuaderno de aplicación avanzada — ciclo 10](FND-01.01_ADVANCED_CASEBOOK_CYCLE10_2026-12-12.md) — cuatro casos de transferencia, entregables, errores críticos y rúbrica propuesta.
 5. [Registro de fuentes y mapa de afirmaciones V2](FND-01.01_SOURCE_REGISTER_AND_CLAIM_MAP_V2_2026-12-12.md) — 31 fuentes, claims C-01 a C-30, estado real de consulta y límites.
 
+6. [Apéndice cuantitativo resuelto — ciclo 10](FND-01.01_QUANTITATIVE_WORKED_EXAMPLES_CYCLE10_2026-12-12.md) — ejemplos de redundancia/causa común, exponencial frente a Weibull, misión frente a disponibilidad, MTTR operacional y riesgo esperado.
+
 ## Regla de uso
 
 Estos documentos son material de investigación para revisión manual. No sustituyen el módulo curricular, las fuentes normativas autorizadas ni una evaluación de competencia. No cambian el estado de madurez T0/O0 ni cierran no conformidades.
