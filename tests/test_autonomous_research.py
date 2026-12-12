@@ -111,8 +111,13 @@ class AutonomousResearchTests(unittest.TestCase):
         report = {"results": [{"url": "https://csrc.nist.gov"}]}
         with patch("web_research.search_web", return_value=report), patch(
             "web_research.write_report", return_value=("report.md", "report.json")
-        ):
+        ), patch("experience_recorder.record_task_event", side_effect=[
+            {"event_id": "start-event"}, {"event_id": "finish-event"}
+        ]) as recorder:
             result = research.run_once(self.policy)
+        self.assertEqual(recorder.call_count, 2)
+        self.assertEqual(recorder.call_args_list[0].kwargs["status"], "started")
+        self.assertEqual(recorder.call_args_list[1].kwargs["status"], "completed")
         self.assertEqual(result["status"], "awaiting_review")
         task = research.list_tasks(self.policy)[0]
         self.assertEqual(task["task_id"], task_id)
