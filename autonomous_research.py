@@ -10,8 +10,10 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import platform
 import shutil
 import signal
+import time
 import sqlite3
 import sys
 import uuid
@@ -214,6 +216,28 @@ def run_once(policy: dict) -> dict:
     task = claim_next(policy)
     if task is None:
         return {"status": "idle", "message": "No hay tareas o se alcanzó la cuota diaria."}
+    from experience_recorder import record_task_event
+
+    experience = {
+        "task_id": task["task_id"],
+        "task_type": "research",
+        "playbook_id": "WEB-RESEARCH",
+        "playbook_version": 1,
+        "goal": task["query"],
+        "steps_attempted": [{"step": "trusted_web_search", "status": "started"}],
+        "tools_used": ["web_research.search_web"],
+        "acceptance_results": [],
+        "failure_class": None,
+        "root_cause_status": "unknown",
+        "limitations": ["Research report awaits independent review."],
+    }
+    started_at = time.monotonic()
+    start_event = record_task_event(
+        namespace="autonomous_research", task=task["query"], status="started",
+        tool="autonomous_research", experience=experience,
+        evidence={"phase": "start", "task_id": task["task_id"]},
+        duration_ms=0, model="none", environment=platform.platform(),
+    )
     try:
         from web_research import search_web, write_report
 
@@ -237,6 +261,20 @@ def run_once(policy: dict) -> dict:
         finish_task(
             policy, task["task_id"], str(markdown_path), str(json_path),
         )
+        experience["steps_attempted"] = [
+            {"step": "trusted_web_search", "status": "completed"},
+            {"step": "persist_report", "status": "completed"},
+        ]
+        experience["outputs_ref"] = str(markdown_path)
+        experience["evidence_refs"] = [str(json_path)]
+        record_task_event(
+            namespace="autonomous_research", task=task["query"], status="completed",
+            tool="autonomous_research", experience=experience,
+            evidence={"report_json": str(json_path), "result_count": len(report.get("results", []))},
+            duration_ms=max(0, int((time.monotonic() - started_at) * 1000)),
+            model="none", environment=platform.platform(),
+            start_event_id=start_event["event_id"],
+        )
         return {
             "status": "awaiting_review",
             "task_id": task["task_id"],
@@ -247,6 +285,19 @@ def run_once(policy: dict) -> dict:
         }
     except Exception as error:
         fail_task(policy, task["task_id"], f"{type(error).__name__}: {error}", policy["max_attempts"])
+        experience["steps_attempted"] = [
+            {"step": "trusted_web_search", "status": "failed"}
+        ]
+        experience["failure_class"] = type(error).__name__
+        experience["root_cause_status"] = "unknown"
+        record_task_event(
+            namespace="autonomous_research", task=task["query"], status="failed",
+            tool="autonomous_research", experience=experience,
+            evidence={"error_type": type(error).__name__, "error": str(error)[:500]},
+            duration_ms=max(0, int((time.monotonic() - started_at) * 1000)),
+            model="none", environment=platform.platform(),
+            start_event_id=start_event["event_id"],
+        )
         raise
 
 
