@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import hashlib
-import json
 from execution_ledger import ExecutionLedger
 
 ALLOWED_STATUSES = {"started", "completed", "failed", "timeout", "denied", "cancelled", "interrupted"}
@@ -13,12 +12,13 @@ MAX_REFS = 100
 def _validate_experience(experience: dict) -> dict:
     if not isinstance(experience, dict):
         raise ValueError("experience debe ser un objeto.")
-    required = ("task_id", "task_type", "playbook_id", "playbook_version", "goal")
-    for key in required:
-        if key not in experience or not isinstance(experience[key], (str, int)):
-            raise ValueError(f"Falta campo de experiencia válido: {key}")
-    if not str(experience["task_id"]).strip() or not str(experience["goal"]).strip():
-        raise ValueError("task_id y goal no pueden estar vacíos.")
+    for key in ("task_id", "task_type", "playbook_id", "goal"):
+        if not isinstance(experience.get(key), str) or not experience[key].strip():
+            raise ValueError(f"{key} debe ser un texto no vacío.")
+    if (isinstance(experience.get("playbook_version"), bool)
+            or not isinstance(experience.get("playbook_version"), int)
+            or experience["playbook_version"] < 1):
+        raise ValueError("playbook_version debe ser un entero positivo.")
     steps = experience.get("steps_attempted", [])
     if not isinstance(steps, list) or len(steps) > MAX_STEPS:
         raise ValueError("steps_attempted debe ser una lista acotada.")
