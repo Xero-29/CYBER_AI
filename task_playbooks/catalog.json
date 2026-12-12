@@ -1,0 +1,447 @@
+{
+  "schema_version": 1,
+  "principle": "A playbook is a procedure template, not proof of capability. A task is learned only after repeated independently validated executions.",
+  "playbooks": [
+    {
+      "id": "WEB-RESEARCH",
+      "name": "Investigación web",
+      "task_type": "research",
+      "goal": "Responder una pregunta técnica con fuentes primarias, fechas y citas verificables.",
+      "input_example": {
+        "question": "¿Qué controles recomienda NIST para gestión de identidades?",
+        "topic_id": "FND-01.01",
+        "scope": "publicaciones oficiales vigentes"
+      },
+      "steps": [
+        "Descomponer la pregunta en subpreguntas verificables.",
+        "Buscar primero en fuentes primarias autorizadas.",
+        "Registrar URL, editor, título, versión y fechas.",
+        "Leer el documento fuente, no depender solo del snippet.",
+        "Extraer afirmaciones y asociar cada una con página o sección.",
+        "Contrastar contradicciones y registrar incertidumbre.",
+        "Entregar síntesis, límites y referencias."
+      ],
+      "expected_output": [
+        "informe con pregunta y alcance",
+        "fuentes primarias verificadas",
+        "afirmaciones con citas localizables",
+        "contradicciones y lagunas"
+      ],
+      "acceptance": [
+        "Cada afirmación sustantiva tiene evidencia rastreable.",
+        "La fecha y versión se distinguen de la fecha de consulta.",
+        "No se presenta un resultado de buscador como prueba."
+      ],
+      "failure_example": {
+        "symptom": "Solo hay snippets o páginas secundarias.",
+        "cause": "No se accedió al documento primario.",
+        "recovery": "Marcar evidencia insuficiente, buscar publicación oficial o detener la tarea."
+      }
+    },
+    {
+      "id": "SOURCE-VALIDATION",
+      "name": "Validación de fuentes",
+      "task_type": "validation",
+      "goal": "Determinar autoridad, integridad, actualidad y condiciones de uso de una fuente.",
+      "input_example": {
+        "url": "https://csrc.nist.gov/",
+        "intended_use": [
+          "consulta",
+          "descarga",
+          "indexación",
+          "entrenamiento"
+        ]
+      },
+      "steps": [
+        "Validar dominio y editor institucional.",
+        "Identificar tipo documental y versión.",
+        "Comprobar HTTPS, redirecciones y destino final.",
+        "Comprobar licencia y condiciones por cada uso previsto.",
+        "Registrar fecha de consulta y hash del archivo si se adquiere.",
+        "Asignar confianza y limitaciones justificadas."
+      ],
+      "expected_output": [
+        "registro de fuente",
+        "estado de licencia por uso",
+        "estado de integridad",
+        "decisión aceptar/revisar/rechazar"
+      ],
+      "acceptance": [
+        "La confianza no se deduce solo del dominio.",
+        "Permiso de lectura no se interpreta como permiso de entrenamiento.",
+        "No se descarga si licencia o autorización requerida no está clara."
+      ],
+      "failure_example": {
+        "symptom": "Fuente oficial sin licencia clara.",
+        "cause": "Autoridad institucional no equivale a permiso irrestricto.",
+        "recovery": "Permitir solo usos expresamente autorizados o mantener referencia sin copia."
+      }
+    },
+    {
+      "id": "DOCUMENT-ACQUISITION",
+      "name": "Adquisición documental",
+      "task_type": "acquisition",
+      "goal": "Adquirir un documento permitido, reproducible y verificable.",
+      "input_example": {
+        "document_url": "URL oficial HTTPS",
+        "max_bytes": 25000000,
+        "expected_sha256": null
+      },
+      "steps": [
+        "Verificar que el uso de descarga y almacenamiento está permitido.",
+        "Validar host permitido y destino de red.",
+        "Aplicar límites de tamaño, tiempo y tasa.",
+        "Descargar a cuarentena temporal.",
+        "Verificar MIME, magic bytes, tamaño y SHA-256.",
+        "Mover a almacenamiento inmutable con manifiesto de procedencia.",
+        "Registrar errores y no sustituir versiones silenciosamente."
+      ],
+      "expected_output": [
+        "archivo original",
+        "manifiesto de adquisición",
+        "hash SHA-256",
+        "registro de licencia y versión"
+      ],
+      "acceptance": [
+        "Hash y tamaño verificados.",
+        "No hay redirección a host no autorizado.",
+        "El original no se modifica durante extracción."
+      ],
+      "failure_example": {
+        "symptom": "Hash no coincide o contenido HTML en archivo PDF.",
+        "cause": "Descarga incompleta, error del servidor o respuesta intermedia.",
+        "recovery": "Poner en cuarentena, no indexar y reintentar dentro de cuota."
+      }
+    },
+    {
+      "id": "DOCUMENT-EXTRACTION",
+      "name": "Extracción documental",
+      "task_type": "extraction",
+      "goal": "Extraer texto y estructura conservando referencias a páginas y secciones.",
+      "input_example": {
+        "document_id": "sha256:...",
+        "format": "pdf"
+      },
+      "steps": [
+        "Comprobar manifiesto y hash del original.",
+        "Ejecutar parser aislado sin red y con límites.",
+        "Extraer texto, páginas, títulos, tablas y metadatos disponibles.",
+        "Medir páginas vacías, caracteres anómalos y pérdida de estructura.",
+        "Registrar parser y versión.",
+        "Conservar vínculo exacto entre fragmento y página/sección."
+      ],
+      "expected_output": [
+        "texto extraído",
+        "mapa de páginas/secciones",
+        "informe de calidad",
+        "hash de original y extracción"
+      ],
+      "acceptance": [
+        "La extracción puede rastrearse al original.",
+        "Las páginas ilegibles se marcan, no se inventan.",
+        "El parser no tiene acceso a red ni secretos."
+      ],
+      "failure_example": {
+        "symptom": "PDF escaneado produce texto vacío.",
+        "cause": "Documento requiere OCR.",
+        "recovery": "Marcar OCR pendiente; ejecutar OCR aislado solo si está permitido y dentro de cuota."
+      }
+    },
+    {
+      "id": "KNOWLEDGE-INDEX",
+      "name": "Indexación y recuperación RAG",
+      "task_type": "indexing",
+      "goal": "Indexar fragmentos trazables y comprobar que se recuperan correctamente.",
+      "input_example": {
+        "document_id": "sha256:...",
+        "topic_ids": [
+          "FND-01.01"
+        ]
+      },
+      "steps": [
+        "Filtrar documentos aprobados para indexación.",
+        "Fragmentar respetando secciones y límites semánticos.",
+        "Adjuntar fuente, versión, página, licencia y hash a cada fragmento.",
+        "Generar índice léxico y vectorial en lote limitado.",
+        "Probar consultas positivas y negativas.",
+        "Medir precisión de recuperación y citas."
+      ],
+      "expected_output": [
+        "fragmentos con metadatos",
+        "índice reconstruible",
+        "resultados de evaluación"
+      ],
+      "acceptance": [
+        "Ningún fragmento pierde su procedencia.",
+        "Documentos no aprobados no aparecen en recuperación productiva.",
+        "Las respuestas pueden citar página o sección."
+      ],
+      "failure_example": {
+        "symptom": "Se recuperan fragmentos irrelevantes o sin citas.",
+        "cause": "Fragmentación o metadatos insuficientes.",
+        "recovery": "Retirar índice afectado, corregir pipeline y repetir evaluación."
+      }
+    },
+    {
+      "id": "KNOWLEDGE-SYNTHESIS",
+      "name": "Síntesis técnica",
+      "task_type": "synthesis",
+      "goal": "Convertir evidencia validada en explicación técnica profunda sin excederla.",
+      "input_example": {
+        "topic_id": "FND-01.01",
+        "evidence_bundle": [
+          "document_id:..."
+        ]
+      },
+      "steps": [
+        "Definir alcance, prerequisitos y objetivos.",
+        "Construir mapa de conceptos y relaciones.",
+        "Separar hechos, interpretación, hipótesis y recomendaciones.",
+        "Comparar estándares y resolver diferencias con fechas/versiones.",
+        "Incluir ejemplos, límites, casos de fallo y mitigaciones.",
+        "Citar cada afirmación relevante.",
+        "Enumerar brechas no resueltas."
+      ],
+      "expected_output": [
+        "capítulo técnico estructurado",
+        "mapa de evidencia",
+        "brechas y preguntas abiertas"
+      ],
+      "acceptance": [
+        "Cobertura conceptual y operativa demostrada.",
+        "No se rellena con texto genérico.",
+        "Cada afirmación crítica tiene respaldo."
+      ],
+      "failure_example": {
+        "symptom": "Texto largo pero superficial.",
+        "cause": "No hay mapa de subtemas ni pruebas de dominio.",
+        "recovery": "Descomponer el tema, investigar brechas y evaluar por criterios, no por longitud."
+      }
+    },
+    {
+      "id": "COVERAGE-AUDIT",
+      "name": "Auditoría de cobertura",
+      "task_type": "audit",
+      "goal": "Determinar si cada subtema tiene documentación y evidencia suficiente.",
+      "input_example": {
+        "topic_id": "FND-01.01",
+        "required_subtopics": [
+          "conceptos",
+          "modelos",
+          "implementación",
+          "fallos",
+          "evaluación"
+        ]
+      },
+      "steps": [
+        "Cargar taxonomía y requisitos del tema.",
+        "Buscar evidencia en todos los módulos y biblioteca aprobada.",
+        "Mapear cada subtema a documentos, páginas y pruebas.",
+        "Clasificar cubierto, parcial, superficial, ausente o no verificable.",
+        "Describir brecha y evidencia necesaria.",
+        "No inferir cobertura por nombre, tamaño o existencia del archivo."
+      ],
+      "expected_output": [
+        "matriz subtema-evidencia",
+        "clasificación justificada",
+        "lista priorizada de brechas"
+      ],
+      "acceptance": [
+        "Cada estado incluye evidencia localizable.",
+        "No verificable no se convierte en cubierto.",
+        "La matriz cubre todos los subtemas declarados."
+      ],
+      "failure_example": {
+        "symptom": "Un tema se marca completo porque existe README.",
+        "cause": "Presencia de archivo se confundió con cobertura real.",
+        "recovery": "Revisar contenido y mapear secciones contra cada subtema."
+      }
+    },
+    {
+      "id": "IMPLEMENTATION",
+      "name": "Implementación de software",
+      "task_type": "coding",
+      "goal": "Implementar un cambio acotado, compatible y probado.",
+      "input_example": {
+        "change_request": "Añadir una función sin alterar API existente",
+        "base_branch": "rama de trabajo aislada"
+      },
+      "steps": [
+        "Inspeccionar arquitectura y contratos existentes.",
+        "Crear rama/snapshot si no existe aislamiento.",
+        "Definir criterios de aceptación y pruebas antes del cambio.",
+        "Implementar el cambio mínimo compatible.",
+        "Ejecutar pruebas específicas, estáticas y de regresión.",
+        "Revisar diff, seguridad, rendimiento y migraciones.",
+        "Documentar limitaciones y pasos de reversión."
+      ],
+      "expected_output": [
+        "diff acotado",
+        "pruebas reproducibles",
+        "informe de riesgos y compatibilidad"
+      ],
+      "acceptance": [
+        "No se modifica main directamente.",
+        "Pruebas específicas y globales ejecutadas.",
+        "No se declara éxito si CI está pendiente."
+      ],
+      "failure_example": {
+        "symptom": "La prueba global falla después del cambio.",
+        "cause": "Regresión o supuesto no validado.",
+        "recovery": "Aislar fallo, revertir o corregir y repetir pruebas específicas y globales."
+      }
+    },
+    {
+      "id": "TEST-DEBUG",
+      "name": "Pruebas y depuración",
+      "task_type": "testing",
+      "goal": "Reproducir, localizar, corregir y verificar un fallo.",
+      "input_example": {
+        "failure": "test_example falla con excepción reproducible"
+      },
+      "steps": [
+        "Capturar comando, entorno, commit y salida exacta.",
+        "Reproducir sin modificar el entorno de referencia.",
+        "Reducir el caso a una causa concreta.",
+        "Crear prueba de regresión que falle antes del arreglo.",
+        "Aplicar corrección mínima.",
+        "Ejecutar prueba dirigida y suite completa.",
+        "Registrar causa raíz y evidencia posterior."
+      ],
+      "expected_output": [
+        "reproducción",
+        "causa raíz",
+        "prueba de regresión",
+        "resultado antes/después"
+      ],
+      "acceptance": [
+        "La prueba falla antes y pasa después.",
+        "La suite relevante no introduce regresiones.",
+        "No se atribuye causalidad sin evidencia."
+      ],
+      "failure_example": {
+        "symptom": "El error no se reproduce.",
+        "cause": "Entorno o estado no registrado.",
+        "recovery": "Registrar versiones, configuración, datos y secuencia; mantener diagnóstico como no confirmado."
+      }
+    },
+    {
+      "id": "SECURITY-REVIEW",
+      "name": "Revisión de seguridad",
+      "task_type": "security_review",
+      "goal": "Evaluar amenazas y controles de un cambio o componente.",
+      "input_example": {
+        "component": "ingesta de documentos desde Internet",
+        "assets": [
+          "archivos",
+          "credenciales",
+          "índices"
+        ],
+        "trust_boundaries": [
+          "web",
+          "parser",
+          "memoria"
+        ]
+      },
+      "steps": [
+        "Identificar activos, actores, límites de confianza y superficie.",
+        "Modelar amenazas y abuso, incluida prompt injection y SSRF.",
+        "Revisar autenticación, autorización, egress, secretos y logging.",
+        "Verificar aislamiento, cuotas y manejo de errores.",
+        "Proponer pruebas negativas y controles mitigadores.",
+        "Documentar riesgo residual y evidencia."
+      ],
+      "expected_output": [
+        "modelo de amenazas",
+        "hallazgos priorizados",
+        "pruebas y mitigaciones",
+        "riesgo residual"
+      ],
+      "acceptance": [
+        "Cada hallazgo tiene escenario y evidencia.",
+        "Los controles se prueban, no solo se describen.",
+        "No se afirma seguridad absoluta."
+      ],
+      "failure_example": {
+        "symptom": "Se acepta una URL por pertenecer a dominio confiable sin validar destino.",
+        "cause": "Confianza de dominio no evita SSRF/redirección/DNS rebinding.",
+        "recovery": "Validar cada salto, resolver destino y bloquear redes privadas/reservadas."
+      }
+    },
+    {
+      "id": "MODEL-EVALUATION",
+      "name": "Evaluación de modelos",
+      "task_type": "model_evaluation",
+      "goal": "Comparar modelos o prompts con tareas representativas y criterios reproducibles.",
+      "input_example": {
+        "models": [
+          "modelo_A",
+          "modelo_B"
+        ],
+        "task_set": "evaluación versionada",
+        "hardware": "ThinkPad E440 16GB"
+      },
+      "steps": [
+        "Definir tareas y métricas antes de probar.",
+        "Fijar versiones, cuantización, contexto y parámetros.",
+        "Medir latencia, memoria, calidad, groundedness y fallos.",
+        "Ejecutar mismo conjunto y condiciones para cada candidato.",
+        "Separar seguridad, utilidad y cumplimiento de instrucciones.",
+        "Publicar resultados, incertidumbre y límites."
+      ],
+      "expected_output": [
+        "matriz comparativa",
+        "logs y configuración",
+        "decisión justificada"
+      ],
+      "acceptance": [
+        "Condiciones comparables.",
+        "No se extrapola de una muestra pequeña.",
+        "Se reportan fallos y coste de recursos."
+      ],
+      "failure_example": {
+        "symptom": "Se elige un modelo por una respuesta aislada.",
+        "cause": "Muestra sesgada y falta de evaluación reproducible.",
+        "recovery": "Ejecutar benchmark versionado y ampliar casos adversariales."
+      }
+    },
+    {
+      "id": "TRAINING-PIPELINE",
+      "name": "Preparación y entrenamiento",
+      "task_type": "training",
+      "goal": "Preparar dataset autorizado y evaluar un ajuste sin promoverlo automáticamente.",
+      "input_example": {
+        "approved_corpus": [
+          "evidence_id:..."
+        ],
+        "target_model": "modelo local",
+        "training_objective": "tarea delimitada"
+      },
+      "steps": [
+        "Comprobar derechos de uso para entrenamiento de cada registro.",
+        "Deduplicar y eliminar secretos/datos personales no necesarios.",
+        "Crear train/validation/test sin contaminación.",
+        "Registrar procedencia, transformaciones y versión del dataset.",
+        "Entrenar en entorno y presupuesto controlados.",
+        "Comparar contra baseline y medir regresiones/olvido.",
+        "Solicitar aprobación humana para promoción."
+      ],
+      "expected_output": [
+        "dataset versionado",
+        "manifiesto de licencias",
+        "configuración reproducible",
+        "informe antes/después"
+      ],
+      "acceptance": [
+        "No hay datos sin procedencia/licencia compatible.",
+        "Holdout no contaminado.",
+        "Ningún peso se promueve sin evaluación y aprobación."
+      ],
+      "failure_example": {
+        "symptom": "El modelo mejora entrenamiento y empeora evaluación externa.",
+        "cause": "Sobreajuste o contaminación.",
+        "recovery": "Rechazar checkpoint, revisar particiones y repetir con baseline limpio."
+      }
+    }
+  ]
+}
