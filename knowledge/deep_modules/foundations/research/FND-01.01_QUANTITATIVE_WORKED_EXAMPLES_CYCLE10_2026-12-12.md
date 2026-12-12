@@ -5,7 +5,7 @@
 
 ## 1. Redundancia ideal frente a causa común
 
-Supóngase que dos unidades son necesarias de forma alternativa: basta una para prestar el servicio. Cada unidad tiene disponibilidad condicional (A_1=A_2=0.99). Para el primer cálculo se asume independencia perfecta y conmutación ideal.
+Supóngase que dos unidades son necesarias de forma alternativa: basta una para prestar el servicio. Cada unidad tiene disponibilidad condicional `A_1 = A_2 = 0.99`. Para el primer cálculo se asume independencia perfecta y conmutación ideal.
 
 [
 A_{parallel}=1-(1-A_1)(1-A_2)
@@ -14,7 +14,7 @@ A_{parallel}=1-(1-A_1)(1-A_2)
 A_{parallel}=1-(0.01)(0.01)=0.9999
 ]
 
-El resultado ideal es 99,99 %. Ahora se introduce un evento común que deja fuera de servicio ambas unidades, con (Q_{cc}=0.001) en la ventana analizada. Bajo el modelo pedagógico de dos capas (evento común y disponibilidad condicional independiente si no ocurre):
+El resultado ideal es 99,99 %. Ahora se introduce un evento común que deja fuera de servicio ambas unidades, con `Q_cc = 0.001` en la ventana analizada. Bajo el modelo pedagógico de dos capas (evento común y disponibilidad condicional independiente si no ocurre):
 
 [
 A_{sys}=(1-Q_{cc})A_{parallel}
@@ -33,8 +33,8 @@ La diferencia es de 0,0009999 en disponibilidad absoluta (aproximadamente 0,0999
 
 Comparemos dos modelos de confiabilidad:
 
-- Exponencial: (R(t)=e^{-lambda t}), con (lambda=0.001) por hora.
-- Weibull: (R(t)=e^{-(t/eta)^eta}), con forma (eta=2) y escala (eta=1000) horas.
+- Exponencial: `R(t) = e^(-λt)`, con `λ = 0.001 h⁻¹` por hora.
+- Weibull: (R(t)=e^{-(t/eta)^eta}), con forma (eta=2) y escala `η = 1000 h` horas.
 
 | Tiempo (h) | Exponencial | Weibull (β=2, η=1000 h) |
 |---:|---:|---:|
@@ -42,7 +42,7 @@ Comparemos dos modelos de confiabilidad:
 | 1.000 | 0.3679 | 0.3679 |
 | 2.000 | 0.1353 | 0.0183 |
 
-Ambos modelos coinciden en (t=1000) h, pero difieren mucho antes y después. Para Weibull con (eta=2), la tasa de fallo aumenta con el tiempo; el exponencial mantiene tasa constante. Elegir el modelo solo porque coincide en un punto es inválido. Se necesita mecanismo físico plausible, datos, diagnóstico de ajuste y análisis de incertidumbre.
+Ambos modelos coinciden en `t = 1000` h, pero difieren mucho antes y después. Para Weibull con (eta=2), la tasa de fallo aumenta con el tiempo; el exponencial mantiene tasa constante. Elegir el modelo solo porque coincide en un punto es inválido. Se necesita mecanismo físico plausible, datos, diagnóstico de ajuste y análisis de incertidumbre.
 
 ## 3. Disponibilidad estacionaria frente a éxito de misión
 
@@ -54,7 +54,7 @@ A=rac{500}{500+5}=0.990099
 
 Disponibilidad aproximada: 99,0099 %.
 
-Pero esto no dice que la probabilidad de completar sin fallo una misión de 500 horas sea 99,0099 %. Si se modela una misión no reparable equivalente con tasa constante (lambda=1/500) por hora:
+Pero esto no dice que la probabilidad de completar sin fallo una misión de 500 horas sea 99,0099 %. Si se modela una misión no reparable equivalente con tasa constante `λ = 1/500 h⁻¹` por hora:
 
 [
 R(500)=e^{-(1/500)500}=e^{-1}=0.367879
