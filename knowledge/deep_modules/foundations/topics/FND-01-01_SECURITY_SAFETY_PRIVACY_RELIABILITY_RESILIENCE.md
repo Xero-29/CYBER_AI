@@ -1094,7 +1094,7 @@ Evidencia consultable: [ejecución CI 48997877260](https://github.com/Xero-29/CY
 
 En el corte revisado se verificó:
 
-- 1.073 líneas y aproximadamente 15.251 palabras en el documento principal.
+- Antes de añadir esta sección de auditoría, el documento principal tenía 1.073 líneas y aproximadamente 15.251 palabras.
 - Ningún encabezado duplicado.
 - Ningún marcador explícito TODO, TBD, FIXME o PLACEHOLDER.
 - Los 12 enlaces Markdown locales del documento resuelven a archivos existentes en la rama.
