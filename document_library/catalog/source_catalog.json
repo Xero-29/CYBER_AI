@@ -1,0 +1,258 @@
+{
+  "schema_version": "1.0.0",
+  "status": "candidate_catalog_not_download_authorization",
+  "policy": {
+    "inclusion": "Cada registro es una fuente candidata. Antes de adquirir un documento individual se debe verificar URL canónica, autoridad del editor, correspondencia temática, versión, licencia, términos de acceso y tamaño.",
+    "no_bulk_crawl": true,
+    "no_paywall_bypass": true,
+    "no_authentication_or_cookie_reuse": true,
+    "allowed_redirects": "Mismo host aprobado o destino previamente aprobado; cualquier cambio de host requiere revisión.",
+    "file_types_initial": [
+      "application/pdf",
+      "text/html",
+      "text/plain",
+      "application/json",
+      "application/xml",
+      "text/xml"
+    ],
+    "excluded_initial": [
+      "ejecutables",
+      "archivos comprimidos no inspeccionados",
+      "documentos con licencia incierta",
+      "contenido que requiera evadir autenticación o paywall"
+    ],
+    "statuses": [
+      "candidate",
+      "reviewed",
+      "approved_for_acquisition",
+      "downloaded",
+      "integrity_verified",
+      "extracted",
+      "indexed",
+      "rejected",
+      "superseded"
+    ]
+  },
+  "sources": [
+    {
+      "id": "NIST",
+      "publisher": "National Institute of Standards and Technology",
+      "authority": "government_primary",
+      "root_url": "https://www.nist.gov/",
+      "discovery_url": "https://csrc.nist.gov/publications",
+      "candidate_domains": [
+        "foundations",
+        "appsec",
+        "api",
+        "network",
+        "crypto",
+        "identity",
+        "cloud",
+        "containers",
+        "ai_security",
+        "governance",
+        "vuln_management",
+        "secure_arch",
+        "data_security",
+        "software_engineering",
+        "machine_learning",
+        "hardware_security",
+        "mathematics",
+        "privacy_engineering",
+        "pki_hsm",
+        "post_quantum_crypto",
+        "database_security"
+      ],
+      "acquisition": "publications_catalog_or_official_download",
+      "default_status": "candidate",
+      "license_review_required": true
+    },
+    {
+      "id": "CISA",
+      "publisher": "Cybersecurity and Infrastructure Security Agency",
+      "authority": "government_primary",
+      "root_url": "https://www.cisa.gov/",
+      "discovery_url": "https://www.cisa.gov/resources-tools/resources",
+      "candidate_domains": [
+        "foundations",
+        "appsec",
+        "network",
+        "cloud",
+        "containers",
+        "incident_response",
+        "threat_intel",
+        "vuln_management",
+        "ot_ics",
+        "iot_hardware",
+        "telecom_5g",
+        "business_continuity",
+        "ai_security"
+      ],
+      "acquisition": "official_resource_pages_and_catalogs",
+      "default_status": "candidate",
+      "license_review_required": true
+    },
+    {
+      "id": "MITRE",
+      "publisher": "MITRE",
+      "authority": "nonprofit_research_and_standards",
+      "root_url": "https://www.mitre.org/",
+      "discovery_url": "https://attack.mitre.org/",
+      "candidate_domains": [
+        "appsec",
+        "api",
+        "malware",
+        "forensics",
+        "incident_response",
+        "threat_intel",
+        "reverse",
+        "ai_security",
+        "vuln_management",
+        "red_team",
+        "threat_hunting",
+        "ai_red_team"
+      ],
+      "acquisition": "official_project_catalogs_and_downloads",
+      "default_status": "candidate",
+      "license_review_required": true
+    },
+    {
+      "id": "IETF",
+      "publisher": "Internet Engineering Task Force",
+      "authority": "standards_body",
+      "root_url": "https://www.ietf.org/",
+      "discovery_url": "https://www.rfc-editor.org/",
+      "candidate_domains": [
+        "network",
+        "api",
+        "crypto",
+        "identity",
+        "email_dns_security",
+        "telecom_5g",
+        "wireless_security",
+        "pki_hsm",
+        "post_quantum_crypto"
+      ],
+      "acquisition": "RFC_editor_and_datatracker",
+      "default_status": "candidate",
+      "license_review_required": true
+    },
+    {
+      "id": "NASA",
+      "publisher": "National Aeronautics and Space Administration",
+      "authority": "government_primary",
+      "root_url": "https://www.nasa.gov/",
+      "discovery_url": "https://standards.nasa.gov/",
+      "candidate_domains": [
+        "foundations",
+        "software_engineering",
+        "mathematics",
+        "hardware_security",
+        "iot_hardware",
+        "satellite_security",
+        "automotive_security",
+        "business_continuity"
+      ],
+      "acquisition": "official_standards_technical_reports_and_ntrs",
+      "default_status": "candidate",
+      "license_review_required": true
+    },
+    {
+      "id": "DOE_OSTI",
+      "publisher": "U.S. Department of Energy Office of Scientific and Technical Information",
+      "authority": "government_research_repository",
+      "root_url": "https://www.osti.gov/",
+      "discovery_url": "https://www.osti.gov/",
+      "candidate_domains": [
+        "mathematics",
+        "machine_learning",
+        "hardware_security",
+        "software_engineering",
+        "iot_hardware",
+        "satellite_security",
+        "telecom_5g"
+      ],
+      "acquisition": "official_repository_api_or_record_download",
+      "default_status": "candidate",
+      "license_review_required": true
+    },
+    {
+      "id": "ENISA",
+      "publisher": "European Union Agency for Cybersecurity",
+      "authority": "government_agency",
+      "root_url": "https://www.enisa.europa.eu/",
+      "discovery_url": "https://www.enisa.europa.eu/publications",
+      "candidate_domains": [
+        "foundations",
+        "network",
+        "cloud",
+        "governance",
+        "incident_response",
+        "threat_intel",
+        "ot_ics",
+        "telecom_5g",
+        "privacy_engineering",
+        "business_continuity"
+      ],
+      "acquisition": "official_publication_catalog",
+      "default_status": "candidate",
+      "license_review_required": true
+    },
+    {
+      "id": "MIT_OCW",
+      "publisher": "Massachusetts Institute of Technology OpenCourseWare",
+      "authority": "university_educational",
+      "root_url": "https://ocw.mit.edu/",
+      "discovery_url": "https://ocw.mit.edu/",
+      "candidate_domains": [
+        "foundations",
+        "software_engineering",
+        "machine_learning",
+        "mathematics",
+        "crypto",
+        "network",
+        "hardware_security"
+      ],
+      "acquisition": "course_downloads_and_open_course_materials",
+      "default_status": "candidate",
+      "license_review_required": true
+    },
+    {
+      "id": "ARXIV",
+      "publisher": "arXiv",
+      "authority": "preprint_repository_not_peer_review_guaranteed",
+      "root_url": "https://arxiv.org/",
+      "discovery_url": "https://arxiv.org/",
+      "candidate_domains": [
+        "machine_learning",
+        "ai_security",
+        "ai_red_team",
+        "mathematics",
+        "crypto",
+        "post_quantum_crypto",
+        "software_engineering",
+        "network"
+      ],
+      "acquisition": "official_api_or_open_access_download",
+      "default_status": "candidate",
+      "license_review_required": true
+    },
+    {
+      "id": "NIST_NVD",
+      "publisher": "National Vulnerability Database",
+      "authority": "government_catalog",
+      "root_url": "https://nvd.nist.gov/",
+      "discovery_url": "https://nvd.nist.gov/vuln/data-feeds",
+      "candidate_domains": [
+        "vuln_management",
+        "vulnerability_research",
+        "threat_intel",
+        "appsec",
+        "software_engineering"
+      ],
+      "acquisition": "official_data_feeds_or_api",
+      "default_status": "candidate",
+      "license_review_required": true
+    }
+  ]
+}
