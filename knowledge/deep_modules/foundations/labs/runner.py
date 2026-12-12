@@ -593,6 +593,7 @@ def run_all():
       ),
       "nist_censored_weibull_example_reproduced":labs["LAB-FND-10A"]["reference_match"]}
     return {"schema_version":"1.0.0","seed":20261119,"synthetic_only":False,
+            "data_scope":"mixed_synthetic_labs_and_published_reference_example",
             "checks":checks,"all_checks_passed":all(checks.values()),"labs":labs}
 
 if __name__=="__main__": print(json.dumps(run_all(),indent=2,sort_keys=True))
