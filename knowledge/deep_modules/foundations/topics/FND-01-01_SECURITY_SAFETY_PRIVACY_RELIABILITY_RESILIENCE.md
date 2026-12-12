@@ -1078,17 +1078,17 @@ Esta sección es el corte vigente de la unidad y prevalece sobre los estados T0/
 
 ### 1. Evidencia de ejecución comprobada
 
-La rama `codex/fnd-0101-gap-closure-research-2026-12-12`, commit `e47b144bfea3dcf3501bf1e8181b46b2ae5ded76`, tiene una ejecución CI completada con conclusión **success**:
+La rama `codex/fnd-0101-gap-closure-research-2026-12-12` tiene una ejecución CI completada con conclusión **success** para LAB-FND-10A, commit `36fb2240dffd3caf8de311d7336497070e41eaa2`:
 
-- Workflow: `Python tests`; ejecución GitHub Actions `48997877260`.
+- Workflow: `Python tests`; ejecución GitHub Actions `48998909358`.
 - Verificación global: el job `unit-tests` completó correctamente `bash verify.sh`, validación de sintaxis de `setup.sh` y `verify.sh`, generación de SBOM y manifiesto de procedencia.
-- Reproducibilidad Foundations: los jobs de Python **3.11, 3.12 y 3.13** completaron correctamente la suite aislada `tests/test_foundations_labs.py`.
-- En las tres versiones se ejecutó `knowledge.deep_modules.foundations.labs.runner.run_all()` y se comparó el resultado real con `knowledge/deep_modules/foundations/labs/results.json`; la comparación terminó correctamente.
-- La suite cubre autorización y revocación, reconciliación de activos, rutas de amenazas modeladas, validación JWS HS256, integridad HMAC, cadena de auditoría, vigencia de evidencia, modelos cuantitativos de confiabilidad/disponibilidad, causa común, cobertura de conmutación y guardas de estados de recuperación.
+- Reproducibilidad Foundations: los jobs de Python **3.11, 3.12 y 3.13** completaron correctamente `tests/test_foundations_labs.py`, incluida la nueva prueba contra el resultado publicado por NIST.
+- En las tres versiones se ejecutó `knowledge.deep_modules.foundations.labs.runner.run_all()` y se comparó el resultado real con `knowledge/deep_modules/foundations/labs/results.json`; la comparación terminó correctamente, incluyendo `LAB-FND-10A`.
+- La suite cubre autorización y revocación, reconciliación de activos, rutas de amenazas modeladas, validación JWS HS256, integridad HMAC, cadena de auditoría, vigencia de evidencia, modelos cuantitativos de confiabilidad/disponibilidad, causa común, cobertura de conmutación, guardas de recuperación y MLE Weibull con censura derecha.
 
-Evidencia consultable: [ejecución CI 48997877260](https://github.com/Xero-29/CYBER_AI/actions/runs/48997877260), [pruebas de Foundations](https://github.com/Xero-29/CYBER_AI/blob/codex/fnd-0101-gap-closure-research-2026-12-12/tests/test_foundations_labs.py), [runner de laboratorios](https://github.com/Xero-29/CYBER_AI/blob/codex/fnd-0101-gap-closure-research-2026-12-12/knowledge/deep_modules/foundations/labs/runner.py), [resultados reproducibles](https://github.com/Xero-29/CYBER_AI/blob/codex/fnd-0101-gap-closure-research-2026-12-12/knowledge/deep_modules/foundations/labs/results.json).
+Evidencia consultable: [ejecución CI 48998909358](https://github.com/Xero-29/CYBER_AI/actions/runs/48998909358), [pruebas de Foundations](https://github.com/Xero-29/CYBER_AI/blob/codex/fnd-0101-gap-closure-research-2026-12-12/tests/test_foundations_labs.py), [runner de laboratorios](https://github.com/Xero-29/CYBER_AI/blob/codex/fnd-0101-gap-closure-research-2026-12-12/knowledge/deep_modules/foundations/labs/runner.py), [resultados reproducibles](https://github.com/Xero-29/CYBER_AI/blob/codex/fnd-0101-gap-closure-research-2026-12-12/knowledge/deep_modules/foundations/labs/results.json).
 
-**Alcance exacto de este resultado:** se ejecutaron prototipos deterministas con datos sintéticos. El CI prueba el comportamiento del código bajo las hipótesis implementadas; no prueba que esas hipótesis representen un sistema real, no valida parámetros empíricos, no prueba safety de un proceso físico y no demuestra interoperabilidad con IdP, KMS, SIEM, sensores o proveedores reales. Tampoco constituye una evaluación del dominio de una persona.
+**Alcance exacto de este resultado:** el CI combina prototipos deterministas con datos sintéticos y la reproducción de un ejemplo estadístico publicado por NIST. Verifica que la implementación reproduce el estimador de referencia bajo sus hipótesis; no convierte ese ejemplo en datos de campo, no valida parámetros de CYBER_AI, no prueba safety de un proceso físico ni demuestra interoperabilidad con IdP, KMS, SIEM, sensores o proveedores reales. Tampoco constituye una evaluación del dominio de una persona.
 
 ### 2. Revisión estática del documento
 
@@ -1241,4 +1241,4 @@ El laboratorio todavía no calcula intervalos de confianza ni hace pruebas forma
 
 ### 5. Evidencia automatizada y trazabilidad
 
-El caso se integra como LAB-FND-10A en el runner existente, con pruebas para concordancia con NIST, conservación del número de censuras, diferencia frente al análisis que omite las censuras y rechazo de entradas inválidas. La salida de referencia queda en `knowledge/deep_modules/foundations/labs/results.json`. La ejecución CI debe confirmar que el resultado calculado coincide con el archivo de referencia en las versiones de Python del workflow; hasta que esa ejecución termine, no declarar aprobada la nueva prueba.
+El caso se integra como LAB-FND-10A en el runner existente, con pruebas para concordancia con NIST, conservación del número de censuras, diferencia frente al análisis que omite las censuras y rechazo de entradas inválidas. La salida de referencia queda en `knowledge/deep_modules/foundations/labs/results.json`. La ejecución CI `48998909358` terminó con **success**: los jobs `unit-tests` y Foundations para Python 3.11, 3.12 y 3.13 aprobaron, incluida la comparación del resultado calculado con `results.json`. Esto cierra la verificación automatizada de LAB-FND-10A en el entorno CI, no las brechas estadísticas que se enumeran en NC-04.
