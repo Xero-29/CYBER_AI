@@ -11,6 +11,7 @@ import argparse
 import json
 import os
 import shutil
+import signal
 import sqlite3
 import sys
 import uuid
@@ -149,13 +150,12 @@ def claim_next(policy: dict) -> dict | None:
     with connect(policy) as db:
         db.execute("BEGIN IMMEDIATE")
         _recover_expired_leases(db)
-        completed_today = db.execute(
+        started_today = db.execute(
             """SELECT COUNT(*) FROM research_tasks
-               WHERE status IN ('awaiting_review','approved','rejected')
-                 AND updated_at >= ?""",
+               WHERE attempts > 0 AND updated_at >= ?""",
             (day_start,),
         ).fetchone()[0]
-        if completed_today >= policy["max_tasks_per_day"]:
+        if started_today >= policy["max_tasks_per_day"]:
             return None
         active = db.execute(
             "SELECT COUNT(*) FROM research_tasks WHERE status='running'"
@@ -217,12 +217,23 @@ def run_once(policy: dict) -> dict:
     try:
         from web_research import search_web, write_report
 
-        report = search_web(
-            task["query"],
-            max_results=min(10, policy["max_results_per_task"]),
-            include_untrusted=False,
-        )
-        markdown_path, json_path = write_report(report)
+        def _deadline_handler(_signum, _frame):
+            raise TimeoutError("Se superó max_runtime_seconds.")
+
+        previous_handler = signal.getsignal(signal.SIGALRM)
+        previous_timer = signal.getitimer(signal.ITIMER_REAL)
+        signal.signal(signal.SIGALRM, _deadline_handler)
+        signal.setitimer(signal.ITIMER_REAL, policy["max_runtime_seconds"])
+        try:
+            report = search_web(
+                task["query"],
+                max_results=min(10, policy["max_results_per_task"]),
+                include_untrusted=False,
+            )
+            markdown_path, json_path = write_report(report)
+        finally:
+            signal.setitimer(signal.ITIMER_REAL, *previous_timer)
+            signal.signal(signal.SIGALRM, previous_handler)
         finish_task(
             policy, task["task_id"], str(markdown_path), str(json_path),
         )
