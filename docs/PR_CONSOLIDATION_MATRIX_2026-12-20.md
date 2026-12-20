@@ -1,0 +1,103 @@
+# Matriz de reconciliación de PR — 2026-12-20
+
+## Alcance y método
+
+Auditoría estática de metadatos GitHub y listas completas de archivos modificados. Base de referencia: `main` en `658a565acd0a5568bb56a1a7482f44260cd9efd1`.
+
+Se compararon rutas modificadas por PR. La coincidencia de rutas identifica zonas de conflicto potencial, pero **no demuestra equivalencia funcional, duplicación semántica ni integración**. Ningún PR se considera integrado solo por tener archivos coincidentes o CI verde.
+
+Rama de auditoría: `codex/consolidation-audit-matrix-2026-12-20`, creada desde `main`. No se modifica `main`, no se fusiona ningún PR y no se cambia el estado de los PR existentes.
+
+## Estado de la base
+
+- `main`: `658a565acd0a5568bb56a1a7482f44260cd9efd1`.
+- Mensaje del commit: `Document ThinkPad E440 16GB sequential execution profile`.
+- PR #31: abierta, Draft, mergeable según GitHub; head `83221b837f3177c274463b7147aee7144d169a97`; 158 commits por delante y 0 por detrás de `main`.
+- CI de PR #31: Python tests y Docker sandbox terminaron `success` el 10 de diciembre de 2026, ambos sobre exactamente `83221b837f3177c274463b7147aee7144d169a97`. Esto valida ese SHA en CI, no prueba el estado de `main`, no equivale a ejecución local y no sustituye la revisión semántica del diff.
+- Los checks más recientes de `main` incluyen un workflow Dependabot exitoso el 15 de diciembre; no es una ejecución de la suite Python/Docker. La evidencia de CI funcional de `main` continúa siendo antigua respecto de la fecha de esta auditoría.
+
+## Matriz de PR relevantes
+
+| PR | Cambios listados | Rutas coincidentes con #31 | Clasificación provisional | Acción requerida |
+|---|---:|---:|---|---|
+| #31 | 151 | — | Candidata de consolidación, aún Draft | Auditoría semántica completa; no fusionar |
+| #30 | 13 | 7 | Dependencia/solapamiento funcional probable | Reconciliar orquestación, aprendizaje progresivo y contratos antes de integrar |
+| #20 | 11 | 0 | Línea independiente por rutas | Revisar interfaces y dependencias; cero coincidencias no prueba independencia arquitectónica |
+| #17 | 31 | 11 | Solapamiento de seguridad/build | Comparar implementación efectiva, locks, SBOM, safe I/O, sandbox y workflows |
+| #14 | 148 | 33 | Solapamiento amplio de conocimiento | Reconciliar Foundations/AI Red Team, fuentes, manifiestos, laboratorios y estándares |
+| #13 | 149 | 10 | Solapamiento de conocimiento y verificación | Evitar integrar como paquete separado; revisar duplicación y procedencia |
+| #12 | 10 | 2 | Solapamiento puntual con #31 | Revisar safe_io.py y test_safe_io.py frente a la versión consolidada |
+| #11 | 28 | 9 | Solapamiento de cadena de suministro y sandbox | Comparar locks, SBOM, backup, evaluador y adaptadores con #17/#31 |
+| #16 | 2 | 0 | Documentación de baseline | Reutilizar como evidencia histórica; no requiere integración funcional |
+
+## Zonas de reconciliación detectadas
+
+### 1. Seguridad, aislamiento y cadena de suministro: #11, #12, #17 y #31
+
+Rutas coincidentes relevantes:
+- `.github/workflows/docker-sandbox.yml`
+- `.github/workflows/python-tests.yml`
+- `data_backup.py`
+- `knowledge_eval.py`
+- `safe_io.py`
+- `tests/test_safe_io.py`
+- `tests/test_sandbox_runner.py`
+- `tests/test_tool_adapters.py`
+- `tool_adapters.py`
+
+No seleccionar por número de PR. La candidata #31 ya contiene modificaciones en varias de estas rutas. Se necesita comparar contratos y comportamiento: locks reproducibles, hashes, SBOM, aislamiento, permisos, manejo de errores y cobertura de regresión.
+
+### 2. Conocimiento: #13, #14 y #31
+
+Coincidencias de #14 con #31 incluyen Foundations, AI Red Team, el manifiesto de packs, registros de fuentes y laboratorios. #13 también coincide en manifiestos, registros, documentación y `verify.sh`.
+
+Riesgo: integrar documentación y registros de procedencia en paralelo puede crear afirmaciones contradictorias, fuentes duplicadas o evidencia que apunta a versiones distintas. La clasificación de especialidades como expert-ready debe seguir bloqueada hasta que se demuestre la evidencia exigida por el verificador.
+
+### 3. Orquestación y aprendizaje: #30 y #31
+
+Las siete rutas compartidas son:
+- `experiment_engine.py`
+- `progressive_learning.py`
+- `team_orchestrator.py`
+- `workflow_contracts.py`
+- tres módulos de pruebas asociados.
+
+La coincidencia afecta al núcleo de coordinación y no es un conflicto cosmético. Debe revisarse el orden de ejecución, contratos de etapa, feedback, persistencia, criterios de aceptación y pruebas antes de cualquier reconciliación.
+
+### 4. Metacognición: #20
+
+No comparte rutas modificadas con #31. Esto no demuestra que pueda integrarse sin conflictos de API, dependencias o arquitectura. Mantener como línea separada hasta verificar cómo conecta `metacognition.py`, `knowledge_bootstrap.py`, `knowledge_embeddings.py` y `llm_providers.py` con la arquitectura consolidada.
+
+## Hallazgos de seguridad que permanecen abiertos
+
+La inspección de `process_isolation.py` en el head de #31 confirma que:
+- se crea un grupo POSIX separado y se termina ese grupo al agotar el tiempo;
+- el propio módulo declara explícitamente que los descendientes que invoquen `setsid()` o `setpgid()` pueden escapar;
+- `process_tree_isolation_enforced` se devuelve como `False`.
+
+Por tanto, la capacidad demostrada es aislamiento por grupo de procesos, no confinamiento completo del árbol. No se debe describir como aislamiento fuerte de procesos. La siguiente investigación debe evaluar cgroups v2 o un límite de contenedor que abarque descendientes y verificar su comportamiento con pruebas adversariales. No se ha implementado ni probado cgroups v2 en esta auditoría.
+
+También se inspeccionó `secret_redaction.py`: contiene una expresión regular para credenciales de URL y pruebas para URIs comunes y URLs firmadas. La revisión estática no demuestra una explotación ni una regresión de rendimiento; queda pendiente una prueba de rendimiento con entradas adversariales largas y casos de URL malformadas antes de cambiar el patrón.
+
+## Criterios de aceptación antes de integrar
+
+1. Comparación semántica de cada archivo coincidente, no solo comparación de nombres.
+2. Cada contrato compartido tiene una única implementación de referencia.
+3. Ningún test, workflow o documento apunta a un SHA obsoleto sin indicarlo.
+4. Pruebas negativas para timeout, descendientes, corrupción, rutas, symlinks, secretos y fallos de almacenamiento.
+5. CI Python y Docker verdes sobre un único SHA candidato.
+6. `verify.sh` ejecutado sobre ese mismo SHA.
+7. Auditoría de procedencia y calidad del conocimiento sin elevar borradores a aprobados.
+8. Informe de regresiones y rollback identificable por SHA.
+
+## Próximo paso
+
+Realizar auditoría semántica del bloque de seguridad compartido (#11/#12/#17/#31), empezando por `process_isolation.py`, `isolated_tool_runner.py`, `tool_adapters.py`, `safe_io.py` y sus pruebas. Prototipar cgroups v2 solo en una rama aislada y únicamente después de definir requisitos de compatibilidad, delegación y fallback fail-closed. No integrar ni fusionar todavía.
+
+## Límites de esta auditoría
+
+- No se ejecutó `verify.sh` ni pruebas locales.
+- No se ejecutaron modelos Ollama ni pruebas en el ThinkPad.
+- No se verificó la semántica completa de los diffs de todos los PR.
+- Los conteos de coincidencia son por ruta modificada y pueden omitir conflictos de API entre archivos distintos.
+- Ningún cambio funcional se implementó en esta jornada.
