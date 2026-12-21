@@ -14,7 +14,7 @@ Rama de auditoría: `codex/consolidation-audit-matrix-2026-12-20`, creada desde 
 - Mensaje del commit: `Document ThinkPad E440 16GB sequential execution profile`.
 - PR #31: abierta, Draft, mergeable según GitHub; head `83221b837f3177c274463b7147aee7144d169a97`; 158 commits por delante y 0 por detrás de `main`.
 - CI de PR #31: Python tests y Docker sandbox terminaron `success` el 10 de diciembre de 2026, ambos sobre exactamente `83221b837f3177c274463b7147aee7144d169a97`. Esto valida ese SHA en CI, no prueba el estado de `main`, no equivale a ejecución local y no sustituye la revisión semántica del diff.
-- Los checks más recientes de `main` incluyen un workflow Dependabot exitoso el 15 de diciembre; no es una ejecución de la suite Python/Docker. La evidencia de CI funcional de `main` continúa siendo antigua respecto de la fecha de esta auditoría.
+- El 20 de diciembre se ejecutó el workflow `Python tests` sobre `fbd2ccddac8ef2751b1a624b2bb27e13e12aff2c`, rama documental creada directamente desde el HEAD de `main` y cuyo único cambio respecto a `main` es este archivo de auditoría. El job `unit-tests` terminó `success`; el paso `Run complete local verification` terminó `success`; el log registra `Ran 615 tests in 2.699s`, `OK (skipped=1)`. Por identidad del árbol de código, esto valida el código de `main` en CI Python el 20 de diciembre, aunque el SHA probado es el commit documental de la rama de auditoría, no el SHA de `main` literal. También generó y subió un SBOM CycloneDX de 9 componentes y manifiesto de artefactos. Run: https://github.com/Xero-29/CYBER_AI/actions/runs/50639533950. El workflow Docker sandbox no se ejecutó en esta rama documental; su último resultado verde para PR #31 sigue siendo el del 10 de diciembre sobre `83221b837f3177c274463b7147aee7144d169a97`.
 
 ## Matriz de PR relevantes
 
@@ -96,7 +96,7 @@ Realizar auditoría semántica del bloque de seguridad compartido (#11/#12/#17/#
 
 ## Límites de esta auditoría
 
-- No se ejecutó `verify.sh` ni pruebas locales.
+- `verify.sh` se ejecutó correctamente en GitHub Actions sobre la rama documental cuyo árbol de código es idéntico a `main`; no se ejecutó en el ThinkPad ni en un entorno local del usuario.
 - No se ejecutaron modelos Ollama ni pruebas en el ThinkPad.
 - No se verificó la semántica completa de los diffs de todos los PR.
 - Los conteos de coincidencia son por ruta modificada y pueden omitir conflictos de API entre archivos distintos.
