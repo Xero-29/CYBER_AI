@@ -79,6 +79,27 @@ Por tanto, la capacidad demostrada es aislamiento por grupo de procesos, no conf
 
 También se inspeccionó `secret_redaction.py`: contiene una expresión regular para credenciales de URL y pruebas para URIs comunes y URLs firmadas. La revisión estática no demuestra una explotación ni una regresión de rendimiento; queda pendiente una prueba de rendimiento con entradas adversariales largas y casos de URL malformadas antes de cambiar el patrón.
 
+## Investigación técnica: cgroups v2 y delegación
+
+Consulta de documentación primaria del kernel Linux y systemd realizada el 21 de diciembre de 2026:
+
+- La documentación del kernel describe la jerarquía de cgroups v2 y establece que un proceso hijo nace en el cgroup al que pertenece el proceso que lo crea. La pertenencia al cgroup no depende de la sesión POSIX, por lo que `setsid()`/`setpgid()` no son un mecanismo para salir de él. La migración entre cgroups depende de permisos sobre la jerarquía y sus archivos de control. Fuente: [Linux kernel — cgroup v2](https://github.com/torvalds/linux/blob/master/Documentation/admin-guide/cgroup-v2.rst).
+- systemd permite delegar un subárbol a un servicio o scope mediante `Delegate=`; el gestor conserva el control de la jerarquía superior y deja al delegado administrar su subárbol. La delegación debe configurarse explícitamente y no debe suponerse disponible en una sesión de usuario cualquiera. Fuente: [systemd.resource-control — Delegate=](https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control).
+- systemd documenta además el modelo de propiedad y delegación de subárboles. Fuente: [systemd — Control Group APIs and Delegation](https://systemd.io/CGROUP_DELEGATION/).
+
+**Conclusión de diseño:** cgroups v2 es una solución técnicamente pertinente para agrupar descendientes y aplicar límites de recursos, pero no es por sí solo un sandbox completo. CYBER_AI necesitaría obtener un subárbol delegado y comprobar permisos/controladores disponibles; si no puede crear y administrar el cgroup de forma segura, la ejecución debe fallar cerrada o usar el runner Docker existente. No se debe intentar escribir en la jerarquía global ni mover procesos fuera del subárbol asignado por systemd.
+
+**Pruebas necesarias antes de implementación:**
+1. Detectar cgroup v2 unificado y la ruta efectiva del proceso mediante `/proc/self/cgroup`.
+2. Comprobar delegación y permisos reales sin modificar la jerarquía del host.
+3. Crear un subgrupo temporal dentro del subárbol propio; ejecutar padre, hijo, nieto y un descendiente que invoque `setsid()`.
+4. Confirmar que todos permanecen en el cgroup esperado y que la terminación del cgroup elimina los descendientes.
+5. Verificar limpieza incluso ante timeout, excepción, cancelación y fallo parcial.
+6. Probar ausencia de delegación, controladores no disponibles y permisos insuficientes; todos deben bloquear la ruta cgroups sin degradar silenciosamente a aislamiento por grupo POSIX.
+7. Medir límites de memoria/PIDs/CPU y verificar que no se altera el cgroup de la sesión ni procesos ajenos.
+
+No se implementó cgroups v2 ni se ejecutaron pruebas del host en esta auditoría.
+
 ## Criterios de aceptación antes de integrar
 
 1. Comparación semántica de cada archivo coincidente, no solo comparación de nombres.
