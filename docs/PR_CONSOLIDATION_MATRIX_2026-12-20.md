@@ -122,3 +122,21 @@ Realizar auditoría semántica del bloque de seguridad compartido (#11/#12/#17/#
 - No se verificó la semántica completa de los diffs de todos los PR.
 - Los conteos de coincidencia son por ruta modificada y pueden omitir conflictos de API entre archivos distintos.
 - Ningún cambio funcional se implementó en esta jornada.
+
+
+## Hallazgo adicional de gobernanza — protección de main (2026-12-22)
+
+La consulta de GitHub a `GET /repos/Xero-29/CYBER_AI/branches/main` devuelve `protected: false` y `protection.enabled: false`. Por tanto, a fecha de esta revisión, la rama principal no tiene protección de rama activa. Esto no demuestra por sí solo que cualquier usuario pueda escribir (los permisos del repositorio siguen aplicando), pero elimina una barrera técnica importante contra pushes directos y permite que la política de revisión/estado requerido no esté impuesta por branch protection.
+
+**Riesgo:** una regla escrita en el procedimiento del proyecto («no modificar main») no equivale a una restricción aplicada por GitHub. Un error operativo o una credencial con permiso de escritura podría modificar `main` directamente.
+
+**Recomendación:** configurar protección de `main` para exigir pull request, al menos una aprobación (si hay un segundo revisor disponible) y checks requeridos sobre el SHA candidato; bloquear force-push y eliminación. Si el proyecto no dispone de segundo revisor, aplicar como mínimo PR obligatorio, checks requeridos y bloqueo de force-push, documentando la limitación de revisión independiente. Esta configuración es un cambio administrativo reversible y no se aplicó durante esta auditoría.
+
+## Evidencia de CI actualizada — 2026-12-22
+
+El push del commit `a58a71b8992ba4ecd85419094c60c99832160bf1` a la rama de auditoría ejecutó `Python tests` (run 50825962201), con job `unit-tests` completado en `success`. Sus pasos incluyen `Run complete local verification`, captura de hashes de wheels, generación de SBOM CycloneDX y subida de procedencia. Esto vuelve a validar la suite Python y `verify.sh` sobre el árbol de código idéntico a `main`, ya que la rama de auditoría solo contiene el documento de matriz. No equivale a CI Docker ni a ejecución local/ThinkPad.
+
+- Run: https://github.com/Xero-29/CYBER_AI/actions/runs/50825962201
+- SHA probado: `a58a71b8992ba4ecd85419094c60c99832160bf1`
+- Job: `unit-tests` — `success`
+- Docker sandbox: no ejecutado en este run.
