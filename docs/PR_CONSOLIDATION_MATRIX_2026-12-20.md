@@ -140,3 +140,23 @@ El push del commit `a58a71b8992ba4ecd85419094c60c99832160bf1` a la rama de audit
 - SHA probado: `a58a71b8992ba4ecd85419094c60c99832160bf1`
 - Job: `unit-tests` — `success`
 - Docker sandbox: no ejecutado en este run.
+
+## Revisión de vigencia — 2026-12-24
+
+Consulta remota realizada el 24 de diciembre de 2026:
+
+- HEAD de `main` sigue en `658a565acd0a5568bb56a1a7482f44260cd9efd1`; el commit data del 22 de noviembre de 2026.
+- La rama de auditoría sigue exactamente 4 commits por delante y 0 por detrás de `main`. La comparación confirma que los cuatro commits afectan únicamente a este documento; no hay cambios funcionales.
+- PR #31 continúa abierto y en Draft; su head permanece en `83221b837f3177c274463b7147aee7144d169a97`, con base `main` en el SHA indicado arriba.
+- Hay 28 PR abiertos en la consulta paginada actual.
+- La ejecución Python más reciente encontrada sigue siendo run 51076337993, sobre SHA `56803350bf4e0f2584a986669a5903bf9ab7de22`, finalizada el 22 de diciembre con job `unit-tests` en `success`. Sus diez pasos, incluido `Run complete local verification`, terminaron correctamente. No se encontró una ejecución Python posterior en los 30 runs más recientes consultados.
+- La ejecución de Actions más reciente asociada a `main` es run 51131276197, creada el 22 de diciembre, cuyo nombre es `github_actions in /. - Update #1813440414`; terminó `success`, pero no es el workflow `Python tests` ni el workflow `Docker sandbox`. No debe contarse como verificación de código.
+- La lista de ramas devuelve `protected: false` para `main` y las ramas enumeradas. La consulta pública de rulesets devuelve una lista vacía. La lectura del endpoint clásico de protección fue rechazada con HTTP 403 por la integración; por ello no se pudo inspeccionar ese endpoint administrativo. La evidencia disponible indica que no hay protección visible aplicada a `main`, pero no se afirma acceso administrativo completo a toda la configuración.
+
+### Decisión
+
+No hay evidencia de cambios de código en `main` ni de una nueva ejecución de pruebas desde el 22 de diciembre. No se modificó la configuración de protección: aunque el repositorio API informa permisos de administración, la operación sería un cambio administrativo de política y requiere confirmación explícita del propietario. Mantener el aislamiento de ramas y no fusionar PR #31.
+
+### Próxima comprobación técnica
+
+Antes de implementar cgroups v2, obtener el resultado Docker más reciente para un SHA candidato único y completar la auditoría semántica de #11/#12/#17/#31. Para protección de `main`, aplicar PR obligatorio, checks requeridos y bloqueo de force-push/eliminación, con revisión independiente solo si existe un segundo revisor disponible.
